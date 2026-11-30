@@ -99,12 +99,13 @@ class BrewOption:
     named: bool = False  # the value is the name of an item, not a number
 
 
-# What the action offers is what the E8 recipes use. The milk amount of the milk
-# coffee drinks of other machines and the grinder parameters are left out.
+# Offer recipe parameters declared by the drink profile. Grinder parameters
+# remain out of scope.
 BREW_OPTIONS: tuple[BrewOption, ...] = (
     BrewOption("strength", KIND_COFFEE_STRENGTH, "strength"),
     BrewOption("water_amount", KIND_WATER_AMOUNT, "ml"),
     BrewOption("temperature", KIND_TEMPERATURE, "temperature", named=True),
+    BrewOption("milk_time", KIND_MILK_AMOUNT, "milk"),
     BrewOption("milk_foam_time", KIND_MILK_FOAM_AMOUNT, "milk_foam"),
     BrewOption("milk_break", KIND_MILK_BREAK, "milk_break"),
     BrewOption("bypass", KIND_BYPASS, "bypass"),
@@ -424,6 +425,13 @@ def brew_arguments(
                     extraction=extraction,
                 )
             arguments["preselections"] = preselections
+    if options.get("extra_shot", False):
+        if "xtrashot" not in definition.preselections:
+            raise BrewOptionError("brew_option_unsupported", option="extra_shot")
+        arguments["preselections"] = (
+            *arguments.get("preselections", ()),
+            "xtrashot",
+        )
     return arguments
 
 

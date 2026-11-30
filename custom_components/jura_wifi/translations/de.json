@@ -308,6 +308,14 @@
           "name": "Temperatur",
           "description": "Brühtemperatur."
         },
+        "milk_time": {
+          "name": "Milchdauer",
+          "description": "Dauer der Ausgabe ungeschäumter Milch in Sekunden, im erlaubten Bereich des Getränks."
+        },
+        "extra_shot": {
+          "name": "Extra Shot",
+          "description": "Die native Extra-Shot-Vorauswahl verwenden, sofern das Getränk sie unterstützt."
+        },
         "milk_foam_time": {
           "name": "Milchschaumzeit",
           "description": "Sekunden, die Milchschaum ausgegeben wird."

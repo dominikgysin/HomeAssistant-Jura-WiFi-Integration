@@ -294,7 +294,7 @@ def test_the_brew_action_is_documented_in_every_language() -> None:
     """The action has a name and a description, and so has each of its fields."""
     definition = yaml.safe_load((COMPONENT / "services.yaml").read_text("utf-8"))
     fields = set(definition["brew"]["fields"])
-    assert fields == {*(option.key for option in BREW_OPTIONS), BREW_EXTRACTION}
+    assert fields == {*(option.key for option in BREW_OPTIONS), BREW_EXTRACTION, "extra_shot"}
     assert definition["brew"]["target"]["entity"] == {
         "integration": "jura_wifi",
         "domain": "button",

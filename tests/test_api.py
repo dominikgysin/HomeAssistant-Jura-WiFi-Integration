@@ -1054,11 +1054,12 @@ def _product(name: str):
 
 
 def test_every_option_of_the_brew_action_has_its_argument() -> None:
-    """The actions options are exactly the six that were asked for."""
+    """The action exposes the supported recipe parameters."""
     assert {option.key: option.argument for option in api.BREW_OPTIONS} == {
         "strength": "strength",
         "water_amount": "ml",
         "temperature": "temperature",
+        "milk_time": "milk",
         "milk_foam_time": "milk_foam",
         "milk_break": "milk_break",
         "bypass": "bypass",
@@ -1321,3 +1322,54 @@ def test_broadcast_targets_without_adapter_information() -> None:
             "172.16.4.255",
             "255.255.255.255",
         ]
+
+
+def test_extra_shot_uses_native_preselection() -> None:
+    product = _z10_product("latte_macchiato", "EF545")
+    assert "xtrashot" in product.preselections
+    assert brew_arguments(product, {"extra_shot": True}) == {
+        "preselections": ("xtrashot",)
+    }
+    assert brew_arguments(product, {"extra_shot": False}) == {}
+
+
+def test_extra_shot_unsupported_on_newer_z10_profile() -> None:
+    with pytest.raises(BrewOptionError) as err:
+        brew_arguments(_z10_product("latte_macchiato", "EF1106"), {"extra_shot": True})
+    assert err.value.translation_key == "brew_option_unsupported"
+
+
+def test_extra_shot_and_cold_combination_rejected_by_library() -> None:
+    profile = load_profile("EF545")
+    product = _z10_product("latte_macchiato", "EF545")
+    options = brew_arguments(product, {"extraction": "cold", "extra_shot": True})
+    with pytest.raises(ValueError):
+        profile.plan_preselections(product, options["preselections"])
+
+
+def test_extra_shot_unsupported_on_milk_foam() -> None:
+    with pytest.raises(BrewOptionError) as err:
+        brew_arguments(_z10_product("milk_foam", "EF545"), {"extra_shot": True})
+    assert err.value.translation_key == "brew_option_unsupported"
+    assert err.value.placeholders == {"option": "extra_shot"}
+
+
+def test_unfoamed_milk_is_an_independent_parameter() -> None:
+    product = _z10_product("latte_macchiato", "EF545")
+    assert brew_arguments(product, {"milk_time": 10, "milk_foam_time": 10}) == {
+        "milk": 10,
+        "milk_foam": 10,
+    }
+
+
+def test_unfoamed_milk_unsupported_on_espresso() -> None:
+    with pytest.raises(BrewOptionError) as err:
+        brew_arguments(_product("espresso"), {"milk_time": 10})
+    assert err.value.translation_key == "brew_option_unsupported"
+    assert err.value.placeholders == {"option": "milk_time"}
+
+
+def test_unfoamed_milk_outside_profile_range() -> None:
+    with pytest.raises(BrewOptionError) as err:
+        brew_arguments(_z10_product("latte_macchiato", "EF545"), {"milk_time": 1000})
+    assert err.value.translation_key == "brew_option_range"

@@ -32,6 +32,21 @@ brew:
             - normal
             - high
           translation_key: brew_temperature
+    milk_time:
+      required: false
+      example: 10
+      selector:
+        number:
+          min: 0
+          max: 255
+          step: 1
+          unit_of_measurement: s
+          mode: box
+    extra_shot:
+      required: false
+      example: true
+      selector:
+        boolean:
     milk_foam_time:
       required: false
       example: 20

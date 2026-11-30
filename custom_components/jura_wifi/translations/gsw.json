@@ -308,6 +308,14 @@
           "name": "Temperatur",
           "description": "Brüetemperatur."
         },
+        "milk_time": {
+          "name": "Miuchduur",
+          "description": "Sekunde, wo ungschaumti Miuch usgäh wird, im erlaubte Bereich vom Getränk."
+        },
+        "extra_shot": {
+          "name": "Extra Shot",
+          "description": "D native Extra-Shot-Voruswahl bruuche, we ds Getränk se unterstützt."
+        },
         "milk_foam_time": {
           "name": "Miuchschuumzyt",
           "description": "Sekunde, wo Miuchschuum usgäh wird."

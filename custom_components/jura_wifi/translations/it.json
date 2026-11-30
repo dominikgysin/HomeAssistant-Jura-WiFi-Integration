@@ -308,6 +308,14 @@
           "name": "Temperatura",
           "description": "Temperatura di preparazione."
         },
+        "milk_time": {
+          "name": "Durata del latte",
+          "description": "Secondi di erogazione del latte non schiumato, entro i limiti della bevanda."
+        },
+        "extra_shot": {
+          "name": "Extra Shot",
+          "description": "Usa la preselezione Extra Shot nativa, se supportata dalla bevanda."
+        },
         "milk_foam_time": {
           "name": "Durata della schiuma di latte",
           "description": "Secondi durante i quali viene erogata la schiuma di latte."

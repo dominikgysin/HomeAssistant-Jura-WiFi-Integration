@@ -311,6 +311,7 @@ def test_the_schema_has_a_field_for_every_option() -> None:
     assert {str(key) for key in BREW_SCHEMA} == {
         *(option.key for option in BREW_OPTIONS),
         BREW_EXTRACTION,
+        "extra_shot",
     }
     assert all(isinstance(key, vol.Optional) for key in BREW_SCHEMA)
 
@@ -394,3 +395,39 @@ async def test_an_unknown_extraction_is_refused_by_the_schema(
         await _brew(hass, z10, "coffee", extraction="lukewarm")
 
     mock_client.brew.assert_not_called()
+
+
+async def test_extra_shot_false_leaves_stored_recipe(
+    hass: HomeAssistant, mock_client: MagicMock, brewing: MockConfigEntry
+) -> None:
+    await _brew(hass, brewing, extra_shot=False)
+    mock_client.brew.assert_called_once_with("espresso")
+
+
+async def test_extra_shot_reaches_the_client(
+    hass: HomeAssistant, mock_client: MagicMock, mock_config_entry: MockConfigEntry
+) -> None:
+    mock_client.profile = load_profile("EF545")
+    await setup_with_options(hass, mock_config_entry, **{CONF_ENABLE_BREWING: True})
+    await _brew(hass, mock_config_entry, "latte_macchiato", extra_shot=True)
+    mock_client.brew.assert_called_once_with(
+        "latte_macchiato", {"preselections": ("xtrashot",)}
+    )
+
+
+async def test_unfoamed_milk_rejected_before_brew(
+    hass: HomeAssistant, mock_client: MagicMock, brewing: MockConfigEntry
+) -> None:
+    with pytest.raises(ServiceValidationError) as err:
+        await _brew(hass, brewing, "espresso", milk_time=10)
+    assert err.value.translation_key == "brew_option_unsupported"
+    mock_client.brew.assert_not_called()
+
+
+async def test_unfoamed_milk_reaches_the_client(
+    hass: HomeAssistant, mock_client: MagicMock, mock_config_entry: MockConfigEntry
+) -> None:
+    mock_client.profile = load_profile("EF545")
+    await setup_with_options(hass, mock_config_entry, **{CONF_ENABLE_BREWING: True})
+    await _brew(hass, mock_config_entry, "latte_macchiato", milk_time=10)
+    mock_client.brew.assert_called_once_with("latte_macchiato", {"milk": 10})
