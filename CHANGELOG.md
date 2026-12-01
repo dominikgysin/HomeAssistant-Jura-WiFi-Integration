@@ -7,6 +7,15 @@ version may change behaviour.
 
 ## [Unreleased]
 
+## [0.8.0b1] - 2026-12-02
+
+### Z10 test build
+
+- Test build of [PR #7](https://github.com/dominikgysin/HomeAssistant-Jura-WiFi-Integration/pull/7)
+  for Z10 owners helping validate Extra Shot and `milk_time` (unfoamed milk
+  duration). Unsupported Cold Brew + Extra Shot combinations are rejected before
+  connecting. This beta is not intended for general use; v0.7.0 remains stable.
+
 ## [0.7.0] - 2026-11-28
 
 ### Added
@@ -344,7 +353,8 @@ The behaviour of the integration is unchanged.
   status, problem and maintenance sensors and brew counters; opt-in brew buttons
   with the factory recipes; diagnostics; English and German translations.
 
-[Unreleased]: https://github.com/dominikgysin/HomeAssistant-Jura-WiFi-Integration/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/dominikgysin/HomeAssistant-Jura-WiFi-Integration/compare/v0.8.0b1...HEAD
+[0.8.0b1]: https://github.com/dominikgysin/HomeAssistant-Jura-WiFi-Integration/compare/v0.7.0...v0.8.0b1
 [0.7.0]: https://github.com/dominikgysin/HomeAssistant-Jura-WiFi-Integration/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/dominikgysin/HomeAssistant-Jura-WiFi-Integration/compare/v0.5.3...v0.6.0
 [0.5.3]: https://github.com/dominikgysin/HomeAssistant-Jura-WiFi-Integration/compare/v0.5.2...v0.5.3
