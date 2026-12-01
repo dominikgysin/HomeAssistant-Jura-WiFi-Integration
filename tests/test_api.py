@@ -1049,16 +1049,18 @@ def test_brew_options_without_a_stored_recipe_leave_the_rest_to_the_profile(
     fake.brew.assert_called_once_with("espresso", retry=True, ml=60)
 
 
-def _product(name: str):
-    return next(p for p in load_profile("EF1120").products if p.name == name)
+E8 = load_profile("EF1120")
+Z10 = load_profile("EF1106")
+Z10_EF545 = load_profile("EF545")
 
 
 def test_every_option_of_the_brew_action_has_its_argument() -> None:
-    """The actions options are exactly the six that were asked for."""
+    """The action exposes the supported recipe parameters."""
     assert {option.key: option.argument for option in api.BREW_OPTIONS} == {
         "strength": "strength",
         "water_amount": "ml",
         "temperature": "temperature",
+        "milk_time": "milk",
         "milk_foam_time": "milk_foam",
         "milk_break": "milk_break",
         "bypass": "bypass",
@@ -1070,7 +1072,8 @@ def test_every_option_of_the_brew_action_has_its_argument() -> None:
 def test_the_options_of_a_drink_become_brew_arguments() -> None:
     """Names are case-insensitive and the keys are those of ``JuraClient.brew``."""
     arguments = brew_arguments(
-        _product("americano"),
+        E8,
+        "americano",
         {"strength": 6, "water_amount": 70, "temperature": "High", "bypass": 45},
     )
     assert arguments == {"strength": 6, "ml": 70, "temperature": "high", "bypass": 45}
@@ -1079,14 +1082,14 @@ def test_the_options_of_a_drink_become_brew_arguments() -> None:
 def test_the_milk_options_of_a_milk_drink() -> None:
     """The latte macchiato defines foam time and milk break."""
     arguments = brew_arguments(
-        _product("latte_macchiato"), {"milk_foam_time": 30, "milk_break": 0}
+        E8, "latte_macchiato", {"milk_foam_time": 30, "milk_break": 0}
     )
     assert arguments == {"milk_foam": 30, "milk_break": 0}
 
 
 def test_no_options_make_no_arguments() -> None:
     """Whatever is not given stays as the machine has it."""
-    assert brew_arguments(_product("espresso"), {}) == {}
+    assert brew_arguments(E8, "espresso", {}) == {}
 
 
 @pytest.mark.parametrize(
@@ -1105,7 +1108,7 @@ def test_an_option_the_profile_does_not_define_for_the_drink_is_refused(
 ) -> None:
     """The profile decides which parameters a drink has."""
     with pytest.raises(BrewOptionError) as err:
-        brew_arguments(_product(product), {option: 1})
+        brew_arguments(E8, product, {option: 1})
     assert err.value.translation_key == "brew_option_unsupported"
     assert err.value.placeholders == {"option": option}
 
@@ -1137,7 +1140,7 @@ def test_a_value_that_does_not_fit_the_drink_is_refused(
 ) -> None:
     """The range, the step and the items come from the profile of the drink."""
     with pytest.raises(BrewOptionError) as err:
-        brew_arguments(_product(product), {option: value})
+        brew_arguments(E8, product, {option: value})
     assert err.value.translation_key == key
     assert err.value.placeholders["option"] == option
     for name, expected in placeholders.items():
@@ -1147,66 +1150,65 @@ def test_a_value_that_does_not_fit_the_drink_is_refused(
 def test_the_choices_are_named_in_the_refusal() -> None:
     """The message lists what is allowed."""
     with pytest.raises(BrewOptionError) as err:
-        brew_arguments(_product("espresso"), {"temperature": "boiling"})
+        brew_arguments(E8, "espresso", {"temperature": "boiling"})
     assert err.value.placeholders["allowed"] == "low, normal, high"
     with pytest.raises(BrewOptionError) as err:
-        brew_arguments(_product("espresso"), {"strength": 11})
+        brew_arguments(E8, "espresso", {"strength": 11})
     assert err.value.placeholders["allowed"] == "1, 2, 3, 4, 5, 6, 7, 8, 9, 10"
 
 
 def test_the_limits_of_a_drink_are_accepted() -> None:
     """The ends of the range are part of it."""
-    espresso = _product("espresso")
-    assert brew_arguments(espresso, {"water_amount": 15})["ml"] == 15
-    assert brew_arguments(espresso, {"water_amount": 80})["ml"] == 80
-    assert brew_arguments(espresso, {"strength": 1})["strength"] == 1
-    assert brew_arguments(espresso, {"strength": 10})["strength"] == 10
-
-
-def _z10_product(name: str, code: str = "EF1106"):
-    return next(p for p in load_profile(code).products if p.name == name)
+    assert brew_arguments(E8, "espresso", {"water_amount": 15})["ml"] == 15
+    assert brew_arguments(E8, "espresso", {"water_amount": 80})["ml"] == 80
+    assert brew_arguments(E8, "espresso", {"strength": 1})["strength"] == 1
+    assert brew_arguments(E8, "espresso", {"strength": 10})["strength"] == 10
 
 
 def test_a_cold_extraction_is_the_cold_brew_preselection() -> None:
     """The Z10 declares cold brew for its coffee drinks."""
     arguments = brew_arguments(
-        _z10_product("coffee"), {"extraction": "Cold", "water_amount": 70}
+        Z10, "coffee", {"extraction": "Cold", "water_amount": 70}
     )
     assert arguments == {"ml": 70, "preselections": ("coldbrew",)}
 
 
 def test_a_hot_extraction_leaves_the_recipe_as_it_is() -> None:
     """Hot is what the machine brews anyway."""
-    assert brew_arguments(_z10_product("coffee"), {"extraction": "hot"}) == {}
-    assert brew_arguments(_product("espresso"), {"extraction": "hot"}) == {}
+    assert brew_arguments(Z10, "coffee", {"extraction": "hot"}) == {}
+    assert brew_arguments(E8, "espresso", {"extraction": "hot"}) == {}
 
 
 @pytest.mark.parametrize(
-    ("product", "options", "key", "placeholders"),
+    ("profile", "product", "options", "key", "placeholders"),
     [
         # the E8 has no cold brew at all
         (
-            _product("espresso"),
+            E8,
+            "espresso",
             {"extraction": "cold"},
             "brew_extraction_unsupported",
             {"option": "extraction", "extraction": "cold"},
         ),
         # the Z10 has no cold milk foam
         (
-            _z10_product("milk_foam"),
+            Z10,
+            "milk_foam",
             {"extraction": "cold"},
             "brew_extraction_unsupported",
             {"option": "extraction", "extraction": "cold"},
         ),
         # a cold extraction is not heated
         (
-            _z10_product("coffee"),
+            Z10,
+            "coffee",
             {"extraction": "cold", "temperature": "high"},
             "brew_option_conflict",
             {"option": "temperature", "extraction": "cold"},
         ),
         (
-            _z10_product("coffee"),
+            Z10,
+            "coffee",
             {"extraction": "lukewarm"},
             "brew_option_choice",
             {"option": "extraction", "allowed": "hot, cold"},
@@ -1214,11 +1216,11 @@ def test_a_hot_extraction_leaves_the_recipe_as_it_is() -> None:
     ],
 )
 def test_a_cold_extraction_the_drink_does_not_allow_is_refused(
-    product, options: dict, key: str, placeholders: dict[str, str]
+    profile, product: str, options: dict, key: str, placeholders: dict[str, str]
 ) -> None:
     """The profile of the drink decides whether it can be brewed cold."""
     with pytest.raises(BrewOptionError) as err:
-        brew_arguments(product, options)
+        brew_arguments(profile, product, options)
     assert err.value.translation_key == key
     assert err.value.placeholders == placeholders
 
@@ -1321,3 +1323,54 @@ def test_broadcast_targets_without_adapter_information() -> None:
             "172.16.4.255",
             "255.255.255.255",
         ]
+
+
+def test_extra_shot_uses_native_preselection() -> None:
+    assert brew_arguments(Z10_EF545, "latte_macchiato", {"extra_shot": True}) == {
+        "preselections": ("xtrashot",)
+    }
+    assert brew_arguments(Z10_EF545, "latte_macchiato", {"extra_shot": False}) == {}
+
+
+def test_extra_shot_unsupported_on_newer_z10_profile() -> None:
+    with pytest.raises(BrewOptionError) as err:
+        brew_arguments(Z10, "latte_macchiato", {"extra_shot": True})
+    assert err.value.translation_key == "brew_option_unsupported"
+
+
+def test_extra_shot_and_cold_when_allowed_by_the_profile() -> None:
+    profile = dataclasses.replace(
+        Z10_EF545, preselect_combinations=(frozenset({"coldbrew", "xtrashot"}),)
+    )
+    assert brew_arguments(
+        profile, "latte_macchiato", {"extraction": "cold", "extra_shot": True}
+    ) == {"preselections": ("coldbrew", "xtrashot")}
+
+
+def test_extra_shot_unsupported_on_milk_foam() -> None:
+    with pytest.raises(BrewOptionError) as err:
+        brew_arguments(Z10_EF545, "milk_foam", {"extra_shot": True})
+    assert err.value.translation_key == "brew_option_unsupported"
+    assert err.value.placeholders == {"option": "extra_shot"}
+
+
+def test_unfoamed_milk_is_an_independent_parameter() -> None:
+    assert brew_arguments(
+        Z10_EF545, "latte_macchiato", {"milk_time": 10, "milk_foam_time": 10}
+    ) == {
+        "milk": 10,
+        "milk_foam": 10,
+    }
+
+
+def test_unfoamed_milk_unsupported_on_espresso() -> None:
+    with pytest.raises(BrewOptionError) as err:
+        brew_arguments(E8, "espresso", {"milk_time": 10})
+    assert err.value.translation_key == "brew_option_unsupported"
+    assert err.value.placeholders == {"option": "milk_time"}
+
+
+def test_unfoamed_milk_outside_profile_range() -> None:
+    with pytest.raises(BrewOptionError) as err:
+        brew_arguments(Z10_EF545, "latte_macchiato", {"milk_time": 1000})
+    assert err.value.translation_key == "brew_option_range"

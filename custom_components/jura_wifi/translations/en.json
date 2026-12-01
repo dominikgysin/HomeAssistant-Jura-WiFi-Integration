@@ -308,6 +308,14 @@
           "name": "Temperature",
           "description": "Brewing temperature."
         },
+        "milk_time": {
+          "name": "Milk duration",
+          "description": "Seconds that unfoamed milk is dispensed, within the range the drink allows."
+        },
+        "extra_shot": {
+          "name": "Extra Shot",
+          "description": "Use the native Extra Shot preselection, if supported by the drink."
+        },
         "milk_foam_time": {
           "name": "Milk foam time",
           "description": "Seconds that milk foam is dispensed."

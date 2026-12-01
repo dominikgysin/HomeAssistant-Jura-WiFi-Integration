@@ -308,6 +308,14 @@
           "name": "Température",
           "description": "Température de préparation."
         },
+        "milk_time": {
+          "name": "Durée du lait",
+          "description": "Durée de distribution du lait non moussé en secondes, dans la plage autorisée pour la boisson."
+        },
+        "extra_shot": {
+          "name": "Extra Shot",
+          "description": "Utiliser la présélection Extra Shot native si la boisson la prend en charge."
+        },
         "milk_foam_time": {
           "name": "Durée de mousse de lait",
           "description": "Secondes pendant lesquelles la mousse de lait est servie."
