@@ -381,7 +381,7 @@ def recipe_from_stored(definition: ProductDef, stored: str) -> dict[str, int]:
 
 
 def brew_arguments(
-    definition: ProductDef, options: Mapping[str, Any]
+    profile: MachineProfile, product: str, options: Mapping[str, Any]
 ) -> dict[str, Any]:
     """Check the options of the brew action against the profile of the drink.
 
@@ -391,6 +391,7 @@ def brew_arguments(
     cold brew preselection, and takes no temperature. Raises
     :class:`BrewOptionError` for anything else.
     """
+    definition = next(p for p in profile.products if p.name == product)
     arguments: dict[str, Any] = {}
     for option in BREW_OPTIONS:
         if option.key not in options:
@@ -401,37 +402,36 @@ def brew_arguments(
         arguments[option.argument] = _checked_brew_value(
             option, param, options[option.key]
         )
-    if BREW_EXTRACTION in options:
-        extraction = str(options[BREW_EXTRACTION]).strip().lower()
-        if extraction not in EXTRACTION_PRESELECTIONS:
+    extraction = str(options.get(BREW_EXTRACTION, "hot")).strip().lower()
+    if extraction not in EXTRACTION_PRESELECTIONS:
+        raise BrewOptionError(
+            "brew_option_choice",
+            option=BREW_EXTRACTION,
+            allowed=", ".join(EXTRACTION_PRESELECTIONS),
+        )
+    preselections = EXTRACTION_PRESELECTIONS[extraction]
+    if preselections:
+        if not set(preselections) <= definition.preselections:
             raise BrewOptionError(
-                "brew_option_choice",
+                "brew_extraction_unsupported",
                 option=BREW_EXTRACTION,
-                allowed=", ".join(EXTRACTION_PRESELECTIONS),
+                extraction=extraction,
             )
-        preselections = EXTRACTION_PRESELECTIONS[extraction]
-        if preselections:
-            if not set(preselections) <= definition.preselections:
-                raise BrewOptionError(
-                    "brew_extraction_unsupported",
-                    option=BREW_EXTRACTION,
-                    extraction=extraction,
-                )
-            if "temperature" in arguments:
-                # The cold extraction replaces the brewing temperature.
-                raise BrewOptionError(
-                    "brew_option_conflict",
-                    option="temperature",
-                    extraction=extraction,
-                )
-            arguments["preselections"] = preselections
+        if "temperature" in arguments:
+            # The cold extraction replaces the brewing temperature.
+            raise BrewOptionError(
+                "brew_option_conflict", option="temperature", extraction=extraction
+            )
     if options.get("extra_shot", False):
         if "xtrashot" not in definition.preselections:
             raise BrewOptionError("brew_option_unsupported", option="extra_shot")
-        arguments["preselections"] = (
-            *arguments.get("preselections", ()),
-            "xtrashot",
-        )
+        preselections = (*preselections, "xtrashot")
+    if preselections:
+        if not profile.combination_allowed(preselections):
+            raise BrewOptionError(
+                "brew_option_conflict", option="extra_shot", extraction=extraction
+            )
+        arguments["preselections"] = preselections
     return arguments
 
 
@@ -846,6 +846,7 @@ class JuraWifiClient:
                     client, product, options.get("preselections", ())
                 )
                 arguments = {**stored, **options}
+                _LOGGER.debug("Brewing %s with arguments %s", product, arguments)
                 reply = client.brew(product, retry=True, **arguments)
             except TimeoutError as err:
                 raise JuraWifiError(

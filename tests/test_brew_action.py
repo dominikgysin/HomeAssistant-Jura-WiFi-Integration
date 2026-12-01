@@ -404,15 +404,44 @@ async def test_extra_shot_false_leaves_stored_recipe(
     mock_client.brew.assert_called_once_with("espresso")
 
 
+@pytest.mark.parametrize("milk_options", [{}, {"milk_time": 10}])
 async def test_extra_shot_reaches_the_client(
+    hass: HomeAssistant,
+    mock_client: MagicMock,
+    mock_config_entry: MockConfigEntry,
+    milk_options: dict[str, int],
+) -> None:
+    mock_client.profile = load_profile("EF545")
+    await setup_with_options(hass, mock_config_entry, **{CONF_ENABLE_BREWING: True})
+    await _brew(
+        hass, mock_config_entry, "latte_macchiato", extra_shot=True, **milk_options
+    )
+    expected = {"milk": 10} if milk_options else {}
+    mock_client.brew.assert_called_once_with(
+        "latte_macchiato", {"preselections": ("xtrashot",), **expected}
+    )
+
+
+async def test_cold_and_extra_shot_rejected_before_brew(
     hass: HomeAssistant, mock_client: MagicMock, mock_config_entry: MockConfigEntry
 ) -> None:
     mock_client.profile = load_profile("EF545")
     await setup_with_options(hass, mock_config_entry, **{CONF_ENABLE_BREWING: True})
-    await _brew(hass, mock_config_entry, "latte_macchiato", extra_shot=True)
-    mock_client.brew.assert_called_once_with(
-        "latte_macchiato", {"preselections": ("xtrashot",)}
-    )
+    with pytest.raises(ServiceValidationError) as err:
+        await _brew(
+            hass,
+            mock_config_entry,
+            "latte_macchiato",
+            extraction="cold",
+            extra_shot=True,
+        )
+    assert err.value.translation_key == "brew_option_conflict"
+    assert err.value.translation_placeholders == {
+        "product": "Latte Macchiato",
+        "option": "extra_shot",
+        "extraction": "cold",
+    }
+    mock_client.brew.assert_not_called()
 
 
 async def test_unfoamed_milk_rejected_before_brew(

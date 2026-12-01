@@ -176,8 +176,10 @@ drink are accepted, and only within the range, the step or the values it
 declares (an espresso takes 15 to 80 ml in steps of 5, for example); anything
 else is refused with a message that says what is allowed, before anything is
 sent to the machine. The guards are those of the buttons: the machine has to be
-online and idle and the drink must not be blocked by an alert. Extra Shot is available only where the drink profile declares it. The underlying
-library validates preselection combinations before sending a command. Other
+online and idle and the drink must not be blocked by an alert. Extra Shot is
+available only where the drink profile declares it. The action checks the
+combination before connecting: for example, the Z10 EF545 offers Cold Brew and
+Extra Shot separately, but not together. Other
 preselections (double drinks, light brew, sweet foam, ...) are not added by
 this action.
 

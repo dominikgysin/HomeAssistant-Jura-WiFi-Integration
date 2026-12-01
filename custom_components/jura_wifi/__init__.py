@@ -47,7 +47,7 @@ BREW_SCHEMA = {
     vol.Optional("extra_shot"): cv.boolean,
     vol.Optional(BREW_EXTRACTION): vol.All(
         cv.string, vol.Lower, vol.In(list(EXTRACTION_PRESELECTIONS))
-    )
+    ),
 }
 
 
