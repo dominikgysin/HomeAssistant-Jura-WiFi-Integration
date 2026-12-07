@@ -45,14 +45,12 @@
         "description": "Dove si trova la macchina e cosa deve offrire Home Assistant? Tutto tranne l'area si può modificare in seguito con *Configura* sull'integrazione.",
         "data": {
           "area": "Area",
-          "scan_interval": "Intervallo di aggiornamento",
           "enable_brewing": "Pulsanti di preparazione",
           "enable_maintenance": "Pulsanti di manutenzione",
           "enable_settings": "Impostazioni della macchina"
         },
         "data_description": {
           "area": "Facoltativo. Il dispositivo della macchina viene creato in quest'area, così tutte le sue entità prendono il nome dell'area. Succede una sola volta; per spostare la macchina in seguito, cambia l'area del dispositivo.",
-          "scan_interval": "Secondi tra due interrogazioni. Il modulo accetta una sola connessione alla volta, quindi non scendere troppo.",
           "enable_brewing": "Aggiunge un pulsante per ogni bevanda, che la prepara con la ricetta salvata sulla macchina, come impostata sul suo display. Assicurati che ci sia una tazza prima di premere. Aggiunge anche un pulsante di annullamento e attiva l'azione Prepara con opzioni.",
           "enable_maintenance": "Aggiunge pulsanti che avviano i programmi di manutenzione della macchina (pulizia, decalcificazione, risciacquo del sistema del latte, risciacquo del sistema del caffè, ...). La macchina chiede poi le conferme sul suo display; il risciacquo del sistema del caffè parte subito, quindi metti una tazza sotto l'erogatore. Aggiunge anche un pulsante di annullamento.",
           "enable_settings": "Aggiunge entità per le impostazioni della macchina (durezza dell'acqua, spegnimento automatico, lingua, ...). I valori vengono letti dalla macchina e scritti su di essa; per una modifica la macchina deve essere accesa e inattiva."
@@ -101,13 +99,11 @@
       "init": {
         "title": "Opzioni JURA",
         "data": {
-          "scan_interval": "Intervallo di aggiornamento",
           "enable_brewing": "Pulsanti di preparazione",
           "enable_maintenance": "Pulsanti di manutenzione",
           "enable_settings": "Impostazioni della macchina"
         },
         "data_description": {
-          "scan_interval": "Secondi tra due interrogazioni. Il modulo accetta una sola connessione alla volta, quindi non scendere troppo.",
           "enable_brewing": "Aggiunge un pulsante per ogni bevanda, che la prepara con la ricetta salvata sulla macchina, come impostata sul suo display. Assicurati che ci sia una tazza prima di premere. Aggiunge anche un pulsante di annullamento e attiva l'azione Prepara con opzioni.",
           "enable_maintenance": "Aggiunge pulsanti che avviano i programmi di manutenzione della macchina (pulizia, decalcificazione, risciacquo del sistema del latte, risciacquo del sistema del caffè, ...). La macchina chiede poi le conferme sul suo display; il risciacquo del sistema del caffè parte subito, quindi metti una tazza sotto l'erogatore. Aggiunge anche un pulsante di annullamento.",
           "enable_settings": "Aggiunge entità per le impostazioni della macchina (durezza dell'acqua, spegnimento automatico, lingua, ...). I valori vengono letti dalla macchina e scritti su di essa; per una modifica la macchina deve essere accesa e inattiva."
@@ -162,7 +158,6 @@
           "ready": "Pronta"
         }
       },
-      "model": { "name": "Modello" },
       "total_brews": { "name": "Preparazioni totali" },
       "product_brews": { "name": "Numero di {product}" },
       "cleaning_need": { "name": "Necessità di pulizia" },

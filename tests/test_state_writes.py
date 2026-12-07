@@ -228,3 +228,28 @@ async def test_the_last_seen_entity_of_0_5_0_is_removed_at_setup(
     assert entry.state is ConfigEntryState.LOADED
     for identity, kept_id in kept.items():
         assert registry.async_get_entity_id(*identity) == kept_id, identity
+
+
+async def test_the_model_sensor_of_0_5_3_is_removed_at_setup(
+    hass: HomeAssistant,
+    mock_client: MagicMock,
+    mock_config_entry: MockConfigEntry,
+) -> None:
+    """The device shows the model, the article number and the firmware instead."""
+    entry = mock_config_entry
+    entry.add_to_hass(hass)
+    registry = er.async_get(hass)
+    old = registry.async_get_or_create(
+        "sensor",
+        DOMAIN,
+        f"{entry.entry_id}_model",
+        config_entry=entry,
+        suggested_object_id="jura_e8_sds_model",
+    )
+
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert entry.state is ConfigEntryState.LOADED
+    assert registry.async_get(old.entity_id) is None
+    assert state(hass, "sensor", entry, "status").state == "ready"

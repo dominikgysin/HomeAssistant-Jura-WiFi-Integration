@@ -27,9 +27,6 @@ from homeassistant.core import callback
 from homeassistant.helpers.selector import (
     AreaSelector,
     BooleanSelector,
-    NumberSelector,
-    NumberSelectorConfig,
-    NumberSelectorMode,
     SelectOptionDict,
     SelectSelector,
     SelectSelectorConfig,
@@ -64,13 +61,9 @@ from .const import (
     CONF_MODEL_NAME,
     CONF_MODEL_SOURCE,
     CONF_PIN,
-    CONF_SCAN_INTERVAL,
     CONF_SERIAL_NUMBER,
     DEFAULT_PORT,
-    DEFAULT_SCAN_INTERVAL,
     DOMAIN,
-    MAX_SCAN_INTERVAL,
-    MIN_SCAN_INTERVAL,
     MODEL_SOURCE_ARTICLE,
     MODEL_SOURCE_DISCOVERY,
     MODEL_SOURCE_MANUAL,
@@ -88,15 +81,6 @@ def _new_conn_id() -> str:
 def _option_fields() -> dict[Any, Any]:
     """Return the form fields of the options, as asked at the setup and later."""
     return {
-        vol.Required(CONF_SCAN_INTERVAL, default=DEFAULT_SCAN_INTERVAL): NumberSelector(
-            NumberSelectorConfig(
-                min=MIN_SCAN_INTERVAL,
-                max=MAX_SCAN_INTERVAL,
-                step=5,
-                unit_of_measurement="s",
-                mode=NumberSelectorMode.BOX,
-            )
-        ),
         vol.Required(CONF_ENABLE_BREWING, default=False): BooleanSelector(),
         vol.Required(CONF_ENABLE_MAINTENANCE, default=False): BooleanSelector(),
         vol.Required(CONF_ENABLE_SETTINGS, default=False): BooleanSelector(),
@@ -106,7 +90,6 @@ def _option_fields() -> dict[Any, Any]:
 def _options_from_input(user_input: dict[str, Any]) -> dict[str, Any]:
     """Return the options that a submitted form holds."""
     return {
-        CONF_SCAN_INTERVAL: int(user_input[CONF_SCAN_INTERVAL]),
         CONF_ENABLE_BREWING: user_input[CONF_ENABLE_BREWING],
         CONF_ENABLE_MAINTENANCE: user_input[CONF_ENABLE_MAINTENANCE],
         CONF_ENABLE_SETTINGS: user_input[CONF_ENABLE_SETTINGS],
@@ -557,7 +540,7 @@ class JuraWifiConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class JuraWifiOptionsFlow(OptionsFlowWithReload):
-    """Polling interval and the opt-ins for brewing, maintenance and settings."""
+    """The opt-ins for brewing, maintenance and settings."""
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None

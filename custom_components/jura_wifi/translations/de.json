@@ -45,14 +45,12 @@
         "description": "Wo steht die Maschine, und was soll Home Assistant anbieten? Alles ausser dem Bereich kannst du später über *Konfigurieren* an der Integration ändern.",
         "data": {
           "area": "Bereich",
-          "scan_interval": "Aktualisierungsintervall",
           "enable_brewing": "Zubereitungs-Schaltflächen",
           "enable_maintenance": "Pflegeprogramm-Schaltflächen",
           "enable_settings": "Maschineneinstellungen"
         },
         "data_description": {
           "area": "Optional. Das Gerät der Maschine wird in diesem Bereich angelegt, damit alle Entitäten den Namen des Bereichs tragen. Das geschieht einmalig; um die Maschine später zu verschieben, ändere den Bereich des Geräts.",
-          "scan_interval": "Sekunden zwischen zwei Abfragen. Der Stick akzeptiert nur eine Verbindung gleichzeitig, daher nicht zu niedrig wählen.",
           "enable_brewing": "Fügt pro Getränk eine Schaltfläche hinzu, die es mit dem auf der Maschine gespeicherten Rezept zubereitet, so wie am Display eingestellt. Vor dem Drücken eine Tasse unterstellen. Fügt auch eine Abbrechen-Schaltfläche hinzu und schaltet die Aktion Mit Optionen zubereiten frei.",
           "enable_maintenance": "Fügt Schaltflächen hinzu, die die Pflegeprogramme der Maschine starten (Reinigung, Entkalkung, Milchsystem spülen, Kaffeesystem spülen, ...). Die Bestätigungen fragt die Maschine danach auf ihrem Display ab; das Kaffeesystem wird sofort gespült, also eine Tasse unter den Auslauf stellen. Fügt auch eine Abbrechen-Schaltfläche hinzu.",
           "enable_settings": "Fügt Entitäten für die Einstellungen der Maschine hinzu (Wasserhärte, Ausschaltzeit, Sprache, ...). Die Werte werden von der Maschine gelesen und auf sie geschrieben; eine Änderung braucht eine eingeschaltete, untätige Maschine."
@@ -101,13 +99,11 @@
       "init": {
         "title": "JURA-Optionen",
         "data": {
-          "scan_interval": "Aktualisierungsintervall",
           "enable_brewing": "Zubereitungs-Schaltflächen",
           "enable_maintenance": "Pflegeprogramm-Schaltflächen",
           "enable_settings": "Maschineneinstellungen"
         },
         "data_description": {
-          "scan_interval": "Sekunden zwischen zwei Abfragen. Der Stick akzeptiert nur eine Verbindung gleichzeitig, daher nicht zu niedrig wählen.",
           "enable_brewing": "Fügt pro Getränk eine Schaltfläche hinzu, die es mit dem auf der Maschine gespeicherten Rezept zubereitet, so wie am Display eingestellt. Vor dem Drücken eine Tasse unterstellen. Fügt auch eine Abbrechen-Schaltfläche hinzu und schaltet die Aktion Mit Optionen zubereiten frei.",
           "enable_maintenance": "Fügt Schaltflächen hinzu, die die Pflegeprogramme der Maschine starten (Reinigung, Entkalkung, Milchsystem spülen, Kaffeesystem spülen, ...). Die Bestätigungen fragt die Maschine danach auf ihrem Display ab; das Kaffeesystem wird sofort gespült, also eine Tasse unter den Auslauf stellen. Fügt auch eine Abbrechen-Schaltfläche hinzu.",
           "enable_settings": "Fügt Entitäten für die Einstellungen der Maschine hinzu (Wasserhärte, Ausschaltzeit, Sprache, ...). Die Werte werden von der Maschine gelesen und auf sie geschrieben; eine Änderung braucht eine eingeschaltete, untätige Maschine."
@@ -162,7 +158,6 @@
           "ready": "Bereit"
         }
       },
-      "model": { "name": "Modell" },
       "total_brews": { "name": "Zubereitungen gesamt" },
       "product_brews": { "name": "Anzahl {product}" },
       "cleaning_need": { "name": "Reinigungsbedarf" },

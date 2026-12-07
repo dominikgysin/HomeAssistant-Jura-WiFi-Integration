@@ -21,14 +21,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.typing import StateType
 from homeassistant.util import dt as dt_util
 
-from .const import (
-    CONF_ARTICLE_NUMBER,
-    CONF_FIRMWARE,
-    CONF_MACHINE_TYPE,
-    CONF_MODEL_NAME,
-    CONF_MODEL_SOURCE,
-    DOMAIN,
-)
+from .const import DOMAIN
 from .coordinator import JuraWifiConfigEntry, JuraWifiCoordinator, JuraWifiData
 from .entity import JuraWifiEntity
 from .status import STATUSES, machine_status
@@ -38,8 +31,9 @@ PARALLEL_UPDATES = 0
 # Sensors of earlier versions that do not exist any more. Their entities are removed
 # from the entity registry by their unique ID, enabled or not, and nothing else is.
 # ``last_seen`` (0.5.0) wrote a new state at every poll; the time is an attribute of
-# the status sensor now, see ``JuraWifiStatusSensor``.
-RETIRED_SENSORS = ("last_seen",)
+# the status sensor now, see ``JuraWifiStatusSensor``. ``model`` (up to 0.5.3) showed
+# what the device shows already: model, article number and firmware.
+RETIRED_SENSORS = ("last_seen", "model")
 
 # Friendlier labels than the raw names of the machine profile.
 PRODUCT_LABELS = {
@@ -194,7 +188,6 @@ async def async_setup_entry(
 
     entities: list[SensorEntity] = [
         JuraWifiStatusSensor(coordinator, STATUS_DESCRIPTION),
-        JuraWifiModelSensor(coordinator),
         JuraWifiSensor(coordinator, TOTAL_BREWS_DESCRIPTION),
     ]
     # Every product gets its counter, also those that the profile does not offer as
@@ -243,45 +236,6 @@ class JuraWifiSensor(JuraWifiEntity, SensorEntity):
     def native_value(self) -> StateType:
         """Return the sensor value."""
         return self.entity_description.value_fn(self.coordinator.data)
-
-
-class JuraWifiModelSensor(JuraWifiEntity, SensorEntity):
-    """The exact model, as read from the machine when it was set up."""
-
-    entity_description = SensorEntityDescription(
-        key="model",
-        translation_key="model",
-        entity_category=EntityCategory.DIAGNOSTIC,
-    )
-
-    def __init__(self, coordinator: JuraWifiCoordinator) -> None:
-        """Initialize the sensor."""
-        super().__init__(coordinator, "model")
-
-    @property
-    def available(self) -> bool:
-        """The model is known even while the machine is switched off."""
-        return True
-
-    @property
-    def native_value(self) -> str:
-        """Return the model designation, e.g. ``E8 (SDS)``."""
-        data = self.coordinator.config_entry.data
-        return data.get(CONF_MODEL_NAME) or data[CONF_MACHINE_TYPE]
-
-    @property
-    def extra_state_attributes(self) -> dict[str, Any]:
-        """Return the article number, the profile code and the firmware."""
-        data = self.coordinator.config_entry.data
-        attributes: dict[str, Any] = {"machine_type": data[CONF_MACHINE_TYPE]}
-        for attribute, key in (
-            ("article_number", CONF_ARTICLE_NUMBER),
-            ("firmware", CONF_FIRMWARE),
-            ("source", CONF_MODEL_SOURCE),
-        ):
-            if data.get(key):
-                attributes[attribute] = data[key]
-        return attributes
 
 
 class JuraWifiStatusSensor(JuraWifiSensor):

@@ -31,7 +31,6 @@ CONF_SERIAL_NUMBER = "serial_number"
 CONF_ENABLE_BREWING = "enable_brewing"
 CONF_ENABLE_MAINTENANCE = "enable_maintenance"
 CONF_ENABLE_SETTINGS = "enable_settings"
-CONF_SCAN_INTERVAL = "scan_interval"
 
 # How the model of an entry was determined.
 MODEL_SOURCE_DISCOVERY = "discovery"
@@ -39,9 +38,10 @@ MODEL_SOURCE_ARTICLE = "article_number"
 MODEL_SOURCE_MANUAL = "manual"
 
 DEFAULT_PORT = 51515
-DEFAULT_SCAN_INTERVAL = 60
-MIN_SCAN_INTERVAL = 30
-MAX_SCAN_INTERVAL = 900
+# Seconds between two polls while the machine is idle. Home Assistant does not want
+# integrations to make the polling interval an option; an automation can call
+# homeassistant.update_entity to poll more often.
+SCAN_INTERVAL = 60
 
 # Seconds to wait for the UDP discovery reply of the dongle.
 DISCOVERY_TIMEOUT = 4.0

@@ -10,11 +10,13 @@ import re
 import tomllib
 from types import ModuleType
 
+from packaging.version import Version
 import pytest
 
 ROOT = Path(__file__).parents[1]
-VERSION = re.compile(r"\d+\.\d+\.\d+")
-HEADING = re.compile(r"^## \[(\d+\.\d+\.\d+)\] - (\S+)$", re.MULTILINE)
+# x.y.z, or a beta or release candidate of it in the spelling of PEP 440: 0.6.0b1.
+VERSION = re.compile(r"\d+\.\d+\.\d+(?:(?:b|rc)\d+)?")
+HEADING = re.compile(rf"^## \[({VERSION.pattern})\] - (\S+)$", re.MULTILINE)
 LINK = re.compile(r"^\[([^\]]+)\]: (\S+)$", re.MULTILINE)
 
 
@@ -37,8 +39,8 @@ def _released() -> list[tuple[str, str]]:
     return HEADING.findall(_changelog())
 
 
-def _as_tuple(version: str) -> tuple[int, ...]:
-    return tuple(int(part) for part in version.split("."))
+def _as_version(version: str) -> Version:
+    return Version(version)
 
 
 def _release_notes_script() -> ModuleType:
@@ -67,7 +69,7 @@ def test_the_version_is_a_semantic_one() -> None:
 def test_the_changelog_lists_the_newest_version_first() -> None:
     """Each version appears once, with a valid date, and none is older than the next."""
     released = _released()
-    versions = [_as_tuple(version) for version, _ in released]
+    versions = [_as_version(version) for version, _ in released]
     assert versions == sorted(set(versions), reverse=True)
     dates = [date.fromisoformat(day) for _, day in released]
     assert dates == sorted(dates, reverse=True)

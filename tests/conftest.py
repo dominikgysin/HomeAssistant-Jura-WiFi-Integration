@@ -21,7 +21,6 @@ from custom_components.jura_wifi.const import (
     CONF_MODEL_NAME,
     CONF_MODEL_SOURCE,
     CONF_PIN,
-    CONF_SCAN_INTERVAL,
     CONF_SERIAL_NUMBER,
     DOMAIN,
     MODEL_SOURCE_DISCOVERY,
@@ -191,7 +190,7 @@ def mock_config_entry() -> MockConfigEntry:
             CONF_CONN_ID: "homeassistant-12345678",
             CONF_AUTH_HASH: AUTH_HASH,
         },
-        options={CONF_SCAN_INTERVAL: 60, CONF_ENABLE_BREWING: False},
+        options={CONF_ENABLE_BREWING: False},
     )
 
 
@@ -213,7 +212,8 @@ def legacy_config_entry() -> MockConfigEntry:
             CONF_CONN_ID: "homeassistant-12345678",
             CONF_AUTH_HASH: AUTH_HASH,
         },
-        options={CONF_SCAN_INTERVAL: 60, CONF_ENABLE_BREWING: False},
+        # Up to 0.5.3 the update interval was an option.
+        options={"scan_interval": 60, CONF_ENABLE_BREWING: False},
     )
 
 

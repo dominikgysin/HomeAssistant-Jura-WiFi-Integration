@@ -17,9 +17,8 @@ from custom_components.jura_wifi.api import (
 )
 from custom_components.jura_wifi.const import (
     ACTIVE_SCAN_INTERVAL,
-    CONF_SCAN_INTERVAL,
-    DEFAULT_SCAN_INTERVAL,
     DOMAIN,
+    SCAN_INTERVAL,
     SESSION_GAP_SECONDS,
 )
 from custom_components.jura_wifi.coordinator import JuraWifiData
@@ -52,7 +51,7 @@ async def test_the_machine_is_polled_often_while_it_is_active(
     """The status does not linger up to a minute after the drink is done."""
     await setup_entry(hass, mock_config_entry)
     coordinator = mock_config_entry.runtime_data
-    assert coordinator.update_interval == timedelta(seconds=DEFAULT_SCAN_INTERVAL)
+    assert coordinator.update_interval == timedelta(seconds=SCAN_INTERVAL)
 
     mock_client.fetch.side_effect = BREWING
     await poll(hass, freezer)
@@ -71,13 +70,13 @@ async def test_the_machine_is_polled_often_while_it_is_active(
     await poll(hass, freezer, seconds=ACTIVE_SCAN_INTERVAL + 1)
     assert mock_client.fetch.call_count == polls + 1
     assert state(hass, "sensor", mock_config_entry, "status").state == "ready"
-    assert coordinator.update_interval == timedelta(seconds=DEFAULT_SCAN_INTERVAL)
+    assert coordinator.update_interval == timedelta(seconds=SCAN_INTERVAL)
 
     # from now on a poll is not due after a few seconds
     polls = mock_client.fetch.call_count
     await poll(hass, freezer, seconds=ACTIVE_SCAN_INTERVAL + 1)
     assert mock_client.fetch.call_count == polls
-    await poll(hass, freezer, seconds=DEFAULT_SCAN_INTERVAL)
+    await poll(hass, freezer, seconds=SCAN_INTERVAL)
     assert mock_client.fetch.call_count == polls + 1
 
 
@@ -99,9 +98,7 @@ async def test_every_kind_of_activity_is_polled_often(
         )
         mock_client.fetch.side_effect = None
         await poll(hass, freezer)
-        assert coordinator.update_interval == timedelta(
-            seconds=DEFAULT_SCAN_INTERVAL
-        ), kind
+        assert coordinator.update_interval == timedelta(seconds=SCAN_INTERVAL), kind
 
 
 async def test_a_command_that_starts_an_activity_shortens_the_interval(
@@ -121,7 +118,7 @@ async def test_a_command_that_starts_an_activity_shortens_the_interval(
     assert coordinator.update_interval == timedelta(seconds=ACTIVE_SCAN_INTERVAL)
 
     coordinator.async_set_updated_data(JuraWifiData(online=True, snapshot=SNAPSHOT))
-    assert coordinator.update_interval == timedelta(seconds=DEFAULT_SCAN_INTERVAL)
+    assert coordinator.update_interval == timedelta(seconds=SCAN_INTERVAL)
 
 
 async def test_an_offline_machine_is_polled_at_the_configured_interval(
@@ -135,25 +132,22 @@ async def test_an_offline_machine_is_polled_at_the_configured_interval(
     await setup_entry(hass, mock_config_entry)
     coordinator = mock_config_entry.runtime_data
 
-    assert coordinator.update_interval == timedelta(seconds=DEFAULT_SCAN_INTERVAL)
+    assert coordinator.update_interval == timedelta(seconds=SCAN_INTERVAL)
     await poll(hass, freezer)
-    assert coordinator.update_interval == timedelta(seconds=DEFAULT_SCAN_INTERVAL)
+    assert coordinator.update_interval == timedelta(seconds=SCAN_INTERVAL)
 
 
-async def test_the_configured_interval_is_not_made_longer_for_an_activity(
+async def test_an_interval_left_in_the_options_is_ignored(
     hass: HomeAssistant,
     mock_client: MagicMock,
     mock_config_entry: MockConfigEntry,
-    freezer,
 ) -> None:
-    """A user who polls faster than the active interval keeps what was chosen."""
-    await setup_with_options(hass, mock_config_entry, **{CONF_SCAN_INTERVAL: 10})
-    coordinator = mock_config_entry.runtime_data
-    mock_client.fetch.side_effect = BREWING
+    """Up to 0.5.3 the interval was an option; the integration sets it now."""
+    await setup_with_options(hass, mock_config_entry, scan_interval=10)
 
-    await poll(hass, freezer, seconds=11)
-
-    assert coordinator.update_interval == timedelta(seconds=10)
+    assert mock_config_entry.runtime_data.update_interval == timedelta(
+        seconds=SCAN_INTERVAL
+    )
 
 
 def test_the_short_interval_leaves_the_pause_between_two_sessions() -> None:
