@@ -1,0 +1,101 @@
+rules:
+  # Bronze
+  action-setup: done
+  appropriate-polling:
+    status: done
+    comment: |
+      Fixed at 60 s, and 15 s while the machine reports an activity. The dongle
+      accepts one session at a time, so the interval is not an option.
+  brands: done
+  common-modules: done
+  config-flow-test-coverage: done
+  config-flow: done
+  dependency-transparency:
+    status: todo
+    comment: |
+      jura-connect is on PyPI with its source on GitHub. api.py imports ifaddr
+      directly, which is not listed in the requirements of the manifest; it only
+      comes with Home Assistant Core.
+  docs-actions: done
+  docs-high-level-description: done
+  docs-installation-instructions: done
+  docs-removal-instructions: todo
+  entity-event-setup:
+    status: exempt
+    comment: The entities subscribe to nothing but the coordinator.
+  entity-unique-id: done
+  has-entity-name: done
+  runtime-data: done
+  test-before-configure: done
+  test-before-setup:
+    status: exempt
+    comment: |
+      A machine that is switched off or out of reach is not an error: the entry
+      loads, the status shows offline and the counters come from the cache. A
+      machine type without a profile raises ConfigEntryError, rejected
+      credentials start the reauthentication.
+  unique-config-entry: done
+
+  # Silver
+  action-exceptions: done
+  config-entry-unloading: done
+  docs-configuration-parameters: done
+  docs-installation-parameters: done
+  entity-unavailable: done
+  integration-owner: done
+  log-when-unavailable: done
+  parallel-updates: done
+  reauthentication-flow: done
+  test-coverage: done
+
+  # Gold
+  devices: done
+  diagnostics: done
+  discovery-update-info:
+    status: todo
+    comment: Depends on discovery.
+  discovery:
+    status: todo
+    comment: |
+      The dongle answers a UDP broadcast, which is used for the model only. DHCP
+      discovery by the MAC address of the dongle would be the usual way.
+  docs-data-update: done
+  docs-examples: done
+  docs-known-limitations: done
+  docs-supported-devices: done
+  docs-supported-functions: done
+  docs-troubleshooting:
+    status: todo
+    comment: The README has "Things to know", but no troubleshooting section.
+  docs-use-cases: done
+  dynamic-devices:
+    status: exempt
+    comment: A config entry is one machine, with one device.
+  entity-category: done
+  entity-device-class: done
+  entity-disabled-by-default: done
+  entity-translations: done
+  exception-translations: done
+  icon-translations: done
+  reconfiguration-flow: done
+  repair-issues:
+    status: todo
+    comment: |
+      A machine that reports another machine type than the one set up is only
+      logged as a warning; it would fit a repair issue.
+  stale-devices:
+    status: exempt
+    comment: |
+      A config entry is one machine, with one device. Entities that the options
+      no longer ask for, or that a version dropped, are removed at setup.
+
+  # Platinum
+  async-dependency:
+    status: todo
+    comment: |
+      jura-connect is synchronous and runs in the executor. The socket and
+      discovery code of api.py belongs in the library as well.
+  inject-websession:
+    status: exempt
+    comment: The machine is reached over TCP and UDP, not HTTP.
+  strict-typing: todo

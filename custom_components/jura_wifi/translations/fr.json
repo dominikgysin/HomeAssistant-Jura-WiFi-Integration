@@ -45,14 +45,12 @@
         "description": "Où se trouve la machine, et que doit proposer Home Assistant ? Tout, sauf la pièce, peut être changé plus tard avec *Configurer* sur l'intégration.",
         "data": {
           "area": "Pièce",
-          "scan_interval": "Intervalle de mise à jour",
           "enable_brewing": "Boutons de préparation",
           "enable_maintenance": "Boutons d'entretien",
           "enable_settings": "Réglages de la machine"
         },
         "data_description": {
           "area": "Facultatif. L'appareil de la machine est créé dans cette pièce, et toutes ses entités prennent le nom de la pièce. Cela ne se fait qu'une fois ; pour déplacer la machine plus tard, changez la pièce de l'appareil.",
-          "scan_interval": "Secondes entre deux interrogations. Le module n'accepte qu'une connexion à la fois, ne descendez donc pas trop bas.",
           "enable_brewing": "Ajoute un bouton par boisson, qui la prépare avec la recette enregistrée sur la machine, telle qu'elle est choisie sur son écran. Placez une tasse avant d'appuyer. Ajoute aussi un bouton d'annulation et active l'action Préparer avec options.",
           "enable_maintenance": "Ajoute des boutons qui lancent les programmes d'entretien de la machine (nettoyage, détartrage, rinçage du système de lait, rinçage du système de café, ...). La machine demande ensuite les confirmations sur son écran ; le rinçage du système de café démarre tout de suite, placez donc une tasse sous la buse. Ajoute aussi un bouton d'annulation.",
           "enable_settings": "Ajoute des entités pour les réglages de la machine (dureté de l'eau, délai d'arrêt, langue, ...). Les valeurs sont lues sur la machine et écrites sur elle ; un changement demande que la machine soit allumée et au repos."
@@ -101,13 +99,11 @@
       "init": {
         "title": "Options JURA",
         "data": {
-          "scan_interval": "Intervalle de mise à jour",
           "enable_brewing": "Boutons de préparation",
           "enable_maintenance": "Boutons d'entretien",
           "enable_settings": "Réglages de la machine"
         },
         "data_description": {
-          "scan_interval": "Secondes entre deux interrogations. Le module n'accepte qu'une connexion à la fois, ne descendez donc pas trop bas.",
           "enable_brewing": "Ajoute un bouton par boisson, qui la prépare avec la recette enregistrée sur la machine, telle qu'elle est choisie sur son écran. Placez une tasse avant d'appuyer. Ajoute aussi un bouton d'annulation et active l'action Préparer avec options.",
           "enable_maintenance": "Ajoute des boutons qui lancent les programmes d'entretien de la machine (nettoyage, détartrage, rinçage du système de lait, rinçage du système de café, ...). La machine demande ensuite les confirmations sur son écran ; le rinçage du système de café démarre tout de suite, placez donc une tasse sous la buse. Ajoute aussi un bouton d'annulation.",
           "enable_settings": "Ajoute des entités pour les réglages de la machine (dureté de l'eau, délai d'arrêt, langue, ...). Les valeurs sont lues sur la machine et écrites sur elle ; un changement demande que la machine soit allumée et au repos."
@@ -162,7 +158,6 @@
           "ready": "Prête"
         }
       },
-      "model": { "name": "Modèle" },
       "total_brews": { "name": "Total des préparations" },
       "product_brews": { "name": "Compteur {product}" },
       "cleaning_need": { "name": "Besoin de nettoyage" },

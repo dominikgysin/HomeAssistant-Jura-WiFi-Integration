@@ -68,8 +68,8 @@ async def _poll_now(hass: HomeAssistant, entry: ConfigEntry) -> None:
 
 
 def _device(hass: HomeAssistant, entry: ConfigEntry) -> dr.DeviceEntry:
-    """Return the device of the entry, found through its model sensor."""
-    entity = er.async_get(hass).async_get(_entity_id(hass, "sensor", entry, "model"))
+    """Return the device of the entry, found through its status sensor."""
+    entity = er.async_get(hass).async_get(_entity_id(hass, "sensor", entry, "status"))
     assert entity is not None
     assert entity.device_id is not None
     device = dr.async_get(hass).async_get(entity.device_id)
@@ -106,38 +106,6 @@ async def test_sensor_states(
     assert _state(hass, "sensor", mock_config_entry, "descaling_need").state == "0"
 
 
-async def test_model_sensor(
-    hass: HomeAssistant, mock_client: MagicMock, mock_config_entry: MockConfigEntry
-) -> None:
-    """The exact model read from the machine is exposed as a diagnostic sensor."""
-    await setup_entry(hass, mock_config_entry)
-
-    state = _state(hass, "sensor", mock_config_entry, "model")
-    assert state.state == "E8 (SDS)"
-    assert state.attributes["article_number"] == 15833
-    assert state.attributes["machine_type"] == "EF1120"
-    assert state.attributes["firmware"] == "TT237W V06.11"
-    assert state.attributes["source"] == "discovery"
-
-    entry = er.async_get(hass).async_get(
-        _entity_id(hass, "sensor", mock_config_entry, "model")
-    )
-    assert entry is not None
-    assert entry.entity_category is er.EntityCategory.DIAGNOSTIC
-    assert entry.disabled_by is None
-
-
-async def test_model_sensor_is_available_while_the_machine_is_off(
-    hass: HomeAssistant, mock_client: MagicMock, mock_config_entry: MockConfigEntry
-) -> None:
-    """The model does not depend on the machine answering."""
-    mock_client.fetch.side_effect = JuraWifiConnectionError("down")
-    await setup_entry(hass, mock_config_entry)
-
-    assert _state(hass, "sensor", mock_config_entry, "status").state == "offline"
-    assert _state(hass, "sensor", mock_config_entry, "model").state == "E8 (SDS)"
-
-
 async def test_device_describes_the_model(
     hass: HomeAssistant, mock_client: MagicMock, mock_config_entry: MockConfigEntry
 ) -> None:
@@ -169,12 +137,6 @@ async def test_manually_chosen_model_has_no_article_number(
     await hass.config_entries.async_setup(mock_config_entry.entry_id)
     await hass.async_block_till_done()
 
-    state = _state(hass, "sensor", mock_config_entry, "model")
-    assert state.attributes == {
-        "machine_type": "EF1120",
-        "source": "manual",
-        "friendly_name": "JURA E8 (SDS) Model",
-    }
     device = _device(hass, mock_config_entry)
     assert device.model_id == "EF1120"
     assert device.sw_version is None
@@ -195,13 +157,8 @@ async def test_entries_from_older_versions_still_load(
     await setup_entry(hass, legacy_config_entry)
 
     assert legacy_config_entry.state is ConfigEntryState.LOADED
-    state = _state(hass, "sensor", legacy_config_entry, "model")
-    assert state.state == "E8 (SDS)"
-    assert state.attributes == {
-        "machine_type": "EF1120",
-        "friendly_name": "JURA E8 (SDS) Model",
-    }
     device = _device(hass, legacy_config_entry)
+    assert device.model == "E8 (SDS)"
     assert device.model_id == "EF1120"
     assert device.sw_version is None
     assert device.serial_number is None
@@ -836,8 +793,6 @@ async def test_busy_machine_at_startup(
     assert (
         _state(hass, "sensor", mock_config_entry, "total_brews").state == STATE_UNKNOWN
     )
-    assert _state(hass, "sensor", mock_config_entry, "model").state == "E8 (SDS)"
-
     diagnostics = await async_get_config_entry_diagnostics(hass, mock_config_entry)
     assert diagnostics["activity"] == {"kind": "programming", "detail": None}
     assert diagnostics["snapshot"] is None

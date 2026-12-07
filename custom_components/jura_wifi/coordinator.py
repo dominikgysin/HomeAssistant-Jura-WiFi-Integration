@@ -48,11 +48,10 @@ from .const import (
     CONF_AREA,
     CONF_ENABLE_SETTINGS,
     CONF_MACHINE_TYPE,
-    CONF_SCAN_INTERVAL,
     CONF_SERIAL_NUMBER,
-    DEFAULT_SCAN_INTERVAL,
     DOMAIN,
     OFFLINE_AFTER_FAILURES,
+    SCAN_INTERVAL,
     SETTINGS_REFRESH_SECONDS,
     STORAGE_VERSION,
 )
@@ -142,9 +141,7 @@ class JuraWifiCoordinator(DataUpdateCoordinator[JuraWifiData]):
         client: JuraWifiClient,
     ) -> None:
         """Initialize the coordinator."""
-        scan_interval = timedelta(
-            seconds=entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
-        )
+        scan_interval = timedelta(seconds=SCAN_INTERVAL)
         super().__init__(
             hass,
             _LOGGER,
@@ -394,12 +391,12 @@ class JuraWifiCoordinator(DataUpdateCoordinator[JuraWifiData]):
         """Follow the data that is about to be published.
 
         An activity is polled at a short interval, so that the status does not
-        linger after a drink is done; the interval of the options applies otherwise.
+        linger after a drink is done; the normal interval applies otherwise.
         """
         if data.online:
             self._note_reachability(True)
         if data.online and data.activity is not None:
-            interval = min(timedelta(seconds=ACTIVE_SCAN_INTERVAL), self._scan_interval)
+            interval = timedelta(seconds=ACTIVE_SCAN_INTERVAL)
         else:
             interval = self._scan_interval
         self.update_interval = interval

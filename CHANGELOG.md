@@ -7,6 +7,19 @@ version may change behaviour.
 
 ## [Unreleased]
 
+## [0.8.0b2] - 2026-12-07
+
+### Removed
+
+- The option **Update interval**. Home Assistant does not want integrations to make
+  the polling interval an option. The machine is polled every 60 s, the default so far,
+  and every 15 s while it is active. An interval that was set before is ignored; to
+  poll at other times, call `homeassistant.update_entity` from an automation.
+- The diagnostic sensor **Model**. The device page shows the same: model, model ID
+  (article number or machine type), firmware and serial number. The existing entity is
+  removed from the entity registry when the entry is set up. The attribute *source*
+  (how the model was found) is still in the diagnostics of the entry.
+
 ## [0.7.0] - 2026-11-28
 
 ### Added
@@ -344,7 +357,8 @@ The behaviour of the integration is unchanged.
   status, problem and maintenance sensors and brew counters; opt-in brew buttons
   with the factory recipes; diagnostics; English and German translations.
 
-[Unreleased]: https://github.com/dominikgysin/HomeAssistant-Jura-WiFi-Integration/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/dominikgysin/HomeAssistant-Jura-WiFi-Integration/compare/v0.8.0b2...HEAD
+[0.8.0b2]: https://github.com/dominikgysin/HomeAssistant-Jura-WiFi-Integration/compare/v0.7.0...v0.8.0b2
 [0.7.0]: https://github.com/dominikgysin/HomeAssistant-Jura-WiFi-Integration/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/dominikgysin/HomeAssistant-Jura-WiFi-Integration/compare/v0.5.3...v0.6.0
 [0.5.3]: https://github.com/dominikgysin/HomeAssistant-Jura-WiFi-Integration/compare/v0.5.2...v0.5.3

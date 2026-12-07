@@ -61,12 +61,6 @@ async def test_an_entry_of_the_first_version_learns_what_the_dongle_knows(
     }
     assert legacy_config_entry.unique_id == str(SERIAL)
 
-    model = state(hass, "sensor", legacy_config_entry, "model")
-    assert model.state == "E8 (SDS)"
-    assert model.attributes["article_number"] == 15833
-    assert model.attributes["firmware"] == "TT237W V06.11"
-    assert model.attributes["source"] == "discovery"
-
     device = device_of(hass, legacy_config_entry)
     assert device.sw_version == "TT237W V06.11"
     assert device.model_id == "15833"

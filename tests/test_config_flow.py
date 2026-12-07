@@ -32,7 +32,6 @@ from custom_components.jura_wifi.const import (
     CONF_MODEL_NAME,
     CONF_MODEL_SOURCE,
     CONF_PIN,
-    CONF_SCAN_INTERVAL,
     CONF_SERIAL_NUMBER,
     DOMAIN,
     MODEL_SOURCE_ARTICLE,
@@ -51,7 +50,6 @@ USER_INPUT = {CONF_HOST: HOST}
 
 # What the form of the options asks for, as answered without any change.
 OPTIONS_INPUT = {
-    CONF_SCAN_INTERVAL: 60,
     CONF_ENABLE_BREWING: False,
     CONF_ENABLE_MAINTENANCE: False,
     CONF_ENABLE_SETTINGS: False,
@@ -147,7 +145,6 @@ async def test_user_flow(
     assert result["step_id"] == "options"
     assert [str(key) for key in result["data_schema"].schema] == [
         CONF_AREA,
-        CONF_SCAN_INTERVAL,
         CONF_ENABLE_BREWING,
         CONF_ENABLE_MAINTENANCE,
         CONF_ENABLE_SETTINGS,
@@ -172,7 +169,6 @@ async def test_user_flow(
     assert result["data"][CONF_CONN_ID].startswith("homeassistant-")
     assert CONF_AREA not in result["data"]
     assert result["options"] == {
-        CONF_SCAN_INTERVAL: 60,
         CONF_ENABLE_BREWING: False,
         CONF_ENABLE_MAINTENANCE: False,
         CONF_ENABLE_SETTINGS: False,
@@ -714,7 +710,6 @@ async def test_options_flow_enables_the_controls(
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "init"
     assert {str(key) for key in result["data_schema"].schema} == {
-        CONF_SCAN_INTERVAL,
         CONF_ENABLE_BREWING,
         CONF_ENABLE_MAINTENANCE,
         CONF_ENABLE_SETTINGS,
@@ -723,7 +718,6 @@ async def test_options_flow_enables_the_controls(
     result = await hass.config_entries.options.async_configure(
         result["flow_id"],
         {
-            CONF_SCAN_INTERVAL: 120,
             CONF_ENABLE_BREWING: True,
             CONF_ENABLE_MAINTENANCE: True,
             CONF_ENABLE_SETTINGS: True,
@@ -733,7 +727,6 @@ async def test_options_flow_enables_the_controls(
     await hass.async_block_till_done()
 
     assert mock_config_entry.options == {
-        CONF_SCAN_INTERVAL: 120,
         CONF_ENABLE_BREWING: True,
         CONF_ENABLE_MAINTENANCE: True,
         CONF_ENABLE_SETTINGS: True,
@@ -747,7 +740,6 @@ async def test_options_flow_enables_the_controls(
         )
     }
     assert {"button", "number", "select", "switch"} <= domains
-    assert mock_config_entry.runtime_data.update_interval.total_seconds() == 120
 
 
 async def test_options_of_an_older_entry_have_no_maintenance_or_settings_key(
@@ -756,7 +748,9 @@ async def test_options_of_an_older_entry_have_no_maintenance_or_settings_key(
     """An entry from before the newer buttons gets their switches, off."""
     mock_config_entry.add_to_hass(hass)
     hass.config_entries.async_update_entry(
-        mock_config_entry, options={CONF_SCAN_INTERVAL: 60, CONF_ENABLE_BREWING: True}
+        # The update interval was an option up to 0.5.3; it is dropped as well.
+        mock_config_entry,
+        options={"scan_interval": 60, CONF_ENABLE_BREWING: True},
     )
 
     result = await hass.config_entries.options.async_init(mock_config_entry.entry_id)
@@ -764,11 +758,10 @@ async def test_options_of_an_older_entry_have_no_maintenance_or_settings_key(
 
     # Submitting the form untouched fills in the defaults of the new switches.
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {CONF_SCAN_INTERVAL: 60, CONF_ENABLE_BREWING: True}
+        result["flow_id"], {CONF_ENABLE_BREWING: True}
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["data"] == {
-        CONF_SCAN_INTERVAL: 60,
         CONF_ENABLE_BREWING: True,
         CONF_ENABLE_MAINTENANCE: False,
         CONF_ENABLE_SETTINGS: False,
@@ -788,7 +781,6 @@ async def test_the_setup_asks_for_the_area_and_the_options(
         result,
         **{
             CONF_AREA: area.id,
-            CONF_SCAN_INTERVAL: 120,
             CONF_ENABLE_BREWING: True,
             CONF_ENABLE_MAINTENANCE: True,
             CONF_ENABLE_SETTINGS: True,
@@ -798,7 +790,6 @@ async def test_the_setup_asks_for_the_area_and_the_options(
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["data"][CONF_AREA] == area.id
     assert result["options"] == {
-        CONF_SCAN_INTERVAL: 120,
         CONF_ENABLE_BREWING: True,
         CONF_ENABLE_MAINTENANCE: True,
         CONF_ENABLE_SETTINGS: True,

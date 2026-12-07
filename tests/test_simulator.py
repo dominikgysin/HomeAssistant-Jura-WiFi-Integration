@@ -75,8 +75,11 @@ def no_discovery() -> Iterator[MagicMock]:
 
 
 @pytest.fixture
-def machine() -> Iterator[Callable[..., Simulator]]:
+def machine(socket_enabled: None) -> Iterator[Callable[..., Simulator]]:
     """Start simulated machines; they are stopped after the test.
+
+    The simulator listens on a real TCP socket, which the test plugin blocks
+    unless the test asks for ``socket_enabled``.
 
     The progress frames that a machine pushes after a start are switched off:
     the client hangs up right after the acknowledgement, as it should, and the

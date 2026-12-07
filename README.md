@@ -83,8 +83,8 @@ Home Assistant configuration and restart Home Assistant.
 5. Confirm the **connection request with OK** on the machine within 60 seconds.
    Home Assistant stores the credentials issued by the machine; the request only
    appears once.
-6. The **exact model is read from the machine** and kept in the
-   [Model sensor](#entities). The machine announces its article number, its
+6. The **exact model is read from the machine** and shown on the device page
+   (model, model ID, firmware, serial number). The machine announces its article number, its
    firmware, its production date and its machine number by UDP broadcast, which
    does not leave the local network; the last two make up the serial number on
    its type plate. If Home Assistant is in another network than the dongle (VLAN,
@@ -93,7 +93,7 @@ Home Assistant configuration and restart Home Assistant.
    underside of the machine (for example `15833` = E8 (SDS)). Leave it empty to
    pick the model from a list as a last resort.
 7. A last step asks for the **area** of the machine (optional) and for the
-   [options](#options): update interval, brew buttons, maintenance buttons and
+   [options](#options): brew buttons, maintenance buttons and
    machine settings. Everything except the area can be changed later. The
    area is applied once, when the device of the machine is created, so that all
    of its entities get the same prefix in their entity IDs (Home Assistant 2026
@@ -104,7 +104,6 @@ Home Assistant configuration and restart Home Assistant.
 
 | Entity | Notes |
 | --- | --- |
-| Model (sensor) | diagnostic; the exact model, e.g. `E8 (SDS)`. Attributes: article number, machine profile (e.g. `EF1120`), firmware if known, and how the model was found (`discovery`, `article_number` or `manual`). The device page shows the same as model, model ID, firmware and serial number. |
 | Status (sensor) | `offline`, `attention`, `rinsing`, `heating_up`, `brewing`, `maintenance`, `programming`, `busy`, `switching_off`, `energy_saving`, `ready`. The raw alerts are available as attributes; while the machine is brewing, running a maintenance program or showing its programming menu the attributes `activity` and `activity_detail` (drink or program) are set instead. While the machine is `offline`, the attribute `last_seen` holds the time of the last poll in which it answered (ISO 8601, UTC). It is kept over restarts of Home Assistant and does not change while the machine stays offline, so it changes only together with the status; while the machine is online or busy there is no `last_seen`. |
 | Connection (binary sensor) | diagnostic; off while the machine does not answer |
 | Problem sensors | water tank empty, grounds container full/missing, drip tray full/missing, beans empty, cleaning / descaling / filter / milk system rinse / milk system cleaning due, and the alerts that block the machine: system fill needed, tap open, front cover open, machine error |
@@ -352,11 +351,6 @@ for the cleaning. The same works for descaling and the filter change.
 
 *Settings → Devices & services → JURA Wi-Fi Connect → Configure*
 
-- **Update interval** (30 to 900 s, default 60). One session with the dongle
-  takes about 1.5 s. While the machine reports an activity (brewing, a
-  maintenance program, its menu, busy) it is polled every 15 s instead, so that
-  the status does not linger after the drink is done; the pause between two
-  sessions still applies. A shorter interval than 15 s is kept as it is.
 - **Brew buttons**, **Maintenance buttons** and **Machine settings** (all off by
   default), see [Controls](#controls) and [Machine settings](#machine-settings).
   Switching one off removes its entities again. The same options are asked once
@@ -400,13 +394,14 @@ for the cleaning. The same works for descaling and the filter change.
   entities keep the values of the last full poll, and the buttons refuse to
   start something else (the cancel button still works).
 - **A short drink or rinse may not show in the status.** While the machine is
-  idle it is polled at the update interval, and every 15 s only once it was seen
+  idle it is polled every 60 s, and every 15 s only once it was seen
   busy, so what starts and ends between two polls never shows as `brewing` or
   `maintenance`. The counters are always right, because the machine keeps them:
   build automations on a change of the total, of a drink counter or of a
-  maintenance counter rather than on the status. A shorter update interval (30 s
-  at least) narrows the gap, but it occupies the dongle more often, and the
-  J.O.E. app gets through less often.
+  maintenance counter rather than on the status. To poll at other times, call the action
+  `homeassistant.update_entity` on any entity of the machine, for example from an
+  automation; every extra poll occupies the dongle and keeps the J.O.E. app out
+  for that moment.
 - The **last pressed time of a button** is lost when Home Assistant restarts
   while the machine is off: Home Assistant restores the state of a button only if
   it was not *unavailable*, and the buttons are unavailable while the machine is
@@ -496,6 +491,11 @@ To make a release:
    ```
 
    Create the release only after the workflows of that commit have passed.
+
+A beta or release candidate gets a version in the spelling of
+[PEP 440](https://peps.python.org/pep-0440/), for example `0.6.0b1`, and its
+release is marked as a pre-release, which HACS offers only to users who turned
+on *Show beta versions*: add `--prerelease` to `gh release create`.
 
 ## License
 

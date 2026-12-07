@@ -147,7 +147,6 @@ def test_every_option_is_labelled_and_described() -> None:
             translations["config"]["step"]["options"],
         ):
             for key in (
-                "scan_interval",
                 "enable_brewing",
                 "enable_maintenance",
                 "enable_settings",
