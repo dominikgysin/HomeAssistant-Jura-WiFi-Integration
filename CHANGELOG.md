@@ -17,15 +17,22 @@ version may change behaviour.
   raw names of the machine profile before (*DisplayBrightnessSetting*, ...). Other
   machines that declare these settings get the names as well.
 
+- **The model is recognized across networks.** The setup now asks the dongle directly
+  for its article number, firmware and serial number, which also works when Home
+  Assistant is in another network (VLAN), as long as UDP port 51515 is let through.
+  Before, it relied on a broadcast, which does not cross routers; that is still the
+  fallback. The reply was seen from an S8 (EB) in another VLAN. Entries that lack these
+  values are filled in by themselves.
+
 ### Changed
 
 - The counters and brew buttons of products with a common word for a name (coffee,
   milk, milk foam, hot water, ...) are translated. The names of drinks, such as
   *Cappuccino*, stay as the machine profile gives them. Entity IDs and the history of
   existing entities do not change.
-- The setup explains why the model cannot be read across networks (the machine
-  announces it by broadcast, which a router does not pass on), and that the article
-  number is safer than the list, where some models appear more than once.
+- When the model cannot be read, the setup names the firewall as a possible cause and
+  says that the article number is safer than the list, where some models appear more
+  than once.
 - README: the introduction names Dutch among the languages of the integration.
 
 ## [0.7.0] - 2026-11-28

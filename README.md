@@ -34,7 +34,7 @@ with JURA. The logo is an original drawing and not related to any JURA logo.
 | The status `switching_off` | seen on the real E8 three times (2026-11-03, 2026-11-04 and 2026-11-10), each time when the machine was switched off before its switch-off time had run out: the status was `switching_off` for about 16 minutes, then the dongle went away (`offline`). On 2026-11-10 the machine first ran its own rinse (`maintenance` for a few seconds). When it switched itself off after its switch-off time (4 h, on 2026-11-11 and 2026-11-13), it went straight to `offline`, without `switching_off` |
 | Setup step for the area and the options (new in 0.5.0) | covered by the automated tests on all three Home Assistant versions; not yet run in a real setup |
 | Busy machine (menu, brewing, maintenance program) | the machine then pushes progress frames instead of status frames; seen on the real E8 as `brewing` and `programming`, and covered by tests using one frame captured from a real E8 in its menu |
-| Model detection, and filling in entries of older versions | article number, firmware, production date and machine number announced by UDP broadcast (same network as the dongle only), article number or model list as fallback. The UDP part is verified on a real E8: an entry of 0.1.0 got its article number, firmware and model from it. The serial number is made of the production date and the machine number, as on the type plate; this was checked against the type plate of one E8 |
+| Model detection, and filling in entries of older versions | article number, firmware, production date and machine number read from the dongle by UDP, article number or model list as fallback. The direct request, which crosses networks, was answered by an S8 (EB) in another VLAN; dongles that do not answer it are looked for by broadcast (same network only). The UDP part is verified on a real E8: an entry of 0.1.0 got its article number, firmware and model from it. The serial number is made of the production date and the machine number, as on the type plate; this was checked against the type plate of one E8 |
 | Other models | profiles for ~330 variants are bundled, untested |
 
 Requires Home Assistant **2025.10 or newer**.
@@ -86,10 +86,11 @@ Home Assistant configuration and restart Home Assistant.
    appears once.
 6. The **exact model is read from the machine** and kept in the
    [Model sensor](#entities). The machine announces its article number, its
-   firmware, its production date and its machine number by UDP broadcast, which
-   does not leave the local network; the last two make up the serial number on
-   its type plate. If Home Assistant is in another network than the dongle (VLAN,
-   routed subnet) the setup asks for the **article number** instead: it is shown
+   firmware, its production date and its machine number by UDP; the last two make
+   up the serial number on its type plate. This also works when Home Assistant is
+   in another network than the dongle (VLAN, routed subnet), as long as the firewall
+   lets UDP port 51515 through to the dongle. If the machine does not answer, the
+   setup asks for the **article number** instead: it is shown
    in the J.O.E. app next to the machine name and on the type plate on the
    underside of the machine (for example `15833` = E8 (SDS)). Leave it empty to
    pick the model from a list as a last resort.

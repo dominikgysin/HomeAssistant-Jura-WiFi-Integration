@@ -23,7 +23,7 @@
       },
       "article": {
         "title": "Welk model is het?",
-        "description": "Het model kon niet van de machine worden gelezen, meestal omdat Home Assistant in een ander netwerk (VLAN) zit dan de dongle: de machine maakt haar model bekend via broadcast, en die stuurt een router niet door. Vul het artikelnummer in: je vindt het in de J.O.E.-app naast de naam van de machine (bijvoorbeeld 15833) en op het typeplaatje aan de onderkant van de machine. Laat het leeg om het model uit een lijst te kiezen. Het artikelnummer is zekerder dan de lijst, omdat sommige modellen daar meer dan eens onder dezelfde naam in staan.",
+        "description": "Het model kon niet van de machine worden gelezen, omdat de machine niet antwoordde. Zit Home Assistant in een ander netwerk (VLAN) dan de dongle, dan blokkeert een firewall misschien het verzoek (UDP-poort 51515). Vul het artikelnummer in: je vindt het in de J.O.E.-app naast de naam van de machine (bijvoorbeeld 15833) en op het typeplaatje aan de onderkant van de machine. Laat het leeg om het model uit een lijst te kiezen. Het artikelnummer is zekerder dan de lijst, omdat sommige modellen daar meer dan eens onder dezelfde naam in staan.",
         "data": {
           "article_number": "Artikelnummer"
         },

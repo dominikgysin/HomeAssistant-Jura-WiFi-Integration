@@ -23,7 +23,7 @@
       },
       "article": {
         "title": "Quel est le modèle ?",
-        "description": "Le modèle n'a pas pu être lu sur la machine, en général parce que Home Assistant est sur un autre réseau (VLAN) que le module : la machine annonce son modèle par diffusion (broadcast), qu'un routeur ne transmet pas. Saisissez le numéro d'article : il figure dans l'application J.O.E. à côté du nom de la machine (par exemple 15833) et sur la plaque signalétique sous la machine. Laissez vide pour choisir le modèle dans une liste. Le numéro d'article est plus sûr que la liste, car certains modèles y figurent plusieurs fois sous le même nom.",
+        "description": "Le modèle n'a pas pu être lu sur la machine, car elle n'a pas répondu. Si Home Assistant est sur un autre réseau (VLAN) que le module, un pare-feu bloque peut-être la requête (port UDP 51515). Saisissez le numéro d'article : il figure dans l'application J.O.E. à côté du nom de la machine (par exemple 15833) et sur la plaque signalétique sous la machine. Laissez vide pour choisir le modèle dans une liste. Le numéro d'article est plus sûr que la liste, car certains modèles y figurent plusieurs fois sous le même nom.",
         "data": {
           "article_number": "Numéro d'article"
         },

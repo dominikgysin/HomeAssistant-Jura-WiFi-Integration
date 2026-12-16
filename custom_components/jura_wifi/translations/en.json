@@ -23,7 +23,7 @@
       },
       "article": {
         "title": "Which model is it?",
-        "description": "The model could not be read from the machine, usually because Home Assistant is in a different network (VLAN) than the dongle: the machine announces its model by broadcast, which a router does not pass on. Enter the article number: it is shown in the J.O.E. app next to the machine name (for example 15833) and on the type plate on the underside of the machine. Leave it empty to pick the model from a list. The article number is safer than the list, because some models appear there more than once under the same name.",
+        "description": "The model could not be read from the machine, because the machine did not answer. If Home Assistant is in a different network (VLAN) than the dongle, a firewall may block the request (UDP port 51515). Enter the article number: it is shown in the J.O.E. app next to the machine name (for example 15833) and on the type plate on the underside of the machine. Leave it empty to pick the model from a list. The article number is safer than the list, because some models appear there more than once under the same name.",
         "data": {
           "article_number": "Article number"
         },

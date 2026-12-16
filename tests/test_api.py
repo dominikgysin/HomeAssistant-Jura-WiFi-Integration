@@ -766,11 +766,12 @@ def _machine(address: str = "192.0.2.10", article: int = 15833) -> Machine:
 def udp() -> SimpleNamespace:
     """Replace the UDP functions of the library; nothing answers by default."""
     with (
+        patch.object(api, "_status_probe", return_value=None) as status,
         patch.object(api, "probe", return_value=None) as probe,
         patch.object(api, "discover", side_effect=lambda **_: iter(())) as discover,
         patch.object(api, "_broadcast_targets", return_value=["255.255.255.255"]),
     ):
-        yield SimpleNamespace(probe=probe, discover=discover)
+        yield SimpleNamespace(status=status, probe=probe, discover=discover)
 
 
 def test_discovery_reads_the_identity_from_the_broadcast_reply(
@@ -797,6 +798,71 @@ def test_discovery_uses_a_unicast_reply_when_there_is_one(udp: SimpleNamespace) 
     assert identity is not None
     assert identity.model_name == "E8 (SDS)"
     udp.discover.assert_not_called()
+
+
+def test_discovery_asks_the_dongle_directly_first(udp: SimpleNamespace) -> None:
+    """The status request crosses routers, so no scan is needed after a reply."""
+    udp.status.return_value = _machine()
+    identity = discover_machine("192.0.2.10")
+    assert identity is not None
+    assert identity.model_name == "E8 (SDS)"
+    assert identity.serial_number == SERIAL
+    udp.status.assert_called_once_with("192.0.2.10")
+    udp.probe.assert_not_called()
+    udp.discover.assert_not_called()
+
+
+def _status_reply(article: int = 15482) -> bytes:
+    """Return a status reply as the dongle of an S8 (EB) sends it; synthetic values."""
+    numbers = (article, 1234, 321, (34 << 9) | (1 << 5) | 17, 0)
+    body = b"TT237W V06.11".ljust(16) + b"Coffeemaker".ljust(32) + b" " * 16
+    body += b"".join(number.to_bytes(2, "big") for number in numbers)
+    body = body.ljust(105, b"\0") + b"\x10" + bytes(8)
+    return (
+        (len(body) + 4).to_bytes(2, "big") + (0x8000 | 1523).to_bytes(2, "big") + body
+    )
+
+
+@pytest.fixture
+def status_socket() -> MagicMock:
+    """Replace the socket of the status request."""
+    with patch.object(api.socket, "socket") as factory:
+        yield factory.return_value.__enter__.return_value
+
+
+def test_the_status_request_is_sent_to_the_dongle_only(
+    status_socket: MagicMock,
+) -> None:
+    """It goes to the address of the dongle, which it also carries inside."""
+    status_socket.recv.return_value = _status_reply()
+    machine = api._status_probe("192.0.2.10")
+    assert machine is not None
+    assert machine.article_number == 15482
+    assert machine.fw == "TT237W V06.11"
+    assert type_plate_serial(machine) == SERIAL
+    status_socket.connect.assert_called_once_with(("192.0.2.10", 51515))
+    status_socket.send.assert_called_once_with(
+        bytes.fromhex("0010A5F3C000020A0000000000000000")
+    )
+
+
+@pytest.mark.parametrize("first", [TimeoutError(), b"not a reply"])
+def test_the_status_request_is_repeated(
+    status_socket: MagicMock, first: bytes | Exception
+) -> None:
+    """A lost or damaged packet does not decide that the model is unknown."""
+    status_socket.recv.side_effect = [first, _status_reply()]
+    assert api._status_probe("192.0.2.10") is not None
+    assert status_socket.send.call_count == 2
+
+
+def test_the_status_request_gives_up(status_socket: MagicMock) -> None:
+    """A silent dongle or a closed port leaves the search to the broadcast."""
+    status_socket.recv.side_effect = TimeoutError
+    assert api._status_probe("192.0.2.10") is None
+    assert status_socket.send.call_count == api.STATUS_PROBE_ATTEMPTS
+    status_socket.recv.side_effect = ConnectionRefusedError
+    assert api._status_probe("192.0.2.10") is None
 
 
 def test_discovery_ignores_other_machines(udp: SimpleNamespace) -> None:

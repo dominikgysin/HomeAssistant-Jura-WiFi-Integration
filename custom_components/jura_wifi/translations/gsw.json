@@ -23,7 +23,7 @@
       },
       "article": {
         "title": "Weles Modäu isch es?",
-        "description": "Ds Modäu het nid vo dr Maschine chönne gläse wärde, meischtens wüu Home Assistant in em ne andere Netz (VLAN) isch aus dr Stick: D Maschine mäudet ires Modäu per Broadcast, u dä leitet e Router nid wyter. Gib d Artikunummere yy: Du fingsch se i dr J.O.E.-App näbem Maschinename (zum Bischpiu 15833) u uf em Typeschiud a dr Ungersyte vo dr Maschine. Läär la, für ds Modäu us ere Lyste uszwähle. D Artikunummere isch sicherer aus d Lyste, wüu mängi Modäu dert meh aus einisch unger em glyche Name stöh.",
+        "description": "Ds Modäu het nid vo dr Maschine chönne gläse wärde, wüu d Maschine nid het gantwortet. We Home Assistant in em ne andere Netz (VLAN) isch aus dr Stick, blockiert viellech e Firewall d Aafrag (UDP-Port 51515). Gib d Artikunummere yy: Du fingsch se i dr J.O.E.-App näbem Maschinename (zum Bischpiu 15833) u uf em Typeschiud a dr Ungersyte vo dr Maschine. Läär la, für ds Modäu us ere Lyste uszwähle. D Artikunummere isch sicherer aus d Lyste, wüu mängi Modäu dert meh aus einisch unger em glyche Name stöh.",
         "data": {
           "article_number": "Artikunummere"
         },

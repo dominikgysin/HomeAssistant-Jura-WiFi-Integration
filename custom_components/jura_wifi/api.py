@@ -47,6 +47,7 @@ from jura_connect import (
     lookup_by_article_number,
     probe,
 )
+from jura_connect.discovery import JURA_PORT, parse_reply, status_probe_packet
 
 from .const import DISCOVERY_TIMEOUT, SESSION_GAP_SECONDS
 
@@ -58,6 +59,9 @@ READ_TIMEOUT = 10.0
 PAIRING_TIMEOUT = 60.0
 RECIPE_TIMEOUT = 3.0
 SETTING_TIMEOUT = 3.0
+# The status request travels by UDP, which may lose it, so it is sent more than once.
+STATUS_PROBE_TIMEOUT = 1.5
+STATUS_PROBE_ATTEMPTS = 2
 
 # The only handshake states that say the stored credentials are no good. Any other
 # refusal (the machine aborted the connection, rejected it with a code) is not about
@@ -257,23 +261,49 @@ def _broadcast_targets(host_ip: str) -> list[str]:
     return sorted(targets)
 
 
+def _status_probe(host_ip: str) -> Machine | None:
+    """Ask one dongle for its status by UDP and return its reply.
+
+    The reply has the same layout as the one to the broadcast scan. Unlike the scan,
+    which the TT237W firmware only answers as a broadcast, the status request is
+    answered when it is sent to the dongle directly, so it crosses routers. Seen on
+    an S8 (EB) in another VLAN. Returns ``None`` if there is no usable reply.
+    """
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
+            # A connected socket only takes replies from this very dongle.
+            sock.connect((host_ip, JURA_PORT))
+            sock.settimeout(STATUS_PROBE_TIMEOUT)
+            for _ in range(STATUS_PROBE_ATTEMPTS):
+                sock.send(status_probe_packet(host_ip))
+                try:
+                    return parse_reply(sock.recv(2048), host_ip)
+                except (TimeoutError, ValueError) as err:
+                    _LOGGER.debug("No usable status reply of %s: %s", host_ip, err)
+    except OSError as err:
+        _LOGGER.debug("The status request to %s failed: %s", host_ip, err)
+    return None
+
+
 def discover_machine(
     host: str, timeout: float = DISCOVERY_TIMEOUT
 ) -> MachineIdentity | None:
     """Read the machine identity from the UDP discovery reply of the dongle.
 
-    This is how the J.O.E. app learns the article number. It only works when
-    Home Assistant is in the same network as the dongle, because the dongle
-    answers broadcasts and broadcasts do not cross routers. Returns ``None`` if
-    nothing answered. Blocking.
+    This is how the J.O.E. app learns the article number. The dongle is asked
+    directly first, which also works when Home Assistant is in another network, as
+    long as the firewall between them lets UDP port 51515 through. A dongle that does
+    not answer that is looked for by broadcast, which does not cross routers. Returns
+    ``None`` if nothing answered. Blocking.
     """
     try:
         host_ip = socket.gethostbyname(host)
     except OSError:
         return None
-    machine = None
+    machine = _status_probe(host_ip)
     try:
-        machine = probe(host_ip, timeout=1.5)
+        if machine is None:
+            machine = probe(host_ip, timeout=1.5)
         if machine is None:
             for found in discover(timeout=timeout, targets=_broadcast_targets(host_ip)):
                 if found.address == host_ip:

@@ -23,7 +23,7 @@
       },
       "article": {
         "title": "Qual è il modello?",
-        "description": "Non è stato possibile leggere il modello dalla macchina, di solito perché Home Assistant si trova in una rete (VLAN) diversa da quella del modulo: la macchina annuncia il proprio modello tramite broadcast, che un router non inoltra. Inserisci il numero di articolo: è indicato nell'app J.O.E. accanto al nome della macchina (per esempio 15833) e sulla targhetta identificativa sul lato inferiore della macchina. Lascia vuoto per scegliere il modello da un elenco. Il numero di articolo è più sicuro dell'elenco, perché alcuni modelli vi compaiono più volte con lo stesso nome.",
+        "description": "Non è stato possibile leggere il modello dalla macchina, perché la macchina non ha risposto. Se Home Assistant si trova in una rete (VLAN) diversa da quella del modulo, un firewall potrebbe bloccare la richiesta (porta UDP 51515). Inserisci il numero di articolo: è indicato nell'app J.O.E. accanto al nome della macchina (per esempio 15833) e sulla targhetta identificativa sul lato inferiore della macchina. Lascia vuoto per scegliere il modello da un elenco. Il numero di articolo è più sicuro dell'elenco, perché alcuni modelli vi compaiono più volte con lo stesso nome.",
         "data": {
           "article_number": "Numero di articolo"
         },

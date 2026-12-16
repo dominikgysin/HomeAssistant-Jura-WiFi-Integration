@@ -23,7 +23,7 @@
       },
       "article": {
         "title": "Welches Modell ist es?",
-        "description": "Das Modell konnte nicht von der Maschine gelesen werden, meist weil Home Assistant in einem anderen Netz (VLAN) als der Stick ist: Die Maschine meldet ihr Modell per Broadcast, den ein Router nicht weiterleitet. Gib die Artikelnummer ein: Du findest sie in der J.O.E.-App neben dem Maschinennamen (zum Beispiel 15833) und auf dem Typenschild an der Unterseite der Maschine. Leer lassen, um das Modell aus einer Liste zu wählen. Die Artikelnummer ist sicherer als die Liste, weil manche Modelle dort mehrmals unter demselben Namen stehen.",
+        "description": "Das Modell konnte nicht von der Maschine gelesen werden, weil die Maschine nicht geantwortet hat. Ist Home Assistant in einem anderen Netz (VLAN) als der Stick, blockiert vielleicht eine Firewall die Anfrage (UDP-Port 51515). Gib die Artikelnummer ein: Du findest sie in der J.O.E.-App neben dem Maschinennamen (zum Beispiel 15833) und auf dem Typenschild an der Unterseite der Maschine. Leer lassen, um das Modell aus einer Liste zu wählen. Die Artikelnummer ist sicherer als die Liste, weil manche Modelle dort mehrmals unter demselben Namen stehen.",
         "data": {
           "article_number": "Artikelnummer"
         },
