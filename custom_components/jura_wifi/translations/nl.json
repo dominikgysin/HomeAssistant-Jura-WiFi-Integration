@@ -368,6 +368,18 @@
         "extraction": {
           "name": "Extractie",
           "description": "Warme of koude extractie (cold brew). Koud vereist een machine en een drank die dit aanbieden, zoals de koffiedranken van de Z10."
+        },
+        "extra_shot": {
+          "name": "Extra shot",
+          "description": "Bereidt de drank met een extra shot. Alleen voor dranken die dit aanbieden, zoals een cappuccino."
+        },
+        "double": {
+          "name": "Dubbel",
+          "description": "Bereidt twee kopjes tegelijk. Alleen voor dranken die dit aanbieden, zoals een espresso of een koffie."
+        },
+        "ground_coffee": {
+          "name": "Gemalen koffie",
+          "description": "Gebruikt de gemalen koffie uit het poederreservoir in plaats van bonen. Vul die vooraf in. Niet te combineren met de sterkte."
         }
       }
     }
@@ -423,6 +435,9 @@
     },
     "brew_option_conflict": {
       "message": "{option} kan voor {product} niet worden ingesteld bij de extractie {extraction}."
+    },
+    "brew_combination_unsupported": {
+      "message": "{options} kunnen voor {product} niet samen worden gebruikt."
     }
   }
 }

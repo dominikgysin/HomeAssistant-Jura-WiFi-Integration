@@ -8,6 +8,7 @@ the sequence of commands that actually reaches the machine.
 from __future__ import annotations
 
 from collections.abc import Callable, Iterator
+import contextlib
 from unittest.mock import MagicMock, patch
 
 from jura_connect.simulator import Simulator, SimulatorConfig
@@ -534,6 +535,59 @@ def test_a_cold_extraction_reaches_the_machine(
 
     # the second blob is the resend for a machine that wakes up from energy saving
     assert _commands(simulator) == ["@TM:41,03", sent, *([] if accepted else [sent])]
+
+
+@pytest.mark.parametrize(
+    ("product", "options", "stored", "sent"),
+    [
+        # the recipe of the single espresso as product 31 with two strokes
+        (
+            "espresso",
+            {"preselections": ("double",)},
+            "02000809000001000100000000000000",
+            "@TP:31000809000001020100000000000000",
+        ),
+        # the same with 50 ml
+        (
+            "espresso",
+            {"ml": 50, "preselections": ("double",)},
+            "02000809000001000100000000000000",
+            "@TP:3100080A000001020100000000000000",
+        ),
+        # two strokes
+        (
+            "cappuccino",
+            {"preselections": ("xtrashot",)},
+            "0400080C001401000100000000000000",
+            "@TP:0400080C001401020100000000000000",
+        ),
+        # no strength
+        (
+            "coffee",
+            {"preselections": ("powder",)},
+            "03000814000001000100000000000000",
+            "@TP:03000014000001000100000000000000",
+        ),
+    ],
+)
+def test_the_preselections_of_an_s8_reach_the_machine(
+    machine: Callable[..., Simulator],
+    product: str,
+    options: dict,
+    stored: str,
+    sent: str,
+) -> None:
+    """The old protocol changes the recipe itself, the way the J.O.E. app does it."""
+    simulator = machine(allow_brew=True, pmode_products={int(stored[:2], 16): stored})
+    host, port = _address(simulator)
+    auth_hash = JuraWifiClient(host, port, CONN_ID, "", "", "EF1151").pair()
+    client = JuraWifiClient(host, port, CONN_ID, auth_hash, "", "EF1151")
+    _commands(simulator)
+
+    with contextlib.suppress(JuraWifiError):
+        client.brew(product, options)
+
+    assert _commands(simulator)[:2] == [f"@TM:41,{stored[:2]}", sent]
 
 
 def test_a_dongle_that_aborts_the_handshake_is_no_pairing_problem(

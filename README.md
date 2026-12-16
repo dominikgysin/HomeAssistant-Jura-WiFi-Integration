@@ -31,6 +31,7 @@ with JURA. The logo is an original drawing and not related to any JURA logo.
 | Brew buttons, maintenance programs, cancel | the commands are tested end to end against the dongle simulator of the library (real protocol over TCP). On a real E8 (SDS) the **brew button (Coffee)**, the **milk system rinse** and the **coffee system rinse** were run through this integration on 2026-10-09: each press was followed by machine activity and counter changes. The other drinks use the same command. Cleaning, descaling, filter change, milk system cleaning and cancel were **not yet run on a real machine** |
 | Cold extraction (`extraction: cold`) | run on a real Z10 (INTB, EF1106) on 2026-11-11: a latte macchiato was brewed cold and the status showed `brewing` until it was done. Machines of the old protocol (EF545, ...) use a different encoding that is covered by the library simulator only |
 | Brew with parameters (strength, water amount, temperature, milk foam time, milk break, bypass) | covered by the library simulator only (real protocol over TCP) and **not yet run on a real machine**. On a real machine the action has only been run with `extraction: cold` (row above) |
+| Extra shot, double and ground coffee | covered by the library simulator only and **not yet run on a real machine** |
 | The status `switching_off` | seen on the real E8 three times (2026-11-03, 2026-11-04 and 2026-11-10), each time when the machine was switched off before its switch-off time had run out: the status was `switching_off` for about 16 minutes, then the dongle went away (`offline`). On 2026-11-10 the machine first ran its own rinse (`maintenance` for a few seconds). When it switched itself off after its switch-off time (4 h, on 2026-11-11 and 2026-11-13), it went straight to `offline`, without `switching_off` |
 | Setup step for the area and the options (new in 0.5.0) | covered by the automated tests on all three Home Assistant versions; not yet run in a real setup |
 | Busy machine (menu, brewing, maintenance program) | the machine then pushes progress frames instead of status frames; seen on the real E8 as `brewing` and `programming`, and covered by tests using one frame captured from a real E8 in its menu |
@@ -169,6 +170,9 @@ button** of this integration; the drink is the one of the button. It needs the
 | `milk_break` | seconds of pause between the milk and the coffee |
 | `bypass` | ml of water that bypass the coffee, as for an Americano |
 | `extraction` | `hot` (the recipe as it is) or `cold` (cold extraction, *cold brew*) |
+| `extra_shot` | `true` for an extra shot |
+| `double` | `true` for two cups at once |
+| `ground_coffee` | `true` for ground coffee from the powder chute instead of beans |
 
 All fields are optional. **Whatever is not given stays as stored on the
 machine.** Only the parameters that the profile of the machine defines for the
@@ -176,9 +180,19 @@ drink are accepted, and only within the range, the step or the values it
 declares (an espresso takes 15 to 80 ml in steps of 5, for example); anything
 else is refused with a message that says what is allowed, before anything is
 sent to the machine. The guards are those of the buttons: the machine has to be
-online and idle and the drink must not be blocked by an alert. Double drinks and
-the other preselections (extra shot, light brew, sweet foam, ...) are not
-supported.
+online and idle and the drink must not be blocked by an alert. Light brew, sweet foam
+and the other preselections are not supported.
+
+**Extra shot, double and ground coffee** are preselections of the J.O.E. app as well.
+Each is accepted only for the drinks whose profile declares it (on an S8: a double
+espresso or coffee, an extra shot in a cappuccino, ground coffee for the coffee
+drinks), and together only where the profile says so; the S8 takes one at a time.
+`ground_coffee` does not go together with `strength`: fill one scoop into the powder
+chute first. On a machine of the old protocol, the S8 (EB) among them, a double is the
+recipe of the single drink sent as the product of the double, so `water_amount` is the
+value the single drink would get. The encodings were read from the J.O.E. app and
+**have not been run on a real machine yet**; stay at the machine the first time, with
+a cup (or two) in place.
 
 `extraction: cold` brews the drink with the **cold extraction** (*cold brew*)
 preselection of the J.O.E. app, with the rest of the recipe as stored on the

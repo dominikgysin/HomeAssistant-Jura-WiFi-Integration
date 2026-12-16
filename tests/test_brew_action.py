@@ -13,6 +13,7 @@ import voluptuous as vol
 from custom_components.jura_wifi.api import (
     BREW_EXTRACTION,
     BREW_OPTIONS,
+    BREW_PRESELECTIONS,
     JuraWifiBusy,
     JuraWifiConnectionError,
     JuraWifiError,
@@ -311,8 +312,58 @@ def test_the_schema_has_a_field_for_every_option() -> None:
     assert {str(key) for key in BREW_SCHEMA} == {
         *(option.key for option in BREW_OPTIONS),
         BREW_EXTRACTION,
+        *BREW_PRESELECTIONS,
     }
     assert all(isinstance(key, vol.Optional) for key in BREW_SCHEMA)
+
+
+@pytest.fixture
+async def s8(
+    hass: HomeAssistant, mock_client: MagicMock, mock_config_entry: MockConfigEntry
+) -> MockConfigEntry:
+    """Return an entry of an S8 with the brew buttons enabled, set up."""
+    mock_client.profile = load_profile("EF1151")
+    await setup_with_options(hass, mock_config_entry, **{CONF_ENABLE_BREWING: True})
+    return mock_config_entry
+
+
+@pytest.mark.parametrize(
+    ("product", "fields", "arguments"),
+    [
+        ("cappuccino", {"extra_shot": True}, {"preselections": ("xtrashot",)}),
+        ("espresso", {"double": "on"}, {"preselections": ("double",)}),
+        (
+            "coffee",
+            {"ground_coffee": True, "water_amount": 100},
+            {"ml": 100, "preselections": ("powder",)},
+        ),
+    ],
+)
+async def test_the_preselections(
+    hass: HomeAssistant,
+    mock_client: MagicMock,
+    s8: MockConfigEntry,
+    product: str,
+    fields: dict,
+    arguments: dict,
+) -> None:
+    """An extra shot, a double and ground coffee."""
+    await _brew(hass, s8, product, **fields)
+
+    mock_client.brew.assert_called_once_with(product, arguments)
+
+
+async def test_preselections_that_do_not_go_together_are_refused(
+    hass: HomeAssistant, mock_client: MagicMock, s8: MockConfigEntry
+) -> None:
+    """The message names them."""
+    with pytest.raises(ServiceValidationError) as err:
+        await _brew(hass, s8, double=True, ground_coffee=True)
+
+    assert str(err.value).startswith(
+        "double, ground_coffee cannot be used together for Espresso"
+    )
+    mock_client.brew.assert_not_called()
 
 
 @pytest.fixture

@@ -1115,8 +1115,13 @@ def test_brew_options_without_a_stored_recipe_leave_the_rest_to_the_profile(
     fake.brew.assert_called_once_with("espresso", retry=True, ml=60)
 
 
+E8 = load_profile("EF1120")
+Z10 = load_profile("EF1106")
+S8 = load_profile("EF1151")
+
+
 def _product(name: str):
-    return next(p for p in load_profile("EF1120").products if p.name == name)
+    return next(p for p in E8.products if p.name == name)
 
 
 def test_every_option_of_the_brew_action_has_its_argument() -> None:
@@ -1131,11 +1136,17 @@ def test_every_option_of_the_brew_action_has_its_argument() -> None:
     }
     assert api.BREW_EXTRACTION == "extraction"
     assert api.EXTRACTION_PRESELECTIONS == {"hot": (), "cold": ("coldbrew",)}
+    assert api.BREW_PRESELECTIONS == {
+        "extra_shot": "xtrashot",
+        "double": "double",
+        "ground_coffee": "powder",
+    }
 
 
 def test_the_options_of_a_drink_become_brew_arguments() -> None:
     """Names are case-insensitive and the keys are those of ``JuraClient.brew``."""
     arguments = brew_arguments(
+        E8,
         _product("americano"),
         {"strength": 6, "water_amount": 70, "temperature": "High", "bypass": 45},
     )
@@ -1145,14 +1156,14 @@ def test_the_options_of_a_drink_become_brew_arguments() -> None:
 def test_the_milk_options_of_a_milk_drink() -> None:
     """The latte macchiato defines foam time and milk break."""
     arguments = brew_arguments(
-        _product("latte_macchiato"), {"milk_foam_time": 30, "milk_break": 0}
+        E8, _product("latte_macchiato"), {"milk_foam_time": 30, "milk_break": 0}
     )
     assert arguments == {"milk_foam": 30, "milk_break": 0}
 
 
 def test_no_options_make_no_arguments() -> None:
     """Whatever is not given stays as the machine has it."""
-    assert brew_arguments(_product("espresso"), {}) == {}
+    assert brew_arguments(E8, _product("espresso"), {}) == {}
 
 
 @pytest.mark.parametrize(
@@ -1171,7 +1182,7 @@ def test_an_option_the_profile_does_not_define_for_the_drink_is_refused(
 ) -> None:
     """The profile decides which parameters a drink has."""
     with pytest.raises(BrewOptionError) as err:
-        brew_arguments(_product(product), {option: 1})
+        brew_arguments(E8, _product(product), {option: 1})
     assert err.value.translation_key == "brew_option_unsupported"
     assert err.value.placeholders == {"option": option}
 
@@ -1203,7 +1214,7 @@ def test_a_value_that_does_not_fit_the_drink_is_refused(
 ) -> None:
     """The range, the step and the items come from the profile of the drink."""
     with pytest.raises(BrewOptionError) as err:
-        brew_arguments(_product(product), {option: value})
+        brew_arguments(E8, _product(product), {option: value})
     assert err.value.translation_key == key
     assert err.value.placeholders["option"] == option
     for name, expected in placeholders.items():
@@ -1213,20 +1224,20 @@ def test_a_value_that_does_not_fit_the_drink_is_refused(
 def test_the_choices_are_named_in_the_refusal() -> None:
     """The message lists what is allowed."""
     with pytest.raises(BrewOptionError) as err:
-        brew_arguments(_product("espresso"), {"temperature": "boiling"})
+        brew_arguments(E8, _product("espresso"), {"temperature": "boiling"})
     assert err.value.placeholders["allowed"] == "low, normal, high"
     with pytest.raises(BrewOptionError) as err:
-        brew_arguments(_product("espresso"), {"strength": 11})
+        brew_arguments(E8, _product("espresso"), {"strength": 11})
     assert err.value.placeholders["allowed"] == "1, 2, 3, 4, 5, 6, 7, 8, 9, 10"
 
 
 def test_the_limits_of_a_drink_are_accepted() -> None:
     """The ends of the range are part of it."""
     espresso = _product("espresso")
-    assert brew_arguments(espresso, {"water_amount": 15})["ml"] == 15
-    assert brew_arguments(espresso, {"water_amount": 80})["ml"] == 80
-    assert brew_arguments(espresso, {"strength": 1})["strength"] == 1
-    assert brew_arguments(espresso, {"strength": 10})["strength"] == 10
+    assert brew_arguments(E8, espresso, {"water_amount": 15})["ml"] == 15
+    assert brew_arguments(E8, espresso, {"water_amount": 80})["ml"] == 80
+    assert brew_arguments(E8, espresso, {"strength": 1})["strength"] == 1
+    assert brew_arguments(E8, espresso, {"strength": 10})["strength"] == 10
 
 
 def _z10_product(name: str, code: str = "EF1106"):
@@ -1236,15 +1247,15 @@ def _z10_product(name: str, code: str = "EF1106"):
 def test_a_cold_extraction_is_the_cold_brew_preselection() -> None:
     """The Z10 declares cold brew for its coffee drinks."""
     arguments = brew_arguments(
-        _z10_product("coffee"), {"extraction": "Cold", "water_amount": 70}
+        Z10, _z10_product("coffee"), {"extraction": "Cold", "water_amount": 70}
     )
     assert arguments == {"ml": 70, "preselections": ("coldbrew",)}
 
 
 def test_a_hot_extraction_leaves_the_recipe_as_it_is() -> None:
     """Hot is what the machine brews anyway."""
-    assert brew_arguments(_z10_product("coffee"), {"extraction": "hot"}) == {}
-    assert brew_arguments(_product("espresso"), {"extraction": "hot"}) == {}
+    assert brew_arguments(Z10, _z10_product("coffee"), {"extraction": "hot"}) == {}
+    assert brew_arguments(E8, _product("espresso"), {"extraction": "hot"}) == {}
 
 
 @pytest.mark.parametrize(
@@ -1284,7 +1295,7 @@ def test_a_cold_extraction_the_drink_does_not_allow_is_refused(
 ) -> None:
     """The profile of the drink decides whether it can be brewed cold."""
     with pytest.raises(BrewOptionError) as err:
-        brew_arguments(product, options)
+        brew_arguments(Z10, product, options)
     assert err.value.translation_key == key
     assert err.value.placeholders == placeholders
 
@@ -1324,6 +1335,148 @@ def test_a_cold_extraction_replaces_the_stored_temperature_on_an_old_machine(
     fake.brew.assert_called_once_with(
         "coffee", retry=True, strength=8, ml=140, preselections=("coldbrew",)
     )
+
+
+def _s8_product(name: str):
+    return next(p for p in S8.products if p.name == name)
+
+
+@pytest.mark.parametrize(
+    ("product", "options", "arguments"),
+    [
+        ("cappuccino", {"extra_shot": True}, {"preselections": ("xtrashot",)}),
+        (
+            "espresso",
+            {"double": True, "water_amount": 50},
+            {"ml": 50, "preselections": ("double",)},
+        ),
+        ("coffee", {"ground_coffee": True}, {"preselections": ("powder",)}),
+        # switched off is the recipe as it is, also for a drink without the option
+        ("espresso", {"extra_shot": False, "double": False, "strength": 5}, None),
+    ],
+)
+def test_the_preselections_of_a_drink(
+    product: str, options: dict, arguments: dict | None
+) -> None:
+    """The S8 declares them for some of its drinks."""
+    if arguments is None:
+        arguments = {"strength": 5}
+    assert brew_arguments(S8, _s8_product(product), options) == arguments
+
+
+@pytest.mark.parametrize(
+    ("profile", "product", "options", "key", "placeholders"),
+    [
+        (
+            S8,
+            "espresso",
+            {"extra_shot": True},
+            "brew_option_unsupported",
+            {"option": "extra_shot"},
+        ),
+        (
+            S8,
+            "cappuccino",
+            {"double": True},
+            "brew_option_unsupported",
+            {"option": "double"},
+        ),
+        (
+            S8,
+            "milk",
+            {"ground_coffee": True},
+            "brew_option_unsupported",
+            {"option": "ground_coffee"},
+        ),
+        # ground coffee has no strength to set
+        (
+            S8,
+            "espresso",
+            {"ground_coffee": True, "strength": 5},
+            "brew_combination_unsupported",
+            {"options": "strength, ground_coffee"},
+        ),
+        # one at a time on the S8
+        (
+            S8,
+            "espresso",
+            {"double": True, "ground_coffee": True},
+            "brew_combination_unsupported",
+            {"options": "double, ground_coffee"},
+        ),
+        (
+            S8,
+            "cappuccino",
+            {"extra_shot": True, "ground_coffee": True},
+            "brew_combination_unsupported",
+            {"options": "extra_shot, ground_coffee"},
+        ),
+    ],
+)
+def test_a_preselection_the_drink_does_not_allow_is_refused(
+    profile, product: str, options: dict, key: str, placeholders: dict[str, str]
+) -> None:
+    """The profile decides which drinks have it and what goes together."""
+    definition = next(p for p in profile.products if p.name == product)
+    with pytest.raises(BrewOptionError) as err:
+        brew_arguments(profile, definition, options)
+    assert err.value.translation_key == key
+    assert err.value.placeholders == placeholders
+
+
+def test_a_double_always_has_water() -> None:
+    """Over all bundled profiles of the old protocol, with the factory recipe.
+
+    The product entry of the double has no parameters, so its own recipe would tell
+    the machine to brew without water.
+    """
+    checked = 0
+    for profile in iter_profiles():
+        if profile.intake_f18:
+            continue
+        for product in profile.products:
+            if "double" not in product.preselections or product.double_code is None:
+                continue
+            recipe = bytes.fromhex(
+                api.double_recipe(profile, product, {"preselections": ("double",)})
+            )
+            single = bytes.fromhex(product.build_recipe_hex())
+            assert recipe[0] == product.double_code
+            assert recipe[1:7] == single[1:7], (profile.code, product.name)
+            if product.param("water_amount") is not None:  # not for plain milk
+                assert recipe[3] > 0, (profile.code, product.name)
+            assert recipe[7] == 2
+            assert recipe[8] == 1
+            checked += 1
+    assert checked > 100
+
+
+def test_a_double_wakes_a_machine_in_energy_saving(fake: MagicMock) -> None:
+    """The first request may only wake the machine, so it is sent once more."""
+    fake.request.side_effect = ["@tp:00", "@tp"]
+
+    _z10_client("EF1151").brew("espresso", {"preselections": ("double",)})
+
+    assert fake.request.call_count == 2
+    assert fake.request.call_args_list[0] == fake.request.call_args_list[1]
+    fake.brew.assert_not_called()
+
+
+def test_a_refused_double_is_an_error(fake: MagicMock) -> None:
+    """The machine may not take it."""
+    fake.request.return_value = "@tp:00"
+
+    with pytest.raises(JuraWifiError, match="rejected"):
+        _z10_client("EF1151").brew("espresso", {"preselections": ("double",)})
+
+
+def test_a_double_of_the_newer_protocol_is_left_to_the_library(
+    fake: MagicMock,
+) -> None:
+    """There it is a bit of the mask byte and the drink stays the same product."""
+    _z10_client("EF1120").brew("espresso", {"preselections": ("double",)})
+
+    fake.brew.assert_called_once_with("espresso", retry=True, preselections=("double",))
 
 
 def test_the_profile_extras_of_the_e8() -> None:

@@ -24,6 +24,15 @@ version may change behaviour.
   fallback. The reply was seen from an S8 (EB) in another VLAN. Entries that lack these
   values are filled in by themselves.
 
+- **Extra shot, double and ground coffee** in the action *Brew with options*
+  (`extra_shot`, `double`, `ground_coffee`), for the drinks whose profile declares them.
+  They are sent the way the J.O.E. app does it and have not been run on a real machine
+  yet.
+
+- **Icons for the alerts and for the drinks without coffee.** The alerts showed the same
+  check mark; now each has its own icon, most of them with another one when the alert is
+  on. Milk, hot water, tea and ground coffee no longer show a coffee cup.
+
 ### Changed
 
 - The counters and brew buttons of products with a common word for a name (coffee,

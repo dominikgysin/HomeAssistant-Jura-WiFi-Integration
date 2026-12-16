@@ -368,6 +368,18 @@
         "extraction": {
           "name": "Extraction",
           "description": "Hot or cold extraction (cold brew). Cold needs a machine and a drink that offer it, such as the coffee drinks of the Z10."
+        },
+        "extra_shot": {
+          "name": "Extra shot",
+          "description": "Brews the drink with an extra shot. Only for drinks that offer it, such as a cappuccino."
+        },
+        "double": {
+          "name": "Double",
+          "description": "Brews two cups at once. Only for drinks that offer it, such as an espresso or a coffee."
+        },
+        "ground_coffee": {
+          "name": "Ground coffee",
+          "description": "Uses the ground coffee from the powder chute instead of beans. Fill it in first. Cannot be combined with the strength."
         }
       }
     }
@@ -423,6 +435,9 @@
     },
     "brew_option_conflict": {
       "message": "{option} cannot be set for {product} with the {extraction} extraction."
+    },
+    "brew_combination_unsupported": {
+      "message": "{options} cannot be used together for {product}."
     }
   }
 }

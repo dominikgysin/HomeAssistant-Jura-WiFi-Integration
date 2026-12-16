@@ -368,6 +368,18 @@
         "extraction": {
           "name": "Extraktion",
           "description": "Heisse oder kalte Extraktion (Cold Brew). Kalt braucht eine Maschine und ein Getränk, die sie anbieten, etwa die Kaffeegetränke der Z10."
+        },
+        "extra_shot": {
+          "name": "Extra-Shot",
+          "description": "Bereitet das Getränk mit einem Extra-Shot zu. Nur für Getränke, die ihn anbieten, etwa einen Cappuccino."
+        },
+        "double": {
+          "name": "Doppelt",
+          "description": "Bereitet zwei Tassen auf einmal zu. Nur für Getränke, die das anbieten, etwa einen Espresso oder einen Kaffee."
+        },
+        "ground_coffee": {
+          "name": "Gemahlener Kaffee",
+          "description": "Nimmt den gemahlenen Kaffee aus dem Pulverschacht statt Bohnen. Vorher einfüllen. Nicht zusammen mit der Stärke möglich."
         }
       }
     }
@@ -423,6 +435,9 @@
     },
     "brew_option_conflict": {
       "message": "{option} kann für {product} mit der Extraktion {extraction} nicht gesetzt werden."
+    },
+    "brew_combination_unsupported": {
+      "message": "{options} lassen sich für {product} nicht zusammen verwenden."
     }
   }
 }

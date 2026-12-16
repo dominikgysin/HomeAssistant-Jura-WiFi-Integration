@@ -368,6 +368,18 @@
         "extraction": {
           "name": "Estrazione",
           "description": "Estrazione calda o fredda (cold brew). L'estrazione fredda richiede una macchina e una bevanda che la offrano, come le bevande al caffè della Z10."
+        },
+        "extra_shot": {
+          "name": "Extra shot",
+          "description": "Prepara la bevanda con un extra shot. Solo per le bevande che lo offrono, come un cappuccino."
+        },
+        "double": {
+          "name": "Doppio",
+          "description": "Prepara due tazze alla volta. Solo per le bevande che lo offrono, come un espresso o un caffè."
+        },
+        "ground_coffee": {
+          "name": "Caffè macinato",
+          "description": "Usa il caffè macinato dello scivolo per la polvere invece dei chicchi. Inseriscilo prima. Non si può combinare con l'intensità."
         }
       }
     }
@@ -423,6 +435,9 @@
     },
     "brew_option_conflict": {
       "message": "Non è possibile impostare {option} per {product} con l'estrazione {extraction}."
+    },
+    "brew_combination_unsupported": {
+      "message": "{options} non si possono usare insieme per {product}."
     }
   }
 }

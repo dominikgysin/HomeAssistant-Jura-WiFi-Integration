@@ -368,6 +368,18 @@
         "extraction": {
           "name": "Extraktion",
           "description": "Heissi oder chauti Extraktion (Cold Brew). Chaut bruucht e Maschine u es Getränk, wo se aabiete, öppe d Kafigetränk vo dr Z10."
+        },
+        "extra_shot": {
+          "name": "Extra-Shot",
+          "description": "Bereitet ds Getränk mit emne Extra-Shot zue. Nume für Getränk, wo ne aabiete, öppe e Cappuccino."
+        },
+        "double": {
+          "name": "Dopplet",
+          "description": "Bereitet zwöi Chacheli uf ds Mau zue. Nume für Getränk, wo das aabiete, öppe en Espresso oder e Kafi."
+        },
+        "ground_coffee": {
+          "name": "Gmahlete Kafi",
+          "description": "Nimmt dr gmahlet Kafi us em Puuverschacht statt Bohne. Füu ne vorhär y. Geit nid zäme mit dr Stärchi."
         }
       }
     }
@@ -423,6 +435,9 @@
     },
     "brew_option_conflict": {
       "message": "{option} cha für {product} mit dr Extraktion {extraction} nid gsetzt wärde."
+    },
+    "brew_combination_unsupported": {
+      "message": "{options} cha me für {product} nid zäme bruuche."
     }
   }
 }

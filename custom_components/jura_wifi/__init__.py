@@ -15,6 +15,7 @@ from homeassistant.helpers.typing import ConfigType
 from .api import (
     BREW_EXTRACTION,
     BREW_OPTIONS,
+    BREW_PRESELECTIONS,
     EXTRACTION_PRESELECTIONS,
     JuraWifiClient,
 )
@@ -35,19 +36,23 @@ from .identity import machine_device
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
-# The fields of the action are the recipe parameters of the brew options and the
-# extraction. Whether a value fits the drink is checked against its profile when the
-# action runs.
-BREW_SCHEMA = {
-    vol.Optional(option.key): (
-        vol.All(cv.string, vol.Lower) if option.named else vol.Coerce(int)
-    )
-    for option in BREW_OPTIONS
-} | {
-    vol.Optional(BREW_EXTRACTION): vol.All(
-        cv.string, vol.Lower, vol.In(list(EXTRACTION_PRESELECTIONS))
-    )
-}
+# The fields of the action are the recipe parameters of the brew options, the
+# extraction and the preselections that are switched on. Whether a value fits the drink
+# is checked against its profile when the action runs.
+BREW_SCHEMA = (
+    {
+        vol.Optional(option.key): (
+            vol.All(cv.string, vol.Lower) if option.named else vol.Coerce(int)
+        )
+        for option in BREW_OPTIONS
+    }
+    | {
+        vol.Optional(BREW_EXTRACTION): vol.All(
+            cv.string, vol.Lower, vol.In(list(EXTRACTION_PRESELECTIONS))
+        )
+    }
+    | {vol.Optional(key): cv.boolean for key in BREW_PRESELECTIONS}
+)
 
 
 async def _async_brew(entity: Entity, call: ServiceCall) -> None:
@@ -56,13 +61,12 @@ async def _async_brew(entity: Entity, call: ServiceCall) -> None:
         raise ServiceValidationError(
             translation_domain=DOMAIN, translation_key="not_a_brew_button"
         )
-    options = {
-        option.key: call.data[option.key]
-        for option in BREW_OPTIONS
-        if option.key in call.data
-    }
-    if BREW_EXTRACTION in call.data:
-        options[BREW_EXTRACTION] = call.data[BREW_EXTRACTION]
+    fields = (
+        *(option.key for option in BREW_OPTIONS),
+        BREW_EXTRACTION,
+        *BREW_PRESELECTIONS,
+    )
+    options = {key: call.data[key] for key in fields if key in call.data}
     await entity.async_brew_with_options(options)
 
 

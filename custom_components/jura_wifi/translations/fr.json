@@ -368,6 +368,18 @@
         "extraction": {
           "name": "Extraction",
           "description": "Extraction chaude ou froide (cold brew). Le froid demande une machine et une boisson qui le proposent, comme les cafés de la Z10."
+        },
+        "extra_shot": {
+          "name": "Extra shot",
+          "description": "Prépare la boisson avec un extra shot. Seulement pour les boissons qui le proposent, comme un cappuccino."
+        },
+        "double": {
+          "name": "Double",
+          "description": "Prépare deux tasses à la fois. Seulement pour les boissons qui le proposent, comme un espresso ou un café."
+        },
+        "ground_coffee": {
+          "name": "Café moulu",
+          "description": "Utilise le café moulu de l'entonnoir à poudre au lieu des grains. Remplissez-le d'abord. Ne se combine pas avec l'intensité."
         }
       }
     }
@@ -423,6 +435,9 @@
     },
     "brew_option_conflict": {
       "message": "{option} ne peut pas être réglé pour {product} avec l'extraction {extraction}."
+    },
+    "brew_combination_unsupported": {
+      "message": "{options} ne peuvent pas être utilisés ensemble pour {product}."
     }
   }
 }

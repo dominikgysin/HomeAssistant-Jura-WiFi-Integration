@@ -14,7 +14,12 @@ import yaml
 from custom_components.jura_wifi.api import (
     BREW_EXTRACTION,
     BREW_OPTIONS,
+    BREW_PRESELECTIONS,
     EXTRACTION_PRESELECTIONS,
+)
+from custom_components.jura_wifi.binary_sensor import (
+    ALERT_DESCRIPTIONS,
+    RECOMMENDATION_DESCRIPTIONS,
 )
 from custom_components.jura_wifi.button import MAINTENANCE_PROGRAMS
 from custom_components.jura_wifi.sensor import PRODUCT_LABELS, product_translation
@@ -113,6 +118,7 @@ def test_every_error_the_code_raises_is_translated() -> None:
         "brew_option_choice",
         "brew_extraction_unsupported",
         "brew_option_conflict",
+        "brew_combination_unsupported",
     } <= used
     for language in LANGUAGES:
         assert used <= set(_load(f"translations/{language}.json")["exceptions"])
@@ -127,6 +133,7 @@ def test_every_message_has_the_placeholders_that_the_code_fills() -> None:
         "brew_option_choice": {"product", "option", "allowed"},
         "brew_extraction_unsupported": {"product", "option", "extraction"},
         "brew_option_conflict": {"product", "option", "extraction"},
+        "brew_combination_unsupported": {"product", "options"},
         "setting_failed": {"setting", "error"},
         "not_a_brew_button": set(),
     }
@@ -336,7 +343,11 @@ def test_the_brew_action_is_documented_in_every_language() -> None:
     """The action has a name and a description, and so has each of its fields."""
     definition = yaml.safe_load((COMPONENT / "services.yaml").read_text("utf-8"))
     fields = set(definition["brew"]["fields"])
-    assert fields == {*(option.key for option in BREW_OPTIONS), BREW_EXTRACTION}
+    assert fields == {
+        *(option.key for option in BREW_OPTIONS),
+        BREW_EXTRACTION,
+        *BREW_PRESELECTIONS,
+    }
     assert definition["brew"]["target"]["entity"] == {
         "integration": "jura_wifi",
         "domain": "button",
@@ -372,8 +383,11 @@ def test_the_brew_action_is_documented_in_every_language() -> None:
 def test_the_icons_of_the_new_entities() -> None:
     """Entities that no device class gives an icon to have one."""
     icons = _load("icons.json")["entity"]
-    for key in ("filter_detected", "keys_locked", "remote_screen_active"):
-        assert icons["binary_sensor"][key]["default"], key
+    for description in (*ALERT_DESCRIPTIONS, *RECOMMENDATION_DESCRIPTIONS):
+        icon = icons["binary_sensor"][description.key]
+        assert icon["default"], description.key
+        # Home Assistant refuses a state icon that is the same as the default
+        assert icon["default"] not in icon.get("state", {}).values(), description.key
     assert icons["number"]["setting_hardness"]["default"]
     assert {
         "setting_auto_off",

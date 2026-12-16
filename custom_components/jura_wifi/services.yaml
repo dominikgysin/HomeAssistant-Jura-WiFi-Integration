@@ -69,3 +69,18 @@ brew:
             - hot
             - cold
           translation_key: brew_extraction
+    extra_shot:
+      required: false
+      example: true
+      selector:
+        boolean:
+    double:
+      required: false
+      example: true
+      selector:
+        boolean:
+    ground_coffee:
+      required: false
+      example: true
+      selector:
+        boolean:

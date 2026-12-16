@@ -47,6 +47,7 @@ from jura_connect import (
     lookup_by_article_number,
     probe,
 )
+from jura_connect.client import BREW_REPLY_MATCH
 from jura_connect.discovery import JURA_PORT, parse_reply, status_probe_packet
 
 from .const import DISCOVERY_TIMEOUT, SESSION_GAP_SECONDS
@@ -123,6 +124,20 @@ EXTRACTION_PRESELECTIONS: dict[str, tuple[str, ...]] = {
     "hot": (),
     "cold": ("coldbrew",),
 }
+
+# The fields of the brew action that switch one preselection of the J.O.E. app on.
+BREW_GROUND_COFFEE = "ground_coffee"
+BREW_PRESELECTIONS: dict[str, str] = {
+    "extra_shot": "xtrashot",
+    "double": "double",
+    BREW_GROUND_COFFEE: "powder",
+}
+
+# A double on a machine of the old T protocol: the J.O.E. app sends the recipe of the
+# single drink under the product code of the double, with two strokes (the byte that
+# an extra shot sets as well).
+DOUBLE_PRESELECTION = "double"
+DOUBLE_STROKES = (7, 0x02)
 
 ACTIVITY_BREWING = "brewing"
 ACTIVITY_MAINTENANCE = "maintenance"
@@ -385,6 +400,12 @@ def _decode_parameter(param: ProductParam, raw: int) -> int | None:
     return None
 
 
+def _brew_accepted(reply: str) -> bool:
+    """Tell whether a reply to ``@TP:`` means that the machine starts the drink."""
+    accepted = reply.strip().lower()
+    return accepted.startswith("@tp") and not accepted.startswith("@tp:00")
+
+
 def recipe_from_stored(definition: ProductDef, stored: str) -> dict[str, int]:
     """Turn the recipe stored on the machine into ``JuraClient.brew`` arguments.
 
@@ -409,18 +430,48 @@ def recipe_from_stored(definition: ProductDef, stored: str) -> dict[str, int]:
     return arguments
 
 
+def double_recipe(
+    profile: MachineProfile, definition: ProductDef, arguments: Mapping[str, Any]
+) -> str:
+    """Return the ``@TP:`` recipe of a double for a machine of the old T protocol.
+
+    The library builds it from the product entry of the double. That entry has no
+    parameters, so the machine would get a recipe without water. The J.O.E. app keeps
+    the parameters of the single drink, and so does this. ``arguments`` are those of
+    ``JuraClient.brew``, the preselections included.
+    """
+    if definition.double_code is None:
+        raise ValueError(f"{definition.name} has no double on this machine")
+    plan = profile.plan_preselections(
+        definition,
+        [name for name in arguments["preselections"] if name != DOUBLE_PRESELECTION],
+    )
+    return dataclasses.replace(
+        definition, code=definition.double_code
+    ).build_recipe_hex(
+        {
+            kind: arguments[keyword]
+            for kind, keyword in BREW_ARGUMENT_BY_KIND.items()
+            if keyword in arguments
+        },
+        preselect_bytes=(*plan.byte_overwrites, DOUBLE_STROKES),
+    )
+
+
 def brew_arguments(
-    definition: ProductDef, options: Mapping[str, Any]
+    profile: MachineProfile, definition: ProductDef, options: Mapping[str, Any]
 ) -> dict[str, Any]:
     """Check the options of the brew action against the profile of the drink.
 
     Returns the arguments for ``JuraClient.brew``. Only the parameters that the
     profile defines for the drink are accepted, and only within the range, the step
     or the items that it declares. A cold extraction needs the drink to declare the
-    cold brew preselection, and takes no temperature. Raises
-    :class:`BrewOptionError` for anything else.
+    cold brew preselection, and takes no temperature. The same goes for an extra shot,
+    a double and ground coffee, which takes no strength; whether they go together is
+    up to the profile. Raises :class:`BrewOptionError` for anything else.
     """
     arguments: dict[str, Any] = {}
+    chosen: dict[str, str] = {}  # preselection -> field of the action
     for option in BREW_OPTIONS:
         if option.key not in options:
             continue
@@ -453,7 +504,24 @@ def brew_arguments(
                     option="temperature",
                     extraction=extraction,
                 )
-            arguments["preselections"] = preselections
+            chosen.update(dict.fromkeys(preselections, BREW_EXTRACTION))
+    for key, preselection in BREW_PRESELECTIONS.items():
+        if not options.get(key):
+            continue
+        if preselection not in definition.preselections:
+            raise BrewOptionError("brew_option_unsupported", option=key)
+        chosen[preselection] = key
+    if BREW_GROUND_COFFEE in chosen.values() and "strength" in arguments:
+        # The strength is the amount of beans to grind.
+        raise BrewOptionError(
+            "brew_combination_unsupported", options=f"strength, {BREW_GROUND_COFFEE}"
+        )
+    if not profile.combination_allowed(chosen):
+        raise BrewOptionError(
+            "brew_combination_unsupported", options=", ".join(chosen.values())
+        )
+    if chosen:
+        arguments["preselections"] = tuple(chosen)
     return arguments
 
 
@@ -856,9 +924,9 @@ class JuraWifiClient:
 
         ``options`` are arguments for ``JuraClient.brew`` that replace the matching
         parameters of the stored recipe; everything else stays as the machine has it.
-        ``preselections`` among them (the cold extraction) are applied to that
-        recipe. Falls back to the factory recipe of the profile if the machine does
-        not hand its recipes out.
+        ``preselections`` among them (the cold extraction, an extra shot, a double,
+        ground coffee) are applied to that recipe. Falls back to the factory recipe of
+        the profile if the machine does not hand its recipes out.
         """
         options = options or {}
         with self._gate.session():
@@ -868,7 +936,13 @@ class JuraWifiClient:
                     client, product, options.get("preselections", ())
                 )
                 arguments = {**stored, **options}
-                reply = client.brew(product, retry=True, **arguments)
+                if (
+                    DOUBLE_PRESELECTION in arguments.get("preselections", ())
+                    and not self.profile.intake_f18
+                ):
+                    reply = self._brew_old_double(client, product, arguments)
+                else:
+                    reply = client.brew(product, retry=True, **arguments)
             except TimeoutError as err:
                 raise JuraWifiError(
                     "the machine did not answer the brew request"
@@ -879,9 +953,20 @@ class JuraWifiClient:
                 raise JuraWifiError(str(err)) from err
             finally:
                 client.close()
-        accepted = reply.strip().lower()
-        if not accepted.startswith("@tp") or accepted.startswith("@tp:00"):
+        if not _brew_accepted(reply):
             raise JuraWifiError(f"machine rejected the request ({reply!r})")
+
+    def _brew_old_double(
+        self, client: JuraClient, product: str, arguments: Mapping[str, Any]
+    ) -> str:
+        """Start a double on a machine of the old T protocol and return the reply."""
+        definition = next(p for p in self.profile.products if p.name == product)
+        command = f"@TP:{double_recipe(self.profile, definition, arguments)}"
+        reply = client.request(command, match=BREW_REPLY_MATCH)
+        if not _brew_accepted(reply):
+            # A machine in energy saving only wakes up from the first one.
+            reply = client.request(command, match=BREW_REPLY_MATCH)
+        return reply
 
     @staticmethod
     def _process_runner(client: JuraClient, process: str) -> ProcessRunner:
