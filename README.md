@@ -13,7 +13,8 @@ it can brew your drinks and start the maintenance programs. Optionally it also
 shows and changes the settings of the machine.
 
 The setup, the entities, the action *Brew with options* and the error messages
-are available in English, German, French, Italian and Swiss German (Bernese).
+are available in English, German, French, Italian, Swiss German (Bernese) and
+Dutch.
 
 It is built on the reverse-engineered
 [`jura-connect`](https://github.com/makefu/jura-connect) library (MIT), which

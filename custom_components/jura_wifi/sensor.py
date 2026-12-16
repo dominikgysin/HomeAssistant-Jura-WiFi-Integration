@@ -41,10 +41,20 @@ PARALLEL_UPDATES = 0
 # the status sensor now, see ``JuraWifiStatusSensor``.
 RETIRED_SENSORS = ("last_seen",)
 
-# Friendlier labels than the raw names of the machine profile.
+# Products that are called by a common word instead of the name of a drink. Their
+# entities have a name of their own in the translations; every other product keeps the
+# name that the machine profile gives it. The labels here are the English ones, for
+# the error messages, and friendlier than the raw names of the profile.
 PRODUCT_LABELS = {
-    "hotwater_portion_normal": "Hot water",
+    "coffee": "Coffee",
+    "2_coffee": "2 Coffee",
+    "milkcoffee": "Milk coffee",
+    "milk": "Milk",
+    "milk_portion": "Milk portion",
     "milk_foam": "Milk foam",
+    "hotwater_portion": "Hot water portion",
+    "hotwater_portion_normal": "Hot water",
+    "hotwater_portion_green_tea": "Hot water (green tea)",
     "powderproduct": "Powder product",
 }
 
@@ -142,6 +152,16 @@ def product_label(product: ProductDef) -> str:
     return PRODUCT_LABELS.get(product.name, product.raw_name)
 
 
+def product_translation(key: str, product: ProductDef) -> tuple[str, dict[str, str]]:
+    """Return the translation key of an entity of a product and its placeholders.
+
+    ``key`` is the translation key that the entities of this kind share.
+    """
+    if product.name in PRODUCT_LABELS:
+        return f"{key}_{product.name}", {}
+    return key, {"product": product_label(product)}
+
+
 def _is_powder(product: ProductDef) -> bool:
     """Whether the product is ground coffee from the powder compartment.
 
@@ -153,10 +173,11 @@ def _is_powder(product: ProductDef) -> bool:
 
 def _product_description(product: ProductDef) -> JuraWifiSensorDescription:
     name = product.name
+    translation_key, placeholders = product_translation("product_brews", product)
     return JuraWifiSensorDescription(
         key=f"brews_{name}",
-        translation_key="product_brews",
-        translation_placeholders={"product": product_label(product)},
+        translation_key=translation_key,
+        translation_placeholders=placeholders,
         state_class=SensorStateClass.TOTAL_INCREASING,
         entity_registry_enabled_default=not _is_powder(product),
         value_fn=lambda data: _product_brews(data, name),

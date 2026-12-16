@@ -17,6 +17,7 @@ from custom_components.jura_wifi.api import (
     EXTRACTION_PRESELECTIONS,
 )
 from custom_components.jura_wifi.button import MAINTENANCE_PROGRAMS
+from custom_components.jura_wifi.sensor import PRODUCT_LABELS, product_translation
 from custom_components.jura_wifi.settings import (
     KNOWN_SETTINGS,
     setting_platform,
@@ -25,7 +26,7 @@ from custom_components.jura_wifi.settings import (
 from custom_components.jura_wifi.status import STATUSES
 
 COMPONENT = Path(__file__).parents[1] / "custom_components" / "jura_wifi"
-LANGUAGES = ("en", "de", "fr", "it", "gsw")
+LANGUAGES = ("en", "de", "fr", "it", "gsw", "nl")
 
 
 def _load(name: str) -> dict[str, Any]:
@@ -67,6 +68,13 @@ def test_swiss_german_has_every_key_of_the_english_translation() -> None:
     english = set(_keys(_load("translations/en.json")))
     swiss_german = set(_keys(_load("translations/gsw.json")))
     assert english == swiss_german
+
+
+def test_dutch_has_every_key_of_the_english_translation() -> None:
+    """Neither language misses a string of the other."""
+    english = set(_keys(_load("translations/en.json")))
+    dutch = set(_keys(_load("translations/nl.json")))
+    assert english == dutch
 
 
 def test_every_status_is_translated_and_has_an_icon() -> None:
@@ -255,15 +263,49 @@ def test_the_hardness_of_a_machine_with_steps_is_a_list() -> None:
 
 def test_a_setting_without_a_translation_is_named_by_its_profile() -> None:
     """The settings that only some machines have show the name the profile gives."""
-    milk_rinsing = next(
+    coffee_eye = next(
         setting
         for profile in iter_profiles()
         for setting in profile.settings
-        if setting.name == "milk_rinsing"
+        if setting.name == "coffee_eye"
     )
-    key, placeholders = setting_translation(milk_rinsing)
+    key, placeholders = setting_translation(coffee_eye)
     assert key == "setting_other"
-    assert placeholders == {"setting": milk_rinsing.raw_name}
+    assert placeholders == {"setting": coffee_eye.raw_name}
+
+
+def test_every_setting_of_the_s8_is_named() -> None:
+    """The S8 (EB) declares settings that the E8 does not have."""
+    for definition in load_profile("EF1151").settings:
+        assert setting_translation(definition) == (f"setting_{definition.name}", {})
+
+
+def test_every_product_of_every_bundled_profile_is_named_and_has_an_icon() -> None:
+    """A product is named by its own text or by the name of its profile.
+
+    Two products of one machine must not end up with the same name. A few profiles
+    list the very same product twice, which counts once.
+    """
+    icons = _load("icons.json")["entity"]
+    for language in LANGUAGES:
+        entity = _load(f"translations/{language}.json")["entity"]
+        for platform, shared in (("sensor", "product_brews"), ("button", "brew")):
+            for profile in iter_profiles():
+                names: dict[str, str] = {}
+                for product in profile.products:
+                    key, placeholders = product_translation(shared, product)
+                    assert icons[platform][key]["default"], (platform, key)
+                    text = entity[platform][key]["name"]
+                    names[product.name] = text.format(**placeholders)
+                assert len(names) == len(set(names.values())), (language, profile.code)
+
+
+def test_the_labels_of_the_products_are_the_english_names() -> None:
+    """The error messages call a product the way its English entities do."""
+    entity = _load("translations/en.json")["entity"]
+    for name, label in PRODUCT_LABELS.items():
+        assert entity["sensor"][f"product_brews_{name}"]["name"] == f"{label} count"
+        assert entity["button"][f"brew_{name}"]["name"] == f"Brew {label}"
 
 
 def test_every_new_entity_has_a_name_in_every_language() -> None:
@@ -371,6 +413,7 @@ def test_everything_that_asks_to_pair_says_to_leave_the_settings_menu() -> None:
         "fr": "menu des réglages",
         "it": "menu delle impostazioni",
         "gsw": "Yystelligsmenü",
+        "nl": "instellingenmenu",
     }
     assert set(hints) == set(LANGUAGES)
     for language, hint in hints.items():

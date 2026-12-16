@@ -23,7 +23,7 @@
       },
       "article": {
         "title": "Which model is it?",
-        "description": "The model could not be read from the machine, usually because Home Assistant is in a different network than the dongle. Enter the article number: it is shown in the J.O.E. app next to the machine name (for example 15833) and on the type plate on the underside of the machine. Leave it empty to pick the model from a list.",
+        "description": "The model could not be read from the machine, usually because Home Assistant is in a different network (VLAN) than the dongle: the machine announces its model by broadcast, which a router does not pass on. Enter the article number: it is shown in the J.O.E. app next to the machine name (for example 15833) and on the type plate on the underside of the machine. Leave it empty to pick the model from a list. The article number is safer than the list, because some models appear there more than once under the same name.",
         "data": {
           "article_number": "Article number"
         },
@@ -165,6 +165,16 @@
       "model": { "name": "Model" },
       "total_brews": { "name": "Total brews" },
       "product_brews": { "name": "{product} count" },
+      "product_brews_coffee": { "name": "Coffee count" },
+      "product_brews_2_coffee": { "name": "2 Coffee count" },
+      "product_brews_milkcoffee": { "name": "Milk coffee count" },
+      "product_brews_milk": { "name": "Milk count" },
+      "product_brews_milk_portion": { "name": "Milk portion count" },
+      "product_brews_milk_foam": { "name": "Milk foam count" },
+      "product_brews_hotwater_portion": { "name": "Hot water portion count" },
+      "product_brews_hotwater_portion_normal": { "name": "Hot water count" },
+      "product_brews_hotwater_portion_green_tea": { "name": "Hot water (green tea) count" },
+      "product_brews_powderproduct": { "name": "Powder product count" },
       "cleaning_need": { "name": "Cleaning need" },
       "descaling_need": { "name": "Descaling need" },
       "filter_wear": { "name": "Filter wear" },
@@ -177,6 +187,16 @@
     },
     "button": {
       "brew": { "name": "Brew {product}" },
+      "brew_coffee": { "name": "Brew Coffee" },
+      "brew_2_coffee": { "name": "Brew 2 Coffee" },
+      "brew_milkcoffee": { "name": "Brew Milk coffee" },
+      "brew_milk": { "name": "Brew Milk" },
+      "brew_milk_portion": { "name": "Brew Milk portion" },
+      "brew_milk_foam": { "name": "Brew Milk foam" },
+      "brew_hotwater_portion": { "name": "Brew Hot water portion" },
+      "brew_hotwater_portion_normal": { "name": "Brew Hot water" },
+      "brew_hotwater_portion_green_tea": { "name": "Brew Hot water (green tea)" },
+      "brew_powderproduct": { "name": "Brew Powder product" },
       "cancel": { "name": "Cancel current action" },
       "start_cleaning": { "name": "Start cleaning" },
       "start_descale": { "name": "Start descaling" },
@@ -269,10 +289,35 @@
           "profile4": "Profile 4"
         }
       },
+      "setting_display_brightness_setting": {
+        "name": "Display brightness",
+        "state": {
+          "10": "10 %",
+          "20": "20 %",
+          "30": "30 %",
+          "40": "40 %",
+          "50": "50 %",
+          "60": "60 %",
+          "70": "70 %",
+          "80": "80 %",
+          "90": "90 %",
+          "100": "100 %"
+        }
+      },
+      "setting_milk_rinsing": {
+        "name": "Milk system rinsing",
+        "state": {
+          "automatic": "Automatic",
+          "manual": "Manual",
+          "automatic_after_10min": "Automatic after 10 minutes",
+          "manual_after_5min": "Manual after 5 minutes"
+        }
+      },
       "setting_other": { "name": "{setting}" }
     },
     "switch": {
       "setting_quality_assistant": { "name": "Quality assistant" },
+      "setting_frother_instructions": { "name": "Frother instructions" },
       "setting_other": { "name": "{setting}" }
     }
   },

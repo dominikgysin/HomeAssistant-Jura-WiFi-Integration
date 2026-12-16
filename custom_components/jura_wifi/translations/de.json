@@ -23,7 +23,7 @@
       },
       "article": {
         "title": "Welches Modell ist es?",
-        "description": "Das Modell konnte nicht von der Maschine gelesen werden, meist weil Home Assistant in einem anderen Netz als der Stick ist. Gib die Artikelnummer ein: Du findest sie in der J.O.E.-App neben dem Maschinennamen (zum Beispiel 15833) und auf dem Typenschild an der Unterseite der Maschine. Leer lassen, um das Modell aus einer Liste zu wählen.",
+        "description": "Das Modell konnte nicht von der Maschine gelesen werden, meist weil Home Assistant in einem anderen Netz (VLAN) als der Stick ist: Die Maschine meldet ihr Modell per Broadcast, den ein Router nicht weiterleitet. Gib die Artikelnummer ein: Du findest sie in der J.O.E.-App neben dem Maschinennamen (zum Beispiel 15833) und auf dem Typenschild an der Unterseite der Maschine. Leer lassen, um das Modell aus einer Liste zu wählen. Die Artikelnummer ist sicherer als die Liste, weil manche Modelle dort mehrmals unter demselben Namen stehen.",
         "data": {
           "article_number": "Artikelnummer"
         },
@@ -165,6 +165,16 @@
       "model": { "name": "Modell" },
       "total_brews": { "name": "Zubereitungen gesamt" },
       "product_brews": { "name": "Anzahl {product}" },
+      "product_brews_coffee": { "name": "Anzahl Kaffee" },
+      "product_brews_2_coffee": { "name": "Anzahl 2 Kaffee" },
+      "product_brews_milkcoffee": { "name": "Anzahl Milchkaffee" },
+      "product_brews_milk": { "name": "Anzahl Milch" },
+      "product_brews_milk_portion": { "name": "Anzahl Milchportion" },
+      "product_brews_milk_foam": { "name": "Anzahl Milchschaum" },
+      "product_brews_hotwater_portion": { "name": "Anzahl Heisswasserportion" },
+      "product_brews_hotwater_portion_normal": { "name": "Anzahl Heisswasser" },
+      "product_brews_hotwater_portion_green_tea": { "name": "Anzahl Heisswasser (Grüntee)" },
+      "product_brews_powderproduct": { "name": "Anzahl Pulverkaffee" },
       "cleaning_need": { "name": "Reinigungsbedarf" },
       "descaling_need": { "name": "Entkalkungsbedarf" },
       "filter_wear": { "name": "Filterverbrauch" },
@@ -177,6 +187,16 @@
     },
     "button": {
       "brew": { "name": "{product} zubereiten" },
+      "brew_coffee": { "name": "Kaffee zubereiten" },
+      "brew_2_coffee": { "name": "2 Kaffee zubereiten" },
+      "brew_milkcoffee": { "name": "Milchkaffee zubereiten" },
+      "brew_milk": { "name": "Milch zubereiten" },
+      "brew_milk_portion": { "name": "Milchportion zubereiten" },
+      "brew_milk_foam": { "name": "Milchschaum zubereiten" },
+      "brew_hotwater_portion": { "name": "Heisswasserportion zubereiten" },
+      "brew_hotwater_portion_normal": { "name": "Heisswasser zubereiten" },
+      "brew_hotwater_portion_green_tea": { "name": "Heisswasser (Grüntee) zubereiten" },
+      "brew_powderproduct": { "name": "Pulverkaffee zubereiten" },
       "cancel": { "name": "Aktuelle Aktion abbrechen" },
       "start_cleaning": { "name": "Reinigung starten" },
       "start_descale": { "name": "Entkalkung starten" },
@@ -269,10 +289,35 @@
           "profile4": "Profil 4"
         }
       },
+      "setting_display_brightness_setting": {
+        "name": "Displayhelligkeit",
+        "state": {
+          "10": "10 %",
+          "20": "20 %",
+          "30": "30 %",
+          "40": "40 %",
+          "50": "50 %",
+          "60": "60 %",
+          "70": "70 %",
+          "80": "80 %",
+          "90": "90 %",
+          "100": "100 %"
+        }
+      },
+      "setting_milk_rinsing": {
+        "name": "Milchsystem-Spülung",
+        "state": {
+          "automatic": "Automatisch",
+          "manual": "Manuell",
+          "automatic_after_10min": "Automatisch nach 10 Minuten",
+          "manual_after_5min": "Manuell nach 5 Minuten"
+        }
+      },
       "setting_other": { "name": "{setting}" }
     },
     "switch": {
       "setting_quality_assistant": { "name": "Qualitätsassistent" },
+      "setting_frother_instructions": { "name": "Hinweise zum Milchschäumer" },
       "setting_other": { "name": "{setting}" }
     }
   },

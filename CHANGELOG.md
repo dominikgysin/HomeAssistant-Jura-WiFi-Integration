@@ -7,6 +7,27 @@ version may change behaviour.
 
 ## [Unreleased]
 
+### Added
+
+- **Dutch translation** (`translations/nl.json`), with the same scope as the other
+  languages. The checks of the translations cover Dutch as well.
+
+- **Names for the settings of the S8 (EB)**, in every language: *Display brightness*,
+  *Milk system rinsing* and *Frother instructions* with their values. They showed the
+  raw names of the machine profile before (*DisplayBrightnessSetting*, ...). Other
+  machines that declare these settings get the names as well.
+
+### Changed
+
+- The counters and brew buttons of products with a common word for a name (coffee,
+  milk, milk foam, hot water, ...) are translated. The names of drinks, such as
+  *Cappuccino*, stay as the machine profile gives them. Entity IDs and the history of
+  existing entities do not change.
+- The setup explains why the model cannot be read across networks (the machine
+  announces it by broadcast, which a router does not pass on), and that the article
+  number is safer than the list, where some models appear more than once.
+- README: the introduction names Dutch among the languages of the integration.
+
 ## [0.7.0] - 2026-11-28
 
 ### Added
