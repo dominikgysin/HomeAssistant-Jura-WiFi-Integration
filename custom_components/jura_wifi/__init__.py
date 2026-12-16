@@ -3,12 +3,22 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
 import voluptuous as vol
 
 from homeassistant.components.frontend import add_extra_js_url
 from homeassistant.components.http import StaticPathConfig
-from homeassistant.const import CONF_HOST, CONF_PORT, Platform
+from homeassistant.const import (
+    ATTR_AREA_ID,
+    ATTR_DEVICE_ID,
+    ATTR_ENTITY_ID,
+    ATTR_FLOOR_ID,
+    ATTR_LABEL_ID,
+    CONF_HOST,
+    CONF_PORT,
+    Platform,
+)
 from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import config_validation as cv, device_registry as dr
@@ -44,6 +54,8 @@ from .identity import machine_device
 FRONTEND_PATH = Path(__file__).parent / "frontend"
 FRONTEND_MODULES = ("jura-icons.js", "jura-card.js")
 
+INDIRECT_TARGETS = (ATTR_AREA_ID, ATTR_DEVICE_ID, ATTR_FLOOR_ID, ATTR_LABEL_ID)
+
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 # The fields of the action are the recipe parameters of the brew options, the
@@ -63,6 +75,22 @@ BREW_SCHEMA = (
     }
     | {vol.Optional(key): cv.boolean for key in BREW_PRESELECTIONS}
 )
+
+
+def _one_entity(data: dict[str, Any]) -> dict[str, Any]:
+    """Refuse a target that can stand for more than one button.
+
+    Home Assistant calls the action once for every entity of the target, so a device,
+    an area or ``all`` would start a drink that nobody chose.
+    """
+    entities = data.get(ATTR_ENTITY_ID)
+    if (
+        not isinstance(entities, list)
+        or len(entities) != 1
+        or any(data.get(key) for key in INDIRECT_TARGETS)
+    ):
+        raise vol.Invalid("choose exactly one brew button as the target, by its entity")
+    return data
 
 
 async def _async_brew(entity: Entity, call: ServiceCall) -> None:
@@ -106,7 +134,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         DOMAIN,
         SERVICE_BREW,
         entity_domain=Platform.BUTTON,
-        schema=BREW_SCHEMA,
+        schema=vol.All(cv.make_entity_service_schema(BREW_SCHEMA), _one_entity),
         func=_async_brew,
     )
     return True

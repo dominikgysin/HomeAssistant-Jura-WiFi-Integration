@@ -56,6 +56,22 @@ version may change behaviour.
 - README: sections about the dashboard card and the icons of the drinks, what was seen on
   a real S8 (EB), and Dutch among the languages of the integration.
 
+### Fixed
+
+- **The action *Brew with options* takes exactly one brew button as its target.** With a
+  device, an area or `all` as the target it was run for every brew button, so it could
+  start a drink that nobody chose. Such a target is refused now, before anything is
+  sent to the machine.
+
+- **The diagnostics can be downloaded when the setup failed**, for example after the
+  machine refused the pairing. They ended in an error before.
+
+- **The form of *Brew with options* allows the full amounts**: up to 450 ml of water
+  and 580 ml of bypass, as the machine profiles do. It stopped at 255 ml before.
+
+- **The dashboard card leaves out the milk system** on a machine without one, and shows
+  it as OK on a machine that only reports the milk system rinse.
+
 ## [0.7.0] - 2026-11-28
 
 ### Added

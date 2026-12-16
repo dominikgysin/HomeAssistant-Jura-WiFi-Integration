@@ -256,6 +256,9 @@ class JuraCard extends HTMLElement {
   }
 
   _tile(tile, text) {
+    // a machine without a milk system has none of the entities of that tile
+    const keys = [tile.percent, tile.recommended, tile.due, tile.rinse];
+    if (!keys.some((key) => this._ids[key])) return undefined;
     const percent = this._state(tile.percent);
     const on = (key) => key !== undefined && this._state(key)?.state === "on";
     let level = "ok";
@@ -272,7 +275,7 @@ class JuraCard extends HTMLElement {
     } else if (tile.percent && !percent && !this._state(tile.recommended)) {
       // the machine does not report it, so it does not matter now
       return undefined;
-    } else if (!tile.percent && !this._state(tile.due)) {
+    } else if (!tile.percent && !this._state(tile.due) && !this._state(tile.rinse)) {
       level = "unknown";
       label = "–";
     }
@@ -292,7 +295,7 @@ class JuraCard extends HTMLElement {
       fill.style.width = `${Math.min(100, Math.max(0, Number(percent.state)))}%`;
       content.push(element("div", "bar", fill));
     }
-    const target = [tile.percent, tile.recommended, tile.due].find((key) => this._state(key));
+    const target = [tile.percent, tile.recommended, tile.due, tile.rinse].find((key) => this._state(key));
     const button = this._button(`tile ${level}`, target || tile.due, ...content);
     button.title = [text[tile.name], label, formatted].filter(Boolean).join(", ");
     button.setAttribute("aria-label", button.title);

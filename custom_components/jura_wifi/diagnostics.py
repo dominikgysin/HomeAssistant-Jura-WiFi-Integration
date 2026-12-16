@@ -8,6 +8,7 @@ from typing import Any
 from jura_connect import __version__ as library_version
 
 from homeassistant.components.diagnostics import async_redact_data
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import CONF_HOST
 from homeassistant.core import HomeAssistant
 from homeassistant.loader import async_get_integration
@@ -36,6 +37,13 @@ async def async_get_config_entry_diagnostics(
     hass: HomeAssistant, entry: JuraWifiConfigEntry
 ) -> dict[str, Any]:
     """Return diagnostics for a config entry."""
+    entry_info = {
+        "data": async_redact_data(dict(entry.data), TO_REDACT),
+        "options": dict(entry.options),
+    }
+    if entry.state is not ConfigEntryState.LOADED:
+        # There is no coordinator, for example because the machine refused the pairing.
+        return {"entry": entry_info, "state": entry.state.value}
     coordinator = entry.runtime_data
     data = coordinator.data
     snapshot = data.snapshot
@@ -43,10 +51,7 @@ async def async_get_config_entry_diagnostics(
     since = coordinator.online_since
     interval = coordinator.update_interval
     return {
-        "entry": {
-            "data": async_redact_data(dict(entry.data), TO_REDACT),
-            "options": dict(entry.options),
-        },
+        "entry": entry_info,
         "versions": {
             "integration": str(integration.version),
             "jura_connect": library_version,

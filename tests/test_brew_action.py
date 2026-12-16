@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import dataclasses
+from pathlib import Path
 from unittest.mock import MagicMock
 
 from jura_connect import load_profile
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 import voluptuous as vol
+import yaml
 
 from custom_components.jura_wifi.api import (
     BREW_EXTRACTION,
@@ -28,7 +30,7 @@ from custom_components.jura_wifi.const import (
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 
-from .common import call, entity_id, poll, setup_with_options
+from .common import call, device_of, entity_id, poll, setup_with_options
 from .conftest import SNAPSHOT, setup_entry
 
 
@@ -445,3 +447,38 @@ async def test_an_unknown_extraction_is_refused_by_the_schema(
         await _brew(hass, z10, "coffee", extraction="lukewarm")
 
     mock_client.brew.assert_not_called()
+
+
+@pytest.mark.parametrize("target", ["device", "all", "two"])
+async def test_only_one_brew_button_can_be_the_target(
+    hass: HomeAssistant, mock_client: MagicMock, brewing: MockConfigEntry, target: str
+) -> None:
+    """A device or several buttons would start a drink that nobody chose."""
+    buttons = [
+        entity_id(hass, "button", brewing, f"brew_{product}")
+        for product in ("espresso", "coffee")
+    ]
+    data = {
+        "device": {"device_id": device_of(hass, brewing).id},
+        "all": {"entity_id": "all"},
+        "two": {"entity_id": buttons},
+    }[target]
+
+    with pytest.raises(vol.Invalid, match="exactly one brew button"):
+        await hass.services.async_call(DOMAIN, SERVICE_BREW, data, blocking=True)
+    await hass.async_block_till_done()
+
+    mock_client.brew.assert_not_called()
+
+
+@pytest.mark.parametrize("field", ["water_amount", "bypass"])
+def test_the_form_of_the_action_allows_what_the_profiles_allow(field: str) -> None:
+    """The largest amounts are those of hot water and of a pot of coffee."""
+    services = yaml.safe_load(
+        (
+            Path(__file__).parents[1] / "custom_components" / DOMAIN / "services.yaml"
+        ).read_text(encoding="utf-8")
+    )
+    largest = {"water_amount": 450, "bypass": 580}[field]
+
+    assert services["brew"]["fields"][field]["selector"]["number"]["max"] >= largest

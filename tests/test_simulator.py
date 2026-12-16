@@ -41,6 +41,10 @@ from homeassistant.helpers import entity_registry as er
 from .common import E8_SETTINGS, call, entity_id, state
 from .conftest import E8_STORED_RECIPES, P_MODE_FRAME
 
+# The simulated dongle listens on a TCP port of this computer. Newer versions of the
+# Home Assistant test plugin block sockets unless a test asks for them.
+pytestmark = pytest.mark.usefixtures("socket_enabled")
+
 CONN_ID = "ha-simulated"
 QUIET_PROCESSES = ("@TG:21", "@TG:22", "@TG:23", "@TG:24", "@TG:25", "@TG:26")
 

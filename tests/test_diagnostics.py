@@ -10,6 +10,7 @@ from jura_connect import __version__ as library_version
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.jura_wifi.api import (
+    JuraWifiAuthError,
     JuraWifiBusy,
     JuraWifiConnectionError,
     MachineActivity,
@@ -199,3 +200,16 @@ async def test_diagnostics_say_that_the_values_come_from_the_cache(
     assert diagnostics["snapshot"]["restored"] is True
     assert diagnostics["coordinator"]["last_seen"] == "2026-10-08T07:30:00+00:00"
     assert SERIAL not in diagnostics["entry"]["data"].values()
+
+
+async def test_diagnostics_of_an_entry_that_could_not_be_set_up(
+    hass: HomeAssistant, mock_client: MagicMock, mock_config_entry: MockConfigEntry
+) -> None:
+    """That is when they are needed most; there is no coordinator then."""
+    mock_client.fetch.side_effect = JuraWifiAuthError("WRONG_HASH")
+    await setup_entry(hass, mock_config_entry)
+
+    diagnostics = await async_get_config_entry_diagnostics(hass, mock_config_entry)
+
+    assert diagnostics["entry"]["data"]["auth_hash"] == "**REDACTED**"
+    assert diagnostics["state"] == "setup_error"
