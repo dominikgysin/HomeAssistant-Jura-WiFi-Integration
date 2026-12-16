@@ -163,42 +163,49 @@ def product_translation(key: str, product: ProductDef) -> tuple[str, dict[str, s
     return key, {"product": product_label(product)}
 
 
-# The drinks that keep the name of the profile share one translation key, and with it one
-# icon, so what tells them apart is listed here: the icon of the brew button and that of
-# the counter. The icons of the other products are in ``icons.json``.
-DRINK_ICONS: dict[str, tuple[str, str]] = {
-    "espresso": ("mdi:lightning-bolt", "mdi:lightning-bolt-outline"),
-    "ristretto": ("mdi:lightning-bolt", "mdi:lightning-bolt-outline"),
-    "espresso_doppio": ("mdi:lightning-bolt-circle", "mdi:lightning-bolt-circle"),
-    # milk in the coffee: a dash, half of it, a wide cup, under foam, in a tall glass
-    "espresso_macchiato": ("mdi:cup-water", "mdi:cup-water"),
-    "cortado": ("mdi:circle-half-full", "mdi:circle-half-full"),
-    "flat_white": ("mdi:bowl", "mdi:bowl-outline"),
-    "cappuccino": ("mdi:glass-mug-variant", "mdi:glass-mug-variant"),
-    "latte_macchiato": ("mdi:beer", "mdi:beer-outline"),
-    "sweet_latte": ("mdi:candy", "mdi:candy-outline"),
-    # water added to the coffee, and more water through the coffee
-    "cafe_barista": ("mdi:water-plus", "mdi:water-plus-outline"),
-    "americano": ("mdi:water-plus", "mdi:water-plus-outline"),
-    "long_black": ("mdi:water-plus", "mdi:water-plus-outline"),
-    "lungo": ("mdi:glass-stange", "mdi:glass-stange"),
-    "barista_lungo": ("mdi:glass-stange", "mdi:glass-stange"),
+# The drinks have their own icons, drawn in ``frontend/jura-icons.js``, because Material
+# Design Icons does not tell the kinds of coffee apart. A product that is not listed
+# takes the icon of its translation key from ``icons.json``.
+DRINK_ICONS: dict[str, str] = {
+    "coffee": "jura:coffee",
+    "milkcoffee": "jura:milk-coffee",
+    "raf_coffee": "jura:milk-coffee",
+    "espresso": "jura:espresso",
+    "ristretto": "jura:espresso",
+    "espresso_doppio": "jura:espresso-doppio",
+    "espresso_macchiato": "jura:espresso-macchiato",
+    "cortado": "jura:cortado",
+    "flat_white": "jura:flat-white",
+    "cappuccino": "jura:cappuccino",
+    "latte_macchiato": "jura:latte-macchiato",
+    "sweet_latte": "jura:sweet-latte",
+    "cafe_barista": "jura:cafe-barista",
+    "cafe_barista_americano": "jura:cafe-barista",
+    "americano": "jura:cafe-barista",
+    "long_black": "jura:cafe-barista",
+    "lungo": "jura:lungo",
+    "barista_lungo": "jura:lungo",
+    "milk": "jura:milk",
+    "milk_portion": "jura:milk",
+    "portion_milk": "jura:milk",
+    "milk_foam": "jura:milk-foam",
 }
-DOUBLE_ICONS = ("mdi:numeric-2-circle", "mdi:numeric-2-circle-outline")
+DOUBLE_ICON = "jura:double-coffee"
 
 
-def drink_icons(product: ProductDef) -> tuple[str | None, str | None]:
-    """Return the icons of the brew button and of the counter of a drink.
+def drink_icon(product: ProductDef) -> str | None:
+    """Return the icon of the brew button and of the counter of a drink.
 
     ``None`` leaves the icon to the translation key of the entity.
     """
-    if product.name in PRODUCT_LABELS:
-        return None, None
-    if re.match(r"2x?_", product.name):
-        return DOUBLE_ICONS
-    # 1_flat_white, xl_lungo, espresso_big, ristretto_only_joe
-    name = re.sub(r"^(1|xl)_|_(big|joe_only|only_joe)$", "", product.name)
-    return DRINK_ICONS.get(name, (None, None))
+    # 1_flat_white, xl_lungo, espresso_big, coffee_speed_1, ristretto_only_joe
+    name = re.sub(
+        r"^(1|2x?|xl)_|_(big|special|speed_\d|joe_only|only_joe)$", "", product.name
+    )
+    icon = DRINK_ICONS.get(name)
+    if re.match(r"2x?_", product.name) and icon not in ("jura:milk", "jura:milk-foam"):
+        return DOUBLE_ICON
+    return icon
 
 
 def _is_powder(product: ProductDef) -> bool:
@@ -217,7 +224,7 @@ def _product_description(product: ProductDef) -> JuraWifiSensorDescription:
         key=f"brews_{name}",
         translation_key=translation_key,
         translation_placeholders=placeholders,
-        icon=drink_icons(product)[1],
+        icon=drink_icon(product),
         state_class=SensorStateClass.TOTAL_INCREASING,
         entity_registry_enabled_default=not _is_powder(product),
         value_fn=lambda data: _product_brews(data, name),

@@ -7,10 +7,12 @@ import json
 from pathlib import Path
 import re
 from typing import Any
+from unittest.mock import AsyncMock, MagicMock, patch
 
 from jura_connect import iter_profiles, load_profile
 import yaml
 
+from custom_components.jura_wifi import FRONTEND_MODULES, FRONTEND_PATH, async_setup
 from custom_components.jura_wifi.api import (
     BREW_EXTRACTION,
     BREW_OPTIONS,
@@ -23,9 +25,10 @@ from custom_components.jura_wifi.binary_sensor import (
 )
 from custom_components.jura_wifi.button import MAINTENANCE_PROGRAMS
 from custom_components.jura_wifi.sensor import (
+    DOUBLE_ICON,
     DRINK_ICONS,
     PRODUCT_LABELS,
-    drink_icons,
+    drink_icon,
     product_translation,
 )
 from custom_components.jura_wifi.settings import (
@@ -34,6 +37,7 @@ from custom_components.jura_wifi.settings import (
     setting_translation,
 )
 from custom_components.jura_wifi.status import STATUSES
+from homeassistant.core import HomeAssistant
 
 COMPONENT = Path(__file__).parents[1] / "custom_components" / "jura_wifi"
 LANGUAGES = ("en", "de", "fr", "it", "gsw", "nl")
@@ -387,19 +391,15 @@ def test_the_brew_action_is_documented_in_every_language() -> None:
     assert "brew" in _load("icons.json")["services"]
 
 
-def test_the_coffees_of_an_s8_have_different_icons() -> None:
+def test_the_drinks_of_an_s8_have_different_icons() -> None:
     """Every drink is told apart by its icon; the double drinks share theirs."""
     products = {p.name: p for p in load_profile("EF1151").products}
-    coffees = [name for name in products if name in DRINK_ICONS]
-    assert len(coffees) == 10
-    for which in (0, 1):
-        icons = [drink_icons(products[name])[which] for name in coffees]
-        assert len(set(icons)) == len(coffees)
-        assert "mdi:coffee" not in icons
-    assert drink_icons(products["2_espressi"])[1] == "mdi:numeric-2-circle-outline"
-    # these have their own translation key and take the icon from there
-    assert drink_icons(products["coffee"]) == (None, None)
-    assert drink_icons(products["milk"]) == (None, None)
+    drinks = [name for name in products if name in DRINK_ICONS]
+    assert len(drinks) == 13
+    assert len({drink_icon(products[name]) for name in drinks}) == len(drinks)
+    assert drink_icon(products["2_espressi"]) == DOUBLE_ICON
+    # not a drink with an own icon: the translation key gives it one
+    assert drink_icon(products["hotwater_portion"]) is None
 
 
 def test_the_variants_of_a_drink_share_its_icon() -> None:
@@ -409,9 +409,55 @@ def test_the_variants_of_a_drink_share_its_icon() -> None:
         ("1_flat_white", "flat_white"),
         ("xl_lungo", "lungo"),
         ("cappuccino_big", "cappuccino"),
+        ("coffee_speed_1", "coffee"),
         ("ristretto_only_joe", "ristretto"),
+        # two cups of coffee would be wrong for a double milk
+        ("2_milk_foam", "milk_foam"),
     ):
-        assert drink_icons(products[variant]) == DRINK_ICONS[name]
+        assert drink_icon(products[variant]) == DRINK_ICONS[name]
+
+
+def test_every_drink_icon_is_drawn() -> None:
+    """An icon that the module does not have would show as an empty space."""
+    drawn = set(
+        re.findall(
+            r'^  "([a-z-]+)": \{$',
+            (FRONTEND_PATH / "jura-icons.js").read_text(),
+            re.MULTILINE,
+        )
+    )
+    used = {*DRINK_ICONS.values(), DOUBLE_ICON}
+    assert used == {f"jura:{name}" for name in drawn}
+
+
+async def test_the_pages_load_the_icons_and_the_card(hass: HomeAssistant) -> None:
+    """The modules are served and added to the pages, once the frontend is there."""
+    hass.config.components.add("frontend")
+    hass.http = MagicMock(async_register_static_paths=AsyncMock())
+    with patch("custom_components.jura_wifi.add_extra_js_url") as add_url:
+        assert await async_setup(hass, {})
+    (paths,) = hass.http.async_register_static_paths.await_args.args
+    assert all(Path(path.path).is_file() for path in paths)
+    added = [call.args[1].split("?v=")[0] for call in add_url.call_args_list]
+    assert added == [path.url_path for path in paths]
+    assert added == [f"/jura_wifi/{module}" for module in FRONTEND_MODULES]
+
+
+def test_the_card_uses_entities_that_exist() -> None:
+    """The card finds its entities by translation key and is translated."""
+    card = (FRONTEND_PATH / "jura-card.js").read_text(encoding="utf-8")
+    entity = _load("translations/en.json")["entity"]
+    known = {*entity["sensor"], *entity["binary_sensor"]}
+    tiles = re.findall(r'(?:percent|recommended|due|rinse): "(\w+_\w+)"', card)
+    alerts = re.findall(r'"(\w+)"', card.split("const ALERTS = [")[1].split("];")[0])
+    assert len(tiles) == 11
+    assert len(alerts) == 10
+    assert {*tiles, *alerts, "status", "connectivity"} <= known
+    blocks = re.findall(r"^  (\w\w): \{\n(.*?)^  \},$", card, re.MULTILINE | re.DOTALL)
+    # Swiss German takes the German texts
+    assert {language for language, _ in blocks} == set(LANGUAGES) - {"gsw"}
+    keys = {tuple(re.findall(r"^    (\w+):", text, re.MULTILINE)) for _, text in blocks}
+    assert len(keys) == 1
 
 
 def test_the_icons_of_the_new_entities() -> None:

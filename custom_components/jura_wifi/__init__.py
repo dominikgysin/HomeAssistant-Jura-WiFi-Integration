@@ -2,8 +2,12 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import voluptuous as vol
 
+from homeassistant.components.frontend import add_extra_js_url
+from homeassistant.components.http import StaticPathConfig
 from homeassistant.const import CONF_HOST, CONF_PORT, Platform
 from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import ServiceValidationError
@@ -11,6 +15,7 @@ from homeassistant.helpers import config_validation as cv, device_registry as dr
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.service import async_register_platform_entity_service
 from homeassistant.helpers.typing import ConfigType
+from homeassistant.loader import async_get_integration
 
 from .api import (
     BREW_EXTRACTION,
@@ -33,6 +38,11 @@ from .const import (
 )
 from .coordinator import JuraWifiConfigEntry, JuraWifiCoordinator, cache_store
 from .identity import machine_device
+
+# What the pages of Home Assistant load as modules: the icons of the drinks and the
+# dashboard card.
+FRONTEND_PATH = Path(__file__).parent / "frontend"
+FRONTEND_MODULES = ("jura-icons.js", "jura-card.js")
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
@@ -70,8 +80,27 @@ async def _async_brew(entity: Entity, call: ServiceCall) -> None:
     await entity.async_brew_with_options(options)
 
 
+async def _async_register_frontend(hass: HomeAssistant) -> None:
+    """Let the pages of Home Assistant load the icons and the dashboard card."""
+    if "frontend" not in hass.config.components:
+        return
+    await hass.http.async_register_static_paths(
+        [
+            StaticPathConfig(
+                f"/{DOMAIN}/{module}", str(FRONTEND_PATH / module), cache_headers=False
+            )
+            for module in FRONTEND_MODULES
+        ]
+    )
+    # the version makes browsers fetch the files again after an update
+    integration = await async_get_integration(hass, DOMAIN)
+    for module in FRONTEND_MODULES:
+        add_extra_js_url(hass, f"/{DOMAIN}/{module}?v={integration.version}")
+
+
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Register the actions of the integration."""
+    """Register the actions, the icons and the card of the integration."""
+    await _async_register_frontend(hass)
     async_register_platform_entity_service(
         hass,
         DOMAIN,

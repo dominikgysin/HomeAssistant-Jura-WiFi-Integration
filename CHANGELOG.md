@@ -33,9 +33,13 @@ version may change behaviour.
   check mark; now each has its own icon, most of them with another one when the alert is
   on. Milk, hot water, tea and ground coffee no longer show a coffee cup.
 
+- **A dashboard card** with the maintenance of the machine at a glance, like the start
+  page of the J.O.E. app: milk system, filter, cleaning and descaling, and the alerts
+  that are on. Add it as *JURA* or `type: custom:jura-card`.
+
 - **An icon for each kind of coffee**, for the brew buttons and the counters: an
-  espresso, a cappuccino, a flat white and so on can be told apart at a glance. Double
-  drinks show a 2.
+  espresso, a cappuccino, a flat white and so on can be told apart at a glance. They are
+  drawn for this integration (`jura:cappuccino`, ...), and can be used on dashboards too.
 
 ### Changed
 

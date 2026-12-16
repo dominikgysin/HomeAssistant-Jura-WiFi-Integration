@@ -1,6 +1,7 @@
 {
   "domain": "jura_wifi",
   "name": "JURA Wi-Fi Connect",
+  "after_dependencies": ["frontend", "http"],
   "categories": ["appliances_cleaning.cooking"],
   "codeowners": ["@dominikgysin"],
   "config_flow": true,

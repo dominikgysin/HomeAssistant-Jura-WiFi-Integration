@@ -297,6 +297,27 @@ interpretation of the profile, not verified). 0.5.3 removed the switch, and the
 update removes its entity from Home Assistant. The binary sensors *keys locked* and
 *remote screen active* stay.
 
+## Dashboard card
+
+The integration brings its own card, which shows the maintenance of the machine at a
+glance, like the start page of the J.O.E. app: the milk system, the filter, the cleaning
+and the descaling, and below them the alerts that are on. Add the card *JURA* to a
+dashboard, or in YAML:
+
+```yaml
+type: custom:jura-card
+# only needed with more than one machine
+device: 0123456789abcdef0123456789abcdef
+```
+
+A tile opens the details of its entity. The machine reports no percentage for the milk
+system, so that tile only shows whether something has to be done. The percentage of the
+filter needs the sensor *Filter wear*, which is disabled by default; a value that the
+machine does not report shows as *Not reported*.
+
+The icons of the drinks can be used on dashboards as well, for example
+`jura:cappuccino`. Reload the page once after installing or updating the integration.
+
 ## Examples
 
 ### Brews per day
