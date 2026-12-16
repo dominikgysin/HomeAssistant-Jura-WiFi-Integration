@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
+import re
 from typing import Any
 
 from jura_connect import ProductDef
@@ -47,7 +48,7 @@ RETIRED_SENSORS = ("last_seen",)
 # the error messages, and friendlier than the raw names of the profile.
 PRODUCT_LABELS = {
     "coffee": "Coffee",
-    "2_coffee": "2 Coffee",
+    "2_coffee": "Double coffee",
     "milkcoffee": "Milk coffee",
     "milk": "Milk",
     "milk_portion": "Milk portion",
@@ -55,7 +56,7 @@ PRODUCT_LABELS = {
     "hotwater_portion": "Hot water portion",
     "hotwater_portion_normal": "Hot water",
     "hotwater_portion_green_tea": "Hot water (green tea)",
-    "powderproduct": "Powder product",
+    "powderproduct": "Ground coffee",
 }
 
 
@@ -162,6 +163,44 @@ def product_translation(key: str, product: ProductDef) -> tuple[str, dict[str, s
     return key, {"product": product_label(product)}
 
 
+# The drinks that keep the name of the profile share one translation key, and with it one
+# icon, so what tells them apart is listed here: the icon of the brew button and that of
+# the counter. The icons of the other products are in ``icons.json``.
+DRINK_ICONS: dict[str, tuple[str, str]] = {
+    "espresso": ("mdi:lightning-bolt", "mdi:lightning-bolt-outline"),
+    "ristretto": ("mdi:lightning-bolt", "mdi:lightning-bolt-outline"),
+    "espresso_doppio": ("mdi:lightning-bolt-circle", "mdi:lightning-bolt-circle"),
+    # milk in the coffee: a dash, half of it, a wide cup, under foam, in a tall glass
+    "espresso_macchiato": ("mdi:cup-water", "mdi:cup-water"),
+    "cortado": ("mdi:circle-half-full", "mdi:circle-half-full"),
+    "flat_white": ("mdi:bowl", "mdi:bowl-outline"),
+    "cappuccino": ("mdi:glass-mug-variant", "mdi:glass-mug-variant"),
+    "latte_macchiato": ("mdi:beer", "mdi:beer-outline"),
+    "sweet_latte": ("mdi:candy", "mdi:candy-outline"),
+    # water added to the coffee, and more water through the coffee
+    "cafe_barista": ("mdi:water-plus", "mdi:water-plus-outline"),
+    "americano": ("mdi:water-plus", "mdi:water-plus-outline"),
+    "long_black": ("mdi:water-plus", "mdi:water-plus-outline"),
+    "lungo": ("mdi:glass-stange", "mdi:glass-stange"),
+    "barista_lungo": ("mdi:glass-stange", "mdi:glass-stange"),
+}
+DOUBLE_ICONS = ("mdi:numeric-2-circle", "mdi:numeric-2-circle-outline")
+
+
+def drink_icons(product: ProductDef) -> tuple[str | None, str | None]:
+    """Return the icons of the brew button and of the counter of a drink.
+
+    ``None`` leaves the icon to the translation key of the entity.
+    """
+    if product.name in PRODUCT_LABELS:
+        return None, None
+    if re.match(r"2x?_", product.name):
+        return DOUBLE_ICONS
+    # 1_flat_white, xl_lungo, espresso_big, ristretto_only_joe
+    name = re.sub(r"^(1|xl)_|_(big|joe_only|only_joe)$", "", product.name)
+    return DRINK_ICONS.get(name, (None, None))
+
+
 def _is_powder(product: ProductDef) -> bool:
     """Whether the product is ground coffee from the powder compartment.
 
@@ -178,6 +217,7 @@ def _product_description(product: ProductDef) -> JuraWifiSensorDescription:
         key=f"brews_{name}",
         translation_key=translation_key,
         translation_placeholders=placeholders,
+        icon=drink_icons(product)[1],
         state_class=SensorStateClass.TOTAL_INCREASING,
         entity_registry_enabled_default=not _is_powder(product),
         value_fn=lambda data: _product_brews(data, name),

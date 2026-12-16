@@ -16,7 +16,7 @@ from .api import UNDECLARED_PROGRAMS
 from .const import CONF_ENABLE_BREWING, CONF_ENABLE_MAINTENANCE
 from .coordinator import JuraWifiConfigEntry, JuraWifiCoordinator
 from .entity import JuraWifiEntity, async_remove_stale_entities
-from .sensor import product_label, product_translation
+from .sensor import drink_icons, product_label, product_translation
 
 # Product kinds that can be started remotely (everything but powder products).
 BREWABLE_KINDS = frozenset({"C", "CM", "M", "T"})
@@ -85,6 +85,7 @@ class JuraWifiBrewButton(JuraWifiEntity, ButtonEntity):
         self._attr_translation_key, self._attr_translation_placeholders = (
             product_translation("brew", product)
         )
+        self._attr_icon = drink_icons(product)[0]
 
     @property
     def available(self) -> bool:

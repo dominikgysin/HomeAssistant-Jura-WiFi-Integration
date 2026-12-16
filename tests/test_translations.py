@@ -22,7 +22,12 @@ from custom_components.jura_wifi.binary_sensor import (
     RECOMMENDATION_DESCRIPTIONS,
 )
 from custom_components.jura_wifi.button import MAINTENANCE_PROGRAMS
-from custom_components.jura_wifi.sensor import PRODUCT_LABELS, product_translation
+from custom_components.jura_wifi.sensor import (
+    DRINK_ICONS,
+    PRODUCT_LABELS,
+    drink_icons,
+    product_translation,
+)
 from custom_components.jura_wifi.settings import (
     KNOWN_SETTINGS,
     setting_platform,
@@ -312,7 +317,9 @@ def test_the_labels_of_the_products_are_the_english_names() -> None:
     entity = _load("translations/en.json")["entity"]
     for name, label in PRODUCT_LABELS.items():
         assert entity["sensor"][f"product_brews_{name}"]["name"] == f"{label} count"
-        assert entity["button"][f"brew_{name}"]["name"] == f"Brew {label}"
+        assert entity["button"][f"brew_{name}"]["name"] == (
+            f"Brew {label[0].lower()}{label[1:]}"
+        )
 
 
 def test_every_new_entity_has_a_name_in_every_language() -> None:
@@ -378,6 +385,33 @@ def test_the_brew_action_is_documented_in_every_language() -> None:
             EXTRACTION_PRESELECTIONS
         )
     assert "brew" in _load("icons.json")["services"]
+
+
+def test_the_coffees_of_an_s8_have_different_icons() -> None:
+    """Every drink is told apart by its icon; the double drinks share theirs."""
+    products = {p.name: p for p in load_profile("EF1151").products}
+    coffees = [name for name in products if name in DRINK_ICONS]
+    assert len(coffees) == 10
+    for which in (0, 1):
+        icons = [drink_icons(products[name])[which] for name in coffees]
+        assert len(set(icons)) == len(coffees)
+        assert "mdi:coffee" not in icons
+    assert drink_icons(products["2_espressi"])[1] == "mdi:numeric-2-circle-outline"
+    # these have their own translation key and take the icon from there
+    assert drink_icons(products["coffee"]) == (None, None)
+    assert drink_icons(products["milk"]) == (None, None)
+
+
+def test_the_variants_of_a_drink_share_its_icon() -> None:
+    """A big or numbered variant looks like the drink itself."""
+    products = {p.name: p for profile in iter_profiles() for p in profile.products}
+    for variant, name in (
+        ("1_flat_white", "flat_white"),
+        ("xl_lungo", "lungo"),
+        ("cappuccino_big", "cappuccino"),
+        ("ristretto_only_joe", "ristretto"),
+    ):
+        assert drink_icons(products[variant]) == DRINK_ICONS[name]
 
 
 def test_the_icons_of_the_new_entities() -> None:

@@ -33,8 +33,14 @@ version may change behaviour.
   check mark; now each has its own icon, most of them with another one when the alert is
   on. Milk, hot water, tea and ground coffee no longer show a coffee cup.
 
+- **An icon for each kind of coffee**, for the brew buttons and the counters: an
+  espresso, a cappuccino, a flat white and so on can be told apart at a glance. Double
+  drinks show a 2.
+
 ### Changed
 
+- English names: *Double coffee* and *Ground coffee* instead of *2 Coffee* and *Powder
+  product*, and the brew buttons are in sentence case (*Brew milk foam*).
 - The counters and brew buttons of products with a common word for a name (coffee,
   milk, milk foam, hot water, ...) are translated. The names of drinks, such as
   *Cappuccino*, stay as the machine profile gives them. Entity IDs and the history of
