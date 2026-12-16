@@ -86,6 +86,13 @@ const TILES = [
     rinse: "milk_rinse_due",
   },
   {
+    name: "descaling",
+    icon: "mdi:flask-outline",
+    percent: "descaling_need",
+    recommended: "descaling_recommended",
+    due: "descaling_due",
+  },
+  {
     name: "filter",
     icon: "mdi:filter",
     percent: "filter_wear",
@@ -98,13 +105,6 @@ const TILES = [
     percent: "cleaning_need",
     recommended: "cleaning_recommended",
     due: "cleaning_due",
-  },
-  {
-    name: "descaling",
-    icon: "mdi:flask-outline",
-    percent: "descaling_need",
-    recommended: "descaling_recommended",
-    due: "descaling_due",
   },
 ];
 
@@ -123,37 +123,47 @@ const ALERTS = [
 ];
 
 const STYLE = `
-  ha-card { padding: 16px; }
-  .head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
-  .head ha-icon { --mdc-icon-size: 36px; color: var(--state-icon-color); }
-  .title { font-size: 18px; font-weight: 500; line-height: 1.3; }
+  ha-card { container-type: inline-size; padding: 12px; font-size: 14px; line-height: 20px; }
+  .head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .head ha-icon, .name ha-icon { flex: none; color: var(--state-icon-color); }
+  .title { flex: 1; min-width: 0; font-size: 16px; font-weight: 500; }
   .status { color: var(--secondary-text-color); }
   .dot {
-    display: inline-block; width: 9px; height: 9px; margin-inline-end: 6px;
+    display: inline-block; width: 8px; height: 8px; margin-inline-end: 6px;
     border-radius: 50%; background: var(--disabled-color, #bdbdbd);
   }
   .dot.on { background: var(--success-color, #43a047); }
-  .tiles { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .tiles { display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @container (min-width: 640px) {
+    .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
   button {
-    font: inherit; color: inherit; text-align: start; background: none; cursor: pointer;
-    border: 1px solid var(--divider-color); border-radius: 10px;
+    min-width: 0; font: inherit; color: inherit; text-align: start; background: none;
+    cursor: pointer; border: 1px solid var(--divider-color); border-radius: 8px;
   }
   button:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
-  .tile { display: flex; flex-direction: column; gap: 8px; padding: 12px; }
-  .name { display: flex; align-items: center; gap: 8px; font-weight: 500; }
-  .name ha-icon { color: var(--state-icon-color); }
-  .value { display: flex; justify-content: space-between; gap: 8px; }
-  .value span:first-child { color: var(--secondary-text-color); }
-  .bar { height: 6px; border-radius: 3px; background: var(--divider-color); overflow: hidden; }
-  .fill { height: 100%; border-radius: 3px; background: var(--success-color, #43a047); }
+  .tile { padding: 6px 8px; }
+  .name { display: flex; align-items: center; gap: 6px; }
+  .name ha-icon { --mdc-icon-size: 18px; }
+  .title, .label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .label { flex: 1; min-width: 0; }
+  .value { flex: none; color: var(--secondary-text-color); }
+  .name .warn { --mdc-icon-size: 16px; }
+  .recommended .warn { color: var(--warning-color, #ffa600); }
+  .due .warn { color: var(--error-color, #db4437); }
+  .bar {
+    height: 4px; margin-top: 4px; overflow: hidden;
+    border-radius: 2px; background: var(--divider-color);
+  }
+  .fill { height: 100%; border-radius: 2px; background: var(--success-color, #43a047); }
   .recommended .fill { background: var(--warning-color, #ffa600); }
   .due .fill { background: var(--error-color, #db4437); }
-  .alerts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .alerts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
   .alert {
-    display: flex; align-items: center; gap: 8px; padding: 6px 12px;
+    display: flex; align-items: center; gap: 6px; padding: 2px 8px;
     border-color: var(--warning-color, #ffa600);
   }
-  .alert ha-icon { --mdc-icon-size: 20px; color: var(--warning-color, #ffa600); }
+  .alert ha-icon { --mdc-icon-size: 16px; color: var(--warning-color, #ffa600); }
 `;
 
 const texts = (hass) => {
@@ -195,7 +205,7 @@ class JuraCard extends HTMLElement {
   }
 
   getCardSize() {
-    return 5;
+    return 3;
   }
 
   getGridOptions() {
@@ -268,19 +278,27 @@ class JuraCard extends HTMLElement {
       level = "unreported";
       label = text.unreported;
     }
-    const value = element("div", "value", element("span", "", label));
-    const content = [
-      element("div", "name", icon(tile.icon), element("span", "", text[tile.name])),
-      value,
-    ];
+    // One line: a percentage says enough while all is well, otherwise a mark goes with it.
+    // The text of the state is in the tooltip and in what a screen reader says.
+    const formatted = percent && this._hass.formatEntityState(percent);
+    const line = element("div", "name", icon(tile.icon), element("span", "label", text[tile.name]));
+    if (percent && level !== "ok") {
+      const mark = icon("mdi:alert");
+      mark.className = "warn";
+      line.append(mark);
+    }
+    line.append(element("span", "value", formatted || (level === "unreported" ? "–" : label)));
+    const content = [line];
     if (percent) {
-      value.append(element("span", "", this._hass.formatEntityState(percent)));
       const fill = element("div", "fill");
       fill.style.width = `${Math.min(100, Math.max(0, Number(percent.state)))}%`;
       content.push(element("div", "bar", fill));
     }
     const target = [tile.percent, tile.recommended, tile.due].find((key) => this._state(key));
-    return this._button(`tile ${level}`, target || tile.due, ...content);
+    const button = this._button(`tile ${level}`, target || tile.due, ...content);
+    button.title = [text[tile.name], label, formatted].filter(Boolean).join(", ");
+    button.setAttribute("aria-label", button.title);
+    return button;
   }
 
   _render(device) {
@@ -301,7 +319,8 @@ class JuraCard extends HTMLElement {
         "div",
         "head",
         icon("mdi:coffee-maker"),
-        element("div", "", element("div", "title", device.name_by_user || device.name), line),
+        element("div", "title", device.name_by_user || device.name),
+        line,
       ),
       element("div", "tiles", ...TILES.map((tile) => this._tile(tile, text))),
     );

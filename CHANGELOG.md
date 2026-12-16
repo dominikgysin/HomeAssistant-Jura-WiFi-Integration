@@ -33,9 +33,10 @@ version may change behaviour.
   check mark; now each has its own icon, most of them with another one when the alert is
   on. Milk, hot water, tea and ground coffee no longer show a coffee cup.
 
-- **A dashboard card** with the maintenance of the machine at a glance, like the start
-  page of the J.O.E. app: milk system, filter, cleaning and descaling, and the alerts
-  that are on. Add it as *JURA* or `type: custom:jura-card`.
+- **A compact dashboard card** with the maintenance of the machine at a glance, like the
+  start page of the J.O.E. app: milk system, descaling, filter and cleaning, and the
+  alerts that are on. Add it as *JURA* or `type: custom:jura-card`. The integration loads
+  it by itself.
 
 - **An icon for each kind of coffee**, for the brew buttons and the counters: an
   espresso, a cappuccino, a flat white and so on can be told apart at a glance. They are
@@ -52,7 +53,8 @@ version may change behaviour.
 - When the model cannot be read, the setup names the firewall as a possible cause and
   says that the article number is safer than the list, where some models appear more
   than once.
-- README: the introduction names Dutch among the languages of the integration.
+- README: sections about the dashboard card and the icons of the drinks, what was seen on
+  a real S8 (EB), and Dutch among the languages of the integration.
 
 ## [0.7.0] - 2026-11-28
 
