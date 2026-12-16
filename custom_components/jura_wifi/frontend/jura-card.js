@@ -16,7 +16,6 @@ const TEXTS = {
     recommended: "Recommended",
     due: "Due now",
     rinse: "Rinse now",
-    unreported: "Not reported",
   },
   de: {
     description: "Die Pflege der Kaffeemaschine auf einen Blick",
@@ -30,7 +29,6 @@ const TEXTS = {
     recommended: "Empfohlen",
     due: "Jetzt nötig",
     rinse: "Jetzt spülen",
-    unreported: "Nicht gemeldet",
   },
   fr: {
     description: "L'entretien de la machine à café en un coup d'œil",
@@ -44,7 +42,6 @@ const TEXTS = {
     recommended: "Recommandé",
     due: "Nécessaire",
     rinse: "À rincer",
-    unreported: "Non signalé",
   },
   it: {
     description: "La manutenzione della macchina da caffè a colpo d'occhio",
@@ -58,7 +55,6 @@ const TEXTS = {
     recommended: "Consigliato",
     due: "Necessario",
     rinse: "Da sciacquare",
-    unreported: "Non segnalato",
   },
   nl: {
     description: "Het onderhoud van je koffiemachine in één oogopslag",
@@ -72,7 +68,6 @@ const TEXTS = {
     recommended: "Aanbevolen",
     due: "Nu nodig",
     rinse: "Nu spoelen",
-    unreported: "Niet gemeld",
   },
 };
 
@@ -133,16 +128,16 @@ const STYLE = `
     border-radius: 50%; background: var(--disabled-color, #bdbdbd);
   }
   .dot.on { background: var(--success-color, #43a047); }
-  .tiles { display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  @container (min-width: 640px) {
-    .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  }
+  .tiles { display: flex; flex-wrap: wrap; gap: 8px; }
   button {
     min-width: 0; font: inherit; color: inherit; text-align: start; background: none;
     cursor: pointer; border: 1px solid var(--divider-color); border-radius: 8px;
   }
   button:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
-  .tile { padding: 6px 8px; }
+  .tile { box-sizing: border-box; flex: 1 1 calc(50% - 4px); padding: 6px 8px; }
+  @container (min-width: 640px) {
+    .tile { flex-basis: 0; }
+  }
   .name { display: flex; align-items: center; gap: 6px; }
   .name ha-icon { --mdc-icon-size: 18px; }
   .title, .label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -274,9 +269,12 @@ class JuraCard extends HTMLElement {
     } else if (on(tile.recommended)) {
       level = "recommended";
       label = text.recommended;
-    } else if (!percent && !(tile.percent ? this._state(tile.recommended) : this._state(tile.due))) {
-      level = "unreported";
-      label = text.unreported;
+    } else if (tile.percent && !percent && !this._state(tile.recommended)) {
+      // the machine does not report it, so it does not matter now
+      return undefined;
+    } else if (!tile.percent && !this._state(tile.due)) {
+      level = "unknown";
+      label = "–";
     }
     // One line: a percentage says enough while all is well, otherwise a mark goes with it.
     // The text of the state is in the tooltip and in what a screen reader says.
@@ -287,7 +285,7 @@ class JuraCard extends HTMLElement {
       mark.className = "warn";
       line.append(mark);
     }
-    line.append(element("span", "value", formatted || (level === "unreported" ? "–" : label)));
+    line.append(element("span", "value", formatted || label));
     const content = [line];
     if (percent) {
       const fill = element("div", "fill");
@@ -322,7 +320,7 @@ class JuraCard extends HTMLElement {
         element("div", "title", device.name_by_user || device.name),
         line,
       ),
-      element("div", "tiles", ...TILES.map((tile) => this._tile(tile, text))),
+      element("div", "tiles", ...TILES.map((tile) => this._tile(tile, text)).filter(Boolean)),
     );
     const alerts = ALERTS.filter((key) => this._state(key)?.state === "on");
     if (alerts.length) {

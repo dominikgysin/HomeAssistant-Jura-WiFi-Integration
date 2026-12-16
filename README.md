@@ -324,7 +324,8 @@ page (or restart the app) once after installing or updating the integration.
   whether it has to be rinsed or cleaned.
 - The percentage of the **filter** needs the sensor *Filter wear*, which is disabled by
   default. Without it the tile only says whether a change is recommended or due.
-- A dash means that the machine does not report the value.
+- A tile is left out while the machine does not report its value. The S8 (EB)
+  in the [status table](#status), for example, reported nothing about the descaling.
 - Alerts that are on, such as an empty water tank, appear below the tiles.
 - A tile or an alert opens the details of its entity.
 
