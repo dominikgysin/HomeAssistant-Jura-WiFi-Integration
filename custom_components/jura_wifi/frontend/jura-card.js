@@ -119,7 +119,10 @@ const ALERTS = [
 
 const STYLE = `
   ha-card { container-type: inline-size; padding: 12px; font-size: 14px; line-height: 20px; }
-  .head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .head {
+    display: flex; align-items: center; gap: 8px; width: 100%; margin-bottom: 8px;
+    padding: 0; border-color: transparent;
+  }
   .head ha-icon, .name ha-icon { flex: none; color: var(--state-icon-color); }
   .title { flex: 1; min-width: 0; font-size: 16px; font-weight: 500; }
   .status { color: var(--secondary-text-color); }
@@ -230,6 +233,7 @@ class JuraCard extends HTMLElement {
     const shown = [device, hass.devices[device], hass.locale, hass.localize, hass.formatEntityState, ...states];
     if (this._shown && shown.every((value, index) => value === this._shown[index])) return;
     this._shown = shown;
+    this._device = device;
     this._render(hass.devices[device]);
   }
 
@@ -253,6 +257,12 @@ class JuraCard extends HTMLElement {
       );
     });
     return button;
+  }
+
+  _openDevice() {
+    // the page of the device in the settings, as the link of the device in the app does
+    history.pushState(null, "", `/config/devices/device/${this._device}`);
+    window.dispatchEvent(new CustomEvent("location-changed"));
   }
 
   _tile(tile, text) {
@@ -315,14 +325,17 @@ class JuraCard extends HTMLElement {
     const online = this._state("connectivity")?.state === "on";
     const line = element("div", "status", element("span", online ? "dot on" : "dot"));
     if (status) line.append(this._hass.formatEntityState(status));
+    const head = element(
+      "button",
+      "head",
+      icon("mdi:coffee-maker"),
+      element("div", "title", device.name_by_user || device.name),
+      line,
+    );
+    head.type = "button";
+    head.addEventListener("click", () => this._openDevice());
     card.append(
-      element(
-        "div",
-        "head",
-        icon("mdi:coffee-maker"),
-        element("div", "title", device.name_by_user || device.name),
-        line,
-      ),
+      head,
       element("div", "tiles", ...TILES.map((tile) => this._tile(tile, text)).filter(Boolean)),
     );
     const alerts = ALERTS.filter((key) => this._state(key)?.state === "on");
