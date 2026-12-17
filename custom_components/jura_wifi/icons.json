@@ -1,6 +1,80 @@
 {
   "entity": {
     "binary_sensor": {
+      "water_tank_empty": {
+        "default": "mdi:water-outline",
+        "state": { "on": "mdi:water-alert" }
+      },
+      "grounds_container_full": {
+        "default": "mdi:delete-empty-outline",
+        "state": { "on": "mdi:delete-alert" }
+      },
+      "drip_tray_full": {
+        "default": "mdi:tray",
+        "state": { "on": "mdi:tray-full" }
+      },
+      "drip_tray_missing": {
+        "default": "mdi:tray",
+        "state": { "on": "mdi:tray-remove" }
+      },
+      "grounds_container_missing": {
+        "default": "mdi:delete-outline",
+        "state": { "on": "mdi:delete-off" }
+      },
+      "beans_empty": {
+        "default": "mdi:seed-outline",
+        "state": { "on": "mdi:seed-off" }
+      },
+      "cleaning_due": { "default": "mdi:spray-bottle" },
+      "cleaning_recommended": { "default": "mdi:spray-bottle" },
+      "descaling_due": {
+        "default": "mdi:flask-outline",
+        "state": { "on": "mdi:flask" }
+      },
+      "descaling_recommended": {
+        "default": "mdi:flask-outline",
+        "state": { "on": "mdi:flask" }
+      },
+      "filter_change_due": {
+        "default": "mdi:filter-outline",
+        "state": { "on": "mdi:filter-remove" }
+      },
+      "filter_change_recommended": {
+        "default": "mdi:filter-outline",
+        "state": { "on": "mdi:filter-remove" }
+      },
+      "milk_rinse_due": { "default": "mdi:water-sync" },
+      "milk_clean_due": { "default": "mdi:spray-bottle" },
+      "system_fill_needed": { "default": "mdi:water-pump" },
+      "tap_open": {
+        "default": "mdi:valve-closed",
+        "state": { "on": "mdi:valve-open" }
+      },
+      "front_cover_open": {
+        "default": "mdi:door-closed",
+        "state": { "on": "mdi:door-open" }
+      },
+      "machine_error": {
+        "default": "mdi:coffee-maker-check-outline",
+        "state": { "on": "mdi:alert-circle" }
+      },
+      "outlet_missing": { "default": "mdi:faucet" },
+      "rear_cover_missing": {
+        "default": "mdi:door-closed",
+        "state": { "on": "mdi:door-open" }
+      },
+      "water_tank_removal_requested": {
+        "default": "mdi:water-outline",
+        "state": { "on": "mdi:water-remove" }
+      },
+      "ventilation_closed": {
+        "default": "mdi:fan",
+        "state": { "on": "mdi:fan-off" }
+      },
+      "powder_cover_open": {
+        "default": "mdi:shaker-outline",
+        "state": { "on": "mdi:shaker" }
+      },
       "filter_detected": { "default": "mdi:filter-outline" },
       "keys_locked": { "default": "mdi:lock-outline" },
       "remote_screen_active": { "default": "mdi:monitor" }
@@ -25,6 +99,16 @@
       "model": { "default": "mdi:coffee-maker-outline" },
       "total_brews": { "default": "mdi:coffee" },
       "product_brews": { "default": "mdi:coffee-outline" },
+      "product_brews_coffee": { "default": "mdi:coffee-outline" },
+      "product_brews_2_coffee": { "default": "mdi:numeric-2-circle-outline" },
+      "product_brews_milkcoffee": { "default": "mdi:coffee-outline" },
+      "product_brews_milk": { "default": "mdi:cup-outline" },
+      "product_brews_milk_portion": { "default": "mdi:cup-outline" },
+      "product_brews_milk_foam": { "default": "mdi:cloud-outline" },
+      "product_brews_hotwater_portion": { "default": "mdi:kettle-steam-outline" },
+      "product_brews_hotwater_portion_normal": { "default": "mdi:kettle-steam-outline" },
+      "product_brews_hotwater_portion_green_tea": { "default": "mdi:tea-outline" },
+      "product_brews_powderproduct": { "default": "mdi:shaker-outline" },
       "cleaning_need": { "default": "mdi:spray-bottle" },
       "descaling_need": { "default": "mdi:flask-outline" },
       "filter_wear": { "default": "mdi:filter" },
@@ -37,6 +121,16 @@
     },
     "button": {
       "brew": { "default": "mdi:coffee" },
+      "brew_coffee": { "default": "mdi:coffee" },
+      "brew_2_coffee": { "default": "mdi:numeric-2-circle" },
+      "brew_milkcoffee": { "default": "mdi:coffee" },
+      "brew_milk": { "default": "mdi:cup" },
+      "brew_milk_portion": { "default": "mdi:cup" },
+      "brew_milk_foam": { "default": "mdi:cloud" },
+      "brew_hotwater_portion": { "default": "mdi:kettle-steam" },
+      "brew_hotwater_portion_normal": { "default": "mdi:kettle-steam" },
+      "brew_hotwater_portion_green_tea": { "default": "mdi:tea" },
+      "brew_powderproduct": { "default": "mdi:shaker" },
       "cancel": { "default": "mdi:stop-circle-outline" },
       "start_cleaning": { "default": "mdi:spray-bottle" },
       "start_descale": { "default": "mdi:flask-outline" },
@@ -55,10 +149,13 @@
       "setting_units": { "default": "mdi:ruler" },
       "setting_language": { "default": "mdi:translate" },
       "setting_brewing_mode": { "default": "mdi:coffee-maker-outline" },
+      "setting_display_brightness_setting": { "default": "mdi:brightness-6" },
+      "setting_milk_rinsing": { "default": "mdi:water-sync" },
       "setting_other": { "default": "mdi:cog-outline" }
     },
     "switch": {
       "setting_quality_assistant": { "default": "mdi:shield-check-outline" },
+      "setting_frother_instructions": { "default": "mdi:information-outline" },
       "setting_other": { "default": "mdi:cog-outline" }
     }
   },

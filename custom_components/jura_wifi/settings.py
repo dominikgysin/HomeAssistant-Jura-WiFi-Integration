@@ -14,9 +14,17 @@ PLATFORM_SWITCH = "switch"
 KNOWN_SETTINGS: dict[str, frozenset[str]] = {
     PLATFORM_NUMBER: frozenset({"hardness"}),
     PLATFORM_SELECT: frozenset(
-        {"hardness", "auto_off", "units", "language", "brewing_mode"}
+        {
+            "hardness",
+            "auto_off",
+            "units",
+            "language",
+            "brewing_mode",
+            "display_brightness_setting",
+            "milk_rinsing",
+        }
     ),
-    PLATFORM_SWITCH: frozenset({"quality_assistant"}),
+    PLATFORM_SWITCH: frozenset({"quality_assistant", "frother_instructions"}),
 }
 
 # The names of the two items of a setting that is shown as a switch.

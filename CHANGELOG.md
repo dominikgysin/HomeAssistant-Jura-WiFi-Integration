@@ -7,6 +7,71 @@ version may change behaviour.
 
 ## [Unreleased]
 
+### Added
+
+- **Dutch translation** (`translations/nl.json`), with the same scope as the other
+  languages. The checks of the translations cover Dutch as well.
+
+- **Names for the settings of the S8 (EB)**, in every language: *Display brightness*,
+  *Milk system rinsing* and *Frother instructions* with their values. They showed the
+  raw names of the machine profile before (*DisplayBrightnessSetting*, ...). Other
+  machines that declare these settings get the names as well.
+
+- **The model is recognized across networks.** The setup now asks the dongle directly
+  for its article number, firmware and serial number, which also works when Home
+  Assistant is in another network (VLAN), as long as UDP port 51515 is let through.
+  Before, it relied on a broadcast, which does not cross routers; that is still the
+  fallback. The reply was seen from an S8 (EB) in another VLAN. Entries that lack these
+  values are filled in by themselves.
+
+- **Extra shot, double and ground coffee** in the action *Brew with options*
+  (`extra_shot`, `double`, `ground_coffee`), for the drinks whose profile declares them.
+  They are sent the way the J.O.E. app does it and have not been run on a real machine
+  yet.
+
+- **Icons for the alerts and for the drinks without coffee.** The alerts showed the same
+  check mark; now each has its own icon, most of them with another one when the alert is
+  on. Milk, hot water, tea and ground coffee no longer show a coffee cup.
+
+- **A compact dashboard card** with the maintenance of the machine at a glance, like the
+  start page of the J.O.E. app: milk system, descaling, filter and cleaning, and the
+  alerts that are on. Add it as *JURA* or `type: custom:jura-card`. The integration loads
+  it by itself.
+
+- **An icon for each kind of coffee**, for the brew buttons and the counters: an
+  espresso, a cappuccino, a flat white and so on can be told apart at a glance. They are
+  drawn for this integration (`jura:cappuccino`, ...), and can be used on dashboards too.
+
+### Changed
+
+- English names: *Double coffee* and *Ground coffee* instead of *2 Coffee* and *Powder
+  product*, and the brew buttons are in sentence case (*Brew milk foam*).
+- The counters and brew buttons of products with a common word for a name (coffee,
+  milk, milk foam, hot water, ...) are translated. The names of drinks, such as
+  *Cappuccino*, stay as the machine profile gives them. Entity IDs and the history of
+  existing entities do not change.
+- When the model cannot be read, the setup names the firewall as a possible cause and
+  says that the article number is safer than the list, where some models appear more
+  than once.
+- README: sections about the dashboard card and the icons of the drinks, what was seen on
+  a real S8 (EB), and Dutch among the languages of the integration.
+
+### Fixed
+
+- **The action *Brew with options* takes exactly one brew button as its target.** With a
+  device, an area or `all` as the target it was run for every brew button, so it could
+  start a drink that nobody chose. Such a target is refused now, before anything is
+  sent to the machine.
+
+- **The diagnostics can be downloaded when the setup failed**, for example after the
+  machine refused the pairing. They ended in an error before.
+
+- **The form of *Brew with options* allows the full amounts**: up to 450 ml of water
+  and 580 ml of bypass, as the machine profiles do. It stopped at 255 ml before.
+
+- **The dashboard card leaves out the milk system** on a machine without one, and shows
+  it as OK on a machine that only reports the milk system rinse.
+
 ## [0.7.0] - 2026-11-28
 
 ### Added

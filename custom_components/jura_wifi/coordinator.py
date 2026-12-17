@@ -563,7 +563,7 @@ class JuraWifiCoordinator(DataUpdateCoordinator[JuraWifiData]):
         if options:
             definition = next(p for p in self.profile.products if p.name == product)
             try:
-                arguments = brew_arguments(definition, options)
+                arguments = brew_arguments(self.profile, definition, options)
             except BrewOptionError as err:
                 raise ServiceValidationError(
                     translation_domain=DOMAIN,

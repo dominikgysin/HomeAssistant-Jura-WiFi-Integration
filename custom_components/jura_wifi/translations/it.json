@@ -23,7 +23,7 @@
       },
       "article": {
         "title": "Qual è il modello?",
-        "description": "Non è stato possibile leggere il modello dalla macchina, di solito perché Home Assistant si trova in una rete diversa da quella del modulo. Inserisci il numero di articolo: è indicato nell'app J.O.E. accanto al nome della macchina (per esempio 15833) e sulla targhetta identificativa sul lato inferiore della macchina. Lascia vuoto per scegliere il modello da un elenco.",
+        "description": "Non è stato possibile leggere il modello dalla macchina, perché la macchina non ha risposto. Se Home Assistant si trova in una rete (VLAN) diversa da quella del modulo, un firewall potrebbe bloccare la richiesta (porta UDP 51515). Inserisci il numero di articolo: è indicato nell'app J.O.E. accanto al nome della macchina (per esempio 15833) e sulla targhetta identificativa sul lato inferiore della macchina. Lascia vuoto per scegliere il modello da un elenco. Il numero di articolo è più sicuro dell'elenco, perché alcuni modelli vi compaiono più volte con lo stesso nome.",
         "data": {
           "article_number": "Numero di articolo"
         },
@@ -165,6 +165,16 @@
       "model": { "name": "Modello" },
       "total_brews": { "name": "Preparazioni totali" },
       "product_brews": { "name": "Numero di {product}" },
+      "product_brews_coffee": { "name": "Numero di caffè" },
+      "product_brews_2_coffee": { "name": "Numero di 2 caffè" },
+      "product_brews_milkcoffee": { "name": "Numero di caffellatte" },
+      "product_brews_milk": { "name": "Numero di latte" },
+      "product_brews_milk_portion": { "name": "Numero di porzione di latte" },
+      "product_brews_milk_foam": { "name": "Numero di schiuma di latte" },
+      "product_brews_hotwater_portion": { "name": "Numero di porzione di acqua calda" },
+      "product_brews_hotwater_portion_normal": { "name": "Numero di acqua calda" },
+      "product_brews_hotwater_portion_green_tea": { "name": "Numero di acqua calda (tè verde)" },
+      "product_brews_powderproduct": { "name": "Numero di caffè macinato" },
       "cleaning_need": { "name": "Necessità di pulizia" },
       "descaling_need": { "name": "Necessità di decalcificazione" },
       "filter_wear": { "name": "Usura del filtro" },
@@ -177,6 +187,16 @@
     },
     "button": {
       "brew": { "name": "Prepara {product}" },
+      "brew_coffee": { "name": "Prepara caffè" },
+      "brew_2_coffee": { "name": "Prepara 2 caffè" },
+      "brew_milkcoffee": { "name": "Prepara caffellatte" },
+      "brew_milk": { "name": "Prepara latte" },
+      "brew_milk_portion": { "name": "Prepara porzione di latte" },
+      "brew_milk_foam": { "name": "Prepara schiuma di latte" },
+      "brew_hotwater_portion": { "name": "Prepara porzione di acqua calda" },
+      "brew_hotwater_portion_normal": { "name": "Prepara acqua calda" },
+      "brew_hotwater_portion_green_tea": { "name": "Prepara acqua calda (tè verde)" },
+      "brew_powderproduct": { "name": "Prepara caffè macinato" },
       "cancel": { "name": "Annulla l'azione in corso" },
       "start_cleaning": { "name": "Avvia la pulizia" },
       "start_descale": { "name": "Avvia la decalcificazione" },
@@ -269,10 +289,35 @@
           "profile4": "Profilo 4"
         }
       },
+      "setting_display_brightness_setting": {
+        "name": "Luminosità del display",
+        "state": {
+          "10": "10 %",
+          "20": "20 %",
+          "30": "30 %",
+          "40": "40 %",
+          "50": "50 %",
+          "60": "60 %",
+          "70": "70 %",
+          "80": "80 %",
+          "90": "90 %",
+          "100": "100 %"
+        }
+      },
+      "setting_milk_rinsing": {
+        "name": "Risciacquo del sistema del latte",
+        "state": {
+          "automatic": "Automatico",
+          "manual": "Manuale",
+          "automatic_after_10min": "Automatico dopo 10 minuti",
+          "manual_after_5min": "Manuale dopo 5 minuti"
+        }
+      },
       "setting_other": { "name": "{setting}" }
     },
     "switch": {
       "setting_quality_assistant": { "name": "Assistente qualità" },
+      "setting_frother_instructions": { "name": "Istruzioni per il montalatte" },
       "setting_other": { "name": "{setting}" }
     }
   },
@@ -323,6 +368,18 @@
         "extraction": {
           "name": "Estrazione",
           "description": "Estrazione calda o fredda (cold brew). L'estrazione fredda richiede una macchina e una bevanda che la offrano, come le bevande al caffè della Z10."
+        },
+        "extra_shot": {
+          "name": "Extra shot",
+          "description": "Prepara la bevanda con un extra shot. Solo per le bevande che lo offrono, come un cappuccino."
+        },
+        "double": {
+          "name": "Doppio",
+          "description": "Prepara due tazze alla volta. Solo per le bevande che lo offrono, come un espresso o un caffè."
+        },
+        "ground_coffee": {
+          "name": "Caffè macinato",
+          "description": "Usa il caffè macinato dello scivolo per la polvere invece dei chicchi. Inseriscilo prima. Non si può combinare con l'intensità."
         }
       }
     }
@@ -378,6 +435,9 @@
     },
     "brew_option_conflict": {
       "message": "Non è possibile impostare {option} per {product} con l'estrazione {extraction}."
+    },
+    "brew_combination_unsupported": {
+      "message": "{options} non si possono usare insieme per {product}."
     }
   }
 }

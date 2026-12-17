@@ -18,7 +18,7 @@ brew:
       selector:
         number:
           min: 5
-          max: 255
+          max: 450
           step: 5
           unit_of_measurement: ml
           mode: box
@@ -56,7 +56,7 @@ brew:
       selector:
         number:
           min: 0
-          max: 255
+          max: 580
           step: 5
           unit_of_measurement: ml
           mode: box
@@ -69,3 +69,18 @@ brew:
             - hot
             - cold
           translation_key: brew_extraction
+    extra_shot:
+      required: false
+      example: true
+      selector:
+        boolean:
+    double:
+      required: false
+      example: true
+      selector:
+        boolean:
+    ground_coffee:
+      required: false
+      example: true
+      selector:
+        boolean:

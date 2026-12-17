@@ -10,10 +10,12 @@ cloud, no JURA account.
 
 It reads the state, the counters and the maintenance needs of the machine, and
 it can brew your drinks and start the maintenance programs. Optionally it also
-shows and changes the settings of the machine.
+shows and changes the settings of the machine. A [dashboard card](#dashboard-card)
+shows the maintenance at a glance.
 
 The setup, the entities, the action *Brew with options* and the error messages
-are available in English, German, French, Italian and Swiss German (Bernese).
+are available in English, German, French, Italian, Swiss German (Bernese) and
+Dutch.
 
 It is built on the reverse-engineered
 [`jura-connect`](https://github.com/makefu/jura-connect) library (MIT), which
@@ -25,15 +27,17 @@ with JURA. The logo is an original drawing and not related to any JURA logo.
 | Area | State |
 | --- | --- |
 | JURA E8 (SDS) with Wi-Fi Connect V2 | pairing, status, counters, maintenance values and the stored drink recipes verified on a real machine (read-only), also while the machine is in energy-saving mode |
+| JURA S8 (EB), article 15482, firmware `TT237W V06.11` | pairing, model detection from another VLAN, status, counters, cleaning percentage, the settings (read only), the drink icons and the dashboard card seen on a real machine with Home Assistant 2026.12.2 on 2026-12-16. It reported no descaling percentage, so that sensor is *unavailable*. No drink or maintenance program has been started through this integration on it yet |
 | Home Assistant side (config flow, entities, offline handling, cache of the last values) | automated tests pass on Home Assistant 2025.10, 2026.10 and 2026.11.1 (on 2026.11.1 with a local workaround for `pytest-homeassistant-custom-component`, which has no release for 2026.11 yet and fails at import there); the integration runs in a Home Assistant against the real E8. 0.5.3 has run there on Home Assistant 2026.11.1 since 2026-11-10 without errors or warnings from the integration: polling, an automation that writes the switch-off time at every switch-on and an automation that presses the button for the coffee system rinse |
 | Seen working on the real E8 with 0.5.0 and 0.5.1 | a counter for every product the machine reports, the double drinks included (together they make up the total of the machine); polling every 15 s while the machine is active (the status was back to `ready` one poll after a drink); the last counters and maintenance values after a restart while the machine was off, with `last_seen` on the status; filter wear *unavailable* on a machine that does not report it; the status `programming` while the menu of the machine was open; going offline when the machine switched itself off and online again when it was switched on, without an error; the six settings read from the machine; writing a setting: the switch-off time was changed from 1 h to 4 h in Home Assistant, and the machine still reported 4 h when it was read again after a restart of Home Assistant (the other settings are written with the same command) |
 | Brew buttons, maintenance programs, cancel | the commands are tested end to end against the dongle simulator of the library (real protocol over TCP). On a real E8 (SDS) the **brew button (Coffee)**, the **milk system rinse** and the **coffee system rinse** were run through this integration on 2026-10-09: each press was followed by machine activity and counter changes. The other drinks use the same command. Cleaning, descaling, filter change, milk system cleaning and cancel were **not yet run on a real machine** |
 | Cold extraction (`extraction: cold`) | run on a real Z10 (INTB, EF1106) on 2026-11-11: a latte macchiato was brewed cold and the status showed `brewing` until it was done. Machines of the old protocol (EF545, ...) use a different encoding that is covered by the library simulator only |
 | Brew with parameters (strength, water amount, temperature, milk foam time, milk break, bypass) | covered by the library simulator only (real protocol over TCP) and **not yet run on a real machine**. On a real machine the action has only been run with `extraction: cold` (row above) |
+| Extra shot, double and ground coffee | covered by the library simulator only and **not yet run on a real machine** |
 | The status `switching_off` | seen on the real E8 three times (2026-11-03, 2026-11-04 and 2026-11-10), each time when the machine was switched off before its switch-off time had run out: the status was `switching_off` for about 16 minutes, then the dongle went away (`offline`). On 2026-11-10 the machine first ran its own rinse (`maintenance` for a few seconds). When it switched itself off after its switch-off time (4 h, on 2026-11-11 and 2026-11-13), it went straight to `offline`, without `switching_off` |
 | Setup step for the area and the options (new in 0.5.0) | covered by the automated tests on all three Home Assistant versions; not yet run in a real setup |
 | Busy machine (menu, brewing, maintenance program) | the machine then pushes progress frames instead of status frames; seen on the real E8 as `brewing` and `programming`, and covered by tests using one frame captured from a real E8 in its menu |
-| Model detection, and filling in entries of older versions | article number, firmware, production date and machine number announced by UDP broadcast (same network as the dongle only), article number or model list as fallback. The UDP part is verified on a real E8: an entry of 0.1.0 got its article number, firmware and model from it. The serial number is made of the production date and the machine number, as on the type plate; this was checked against the type plate of one E8 |
+| Model detection, and filling in entries of older versions | article number, firmware, production date and machine number read from the dongle by UDP, article number or model list as fallback. The direct request, which crosses networks, was answered by an S8 (EB) in another VLAN; dongles that do not answer it are looked for by broadcast (same network only). The UDP part is verified on a real E8: an entry of 0.1.0 got its article number, firmware and model from it. The serial number is made of the production date and the machine number, as on the type plate; this was checked against the type plate of one E8 |
 | Other models | profiles for ~330 variants are bundled, untested |
 
 Requires Home Assistant **2025.10 or newer**.
@@ -85,10 +89,11 @@ Home Assistant configuration and restart Home Assistant.
    appears once.
 6. The **exact model is read from the machine** and kept in the
    [Model sensor](#entities). The machine announces its article number, its
-   firmware, its production date and its machine number by UDP broadcast, which
-   does not leave the local network; the last two make up the serial number on
-   its type plate. If Home Assistant is in another network than the dongle (VLAN,
-   routed subnet) the setup asks for the **article number** instead: it is shown
+   firmware, its production date and its machine number by UDP; the last two make
+   up the serial number on its type plate. This also works when Home Assistant is
+   in another network than the dongle (VLAN, routed subnet), as long as the firewall
+   lets UDP port 51515 through to the dongle. If the machine does not answer, the
+   setup asks for the **article number** instead: it is shown
    in the J.O.E. app next to the machine name and on the type plate on the
    underside of the machine (for example `15833` = E8 (SDS)). Leave it empty to
    pick the model from a list as a last resort.
@@ -110,10 +115,10 @@ Home Assistant configuration and restart Home Assistant.
 | Problem sensors | water tank empty, grounds container full/missing, drip tray full/missing, beans empty, cleaning / descaling / filter / milk system rinse / milk system cleaning due, and the alerts that block the machine: system fill needed, tap open, front cover open, machine error |
 | Hardware state sensors | disabled by default: outlet missing, rear cover missing, water tank removal requested, ventilation closed, powder cover open. Diagnostic and disabled by default: filter detected, keys locked, remote screen active |
 | Maintenance recommended (binary sensors) | cleaning, descaling and filter change: on once the maintenance percent reaches the threshold of the machine profile (80 % on the E8), as the J.O.E. app recommends it. The machine asks for the maintenance itself later, which the *due* sensors show. Only for the maintenance the profile gives a threshold for |
-| Total brews, one counter per product | `total_increasing`, keep their last value while the machine is off, and when a reply of the machine with the counters cannot be read. A counter exists for every product the machine reports, including the double drinks (*2x Espresso*, *2x Coffee*) that some profiles do not offer as a drink; the counter of the powder product is disabled by default. The values are read from the machine, nothing is counted in Home Assistant. The machine counts a double drink twice in its total, so the single counters add up to less than the total |
+| Total brews, one counter per product | `total_increasing`, keep their last value while the machine is off, and when a reply of the machine with the counters cannot be read. A counter exists for every product the machine reports, including the double drinks (*2x Espresso*, *2x Coffee*) that some profiles do not offer as a drink; the counter of the ground coffee is disabled by default. The values are read from the machine, nothing is counted in Home Assistant. The machine counts a double drink twice in its total, so the single counters add up to less than the total |
 | Cleaning need, descaling need, filter wear | percent of the interval used (filter wear is disabled by default). An indicator that the machine does not report, such as the filter on an E8 without one, is *unavailable* |
 | Maintenance cycle counters | diagnostic, disabled by default |
-| Brew buttons | one per drink, only if enabled in the options, see [Controls](#controls) |
+| Brew buttons | one per drink, only if enabled in the options, see [Controls](#controls). Each kind of drink has its own icon, see [Icons of the drinks](#icons-of-the-drinks) |
 | Maintenance buttons | one per maintenance program of the machine and one for the coffee system rinse, only if enabled in the options; in the configuration section of the device |
 | Cancel button | only together with one of the two sets above |
 | Machine settings (number, select, switch) | one per setting the machine profile declares, only if *Machine settings* is enabled in the options; in the configuration section of the device, see [Machine settings](#machine-settings) |
@@ -167,6 +172,9 @@ button** of this integration; the drink is the one of the button. It needs the
 | `milk_break` | seconds of pause between the milk and the coffee |
 | `bypass` | ml of water that bypass the coffee, as for an Americano |
 | `extraction` | `hot` (the recipe as it is) or `cold` (cold extraction, *cold brew*) |
+| `extra_shot` | `true` for an extra shot |
+| `double` | `true` for two cups at once |
+| `ground_coffee` | `true` for ground coffee from the powder chute instead of beans |
 
 All fields are optional. **Whatever is not given stays as stored on the
 machine.** Only the parameters that the profile of the machine defines for the
@@ -174,9 +182,19 @@ drink are accepted, and only within the range, the step or the values it
 declares (an espresso takes 15 to 80 ml in steps of 5, for example); anything
 else is refused with a message that says what is allowed, before anything is
 sent to the machine. The guards are those of the buttons: the machine has to be
-online and idle and the drink must not be blocked by an alert. Double drinks and
-the other preselections (extra shot, light brew, sweet foam, ...) are not
-supported.
+online and idle and the drink must not be blocked by an alert. Light brew, sweet foam
+and the other preselections are not supported.
+
+**Extra shot, double and ground coffee** are preselections of the J.O.E. app as well.
+Each is accepted only for the drinks whose profile declares it (on an S8: a double
+espresso or coffee, an extra shot in a cappuccino, ground coffee for the coffee
+drinks), and together only where the profile says so; the S8 takes one at a time.
+`ground_coffee` does not go together with `strength`: fill one scoop into the powder
+chute first. On a machine of the old protocol, the S8 (EB) among them, a double is the
+recipe of the single drink sent as the product of the double, so `water_amount` is the
+value the single drink would get. The encodings were read from the J.O.E. app and
+**have not been run on a real machine yet**; stay at the machine the first time, with
+a cup (or two) in place.
 
 `extraction: cold` brews the drink with the **cold extraction** (*cold brew*)
 preselection of the J.O.E. app, with the rest of the recipe as stored on the
@@ -280,6 +298,48 @@ hold while the J.O.E. app reads the counters, not like a lasting lock (an
 interpretation of the profile, not verified). 0.5.3 removed the switch, and the
 update removes its entity from Home Assistant. The binary sensors *keys locked* and
 *remote screen active* stay.
+
+## Dashboard card
+
+The integration brings a compact card that shows the maintenance of the machine at a
+glance, like the start page of the J.O.E. app.
+
+<img src="https://raw.githubusercontent.com/dominikgysin/HomeAssistant-Jura-WiFi-Integration/main/docs/dashboard-card.png" alt="The dashboard card: status, milk system, descaling, filter, cleaning and an alert" width="500">
+
+Edit a dashboard, select *Add card* and search for **JURA**, or add it in YAML:
+
+```yaml
+type: custom:jura-card
+# only needed with more than one machine
+device: 0123456789abcdef0123456789abcdef
+```
+
+There is nothing to install for it: the integration loads the card itself. Reload the
+page (or restart the app) once after installing or updating the integration.
+
+- The header shows the name, the status and whether the machine answers (green dot).
+- **Descaling, filter and cleaning** show how much of the interval is used. The bar is
+  green, orange once the maintenance is recommended and red once the machine asks for it.
+- The machine reports no percentage for the **milk system**, so that tile only says
+  whether it has to be rinsed or cleaned.
+- The percentage of the **filter** needs the sensor *Filter wear*, which is disabled by
+  default. Without it the tile only says whether a change is recommended or due.
+- A tile is left out while the machine does not report its value. The S8 (EB)
+  in the [status table](#status), for example, reported nothing about the descaling.
+- Alerts that are on, such as an empty water tank, appear below the tiles.
+- A tile or an alert opens the details of its entity.
+
+The card follows the language of the user (English, German, French, Italian or Dutch;
+Swiss German takes the German texts) and the theme. It finds the entities by what they
+are, so it keeps working when they are renamed.
+
+### Icons of the drinks
+
+Material Design Icons does not tell the kinds of coffee apart, so the integration brings
+its own icons. The brew buttons and the counters use them, and they can be chosen
+anywhere in Home Assistant, for example `jura:cappuccino`:
+
+<img src="https://raw.githubusercontent.com/dominikgysin/HomeAssistant-Jura-WiFi-Integration/main/docs/drink-icons.png" alt="The icons of the drinks with their names" width="500">
 
 ## Examples
 
@@ -468,6 +528,13 @@ The brand images in `custom_components/jura_wifi/brand` are drawn by
 `scripts/make_brand_images.py` (needs Pillow). The README points to the icon by
 its absolute address and avoids `<picture>`, because HACS shows relative images
 broken and `<picture>` as text.
+
+The dashboard card and the icons of the drinks are plain JavaScript modules in
+`custom_components/jura_wifi/frontend`, without a build step. `async_setup` serves them
+under `/jura_wifi/` and adds them to the pages of Home Assistant. Their address ends with
+the version of the integration, so that browsers fetch them again after an update. A new
+drink gets its icon in `DRINK_ICONS` (`sensor.py`); a test checks that every icon used
+there is drawn.
 
 The workflows in `.github/workflows` check the repository with
 [hassfest](https://developers.home-assistant.io/blog/2020/04/16/hassfest/) and the

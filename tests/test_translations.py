@@ -7,25 +7,40 @@ import json
 from pathlib import Path
 import re
 from typing import Any
+from unittest.mock import AsyncMock, MagicMock, patch
 
 from jura_connect import iter_profiles, load_profile
 import yaml
 
+from custom_components.jura_wifi import FRONTEND_MODULES, FRONTEND_PATH, async_setup
 from custom_components.jura_wifi.api import (
     BREW_EXTRACTION,
     BREW_OPTIONS,
+    BREW_PRESELECTIONS,
     EXTRACTION_PRESELECTIONS,
 )
+from custom_components.jura_wifi.binary_sensor import (
+    ALERT_DESCRIPTIONS,
+    RECOMMENDATION_DESCRIPTIONS,
+)
 from custom_components.jura_wifi.button import MAINTENANCE_PROGRAMS
+from custom_components.jura_wifi.sensor import (
+    DOUBLE_ICON,
+    DRINK_ICONS,
+    PRODUCT_LABELS,
+    drink_icon,
+    product_translation,
+)
 from custom_components.jura_wifi.settings import (
     KNOWN_SETTINGS,
     setting_platform,
     setting_translation,
 )
 from custom_components.jura_wifi.status import STATUSES
+from homeassistant.core import HomeAssistant
 
 COMPONENT = Path(__file__).parents[1] / "custom_components" / "jura_wifi"
-LANGUAGES = ("en", "de", "fr", "it", "gsw")
+LANGUAGES = ("en", "de", "fr", "it", "gsw", "nl")
 
 
 def _load(name: str) -> dict[str, Any]:
@@ -69,6 +84,13 @@ def test_swiss_german_has_every_key_of_the_english_translation() -> None:
     assert english == swiss_german
 
 
+def test_dutch_has_every_key_of_the_english_translation() -> None:
+    """Neither language misses a string of the other."""
+    english = set(_keys(_load("translations/en.json")))
+    dutch = set(_keys(_load("translations/nl.json")))
+    assert english == dutch
+
+
 def test_every_status_is_translated_and_has_an_icon() -> None:
     """A new status needs its label in every language and its icon."""
     for language in LANGUAGES:
@@ -105,6 +127,7 @@ def test_every_error_the_code_raises_is_translated() -> None:
         "brew_option_choice",
         "brew_extraction_unsupported",
         "brew_option_conflict",
+        "brew_combination_unsupported",
     } <= used
     for language in LANGUAGES:
         assert used <= set(_load(f"translations/{language}.json")["exceptions"])
@@ -119,6 +142,7 @@ def test_every_message_has_the_placeholders_that_the_code_fills() -> None:
         "brew_option_choice": {"product", "option", "allowed"},
         "brew_extraction_unsupported": {"product", "option", "extraction"},
         "brew_option_conflict": {"product", "option", "extraction"},
+        "brew_combination_unsupported": {"product", "options"},
         "setting_failed": {"setting", "error"},
         "not_a_brew_button": set(),
     }
@@ -255,15 +279,51 @@ def test_the_hardness_of_a_machine_with_steps_is_a_list() -> None:
 
 def test_a_setting_without_a_translation_is_named_by_its_profile() -> None:
     """The settings that only some machines have show the name the profile gives."""
-    milk_rinsing = next(
+    coffee_eye = next(
         setting
         for profile in iter_profiles()
         for setting in profile.settings
-        if setting.name == "milk_rinsing"
+        if setting.name == "coffee_eye"
     )
-    key, placeholders = setting_translation(milk_rinsing)
+    key, placeholders = setting_translation(coffee_eye)
     assert key == "setting_other"
-    assert placeholders == {"setting": milk_rinsing.raw_name}
+    assert placeholders == {"setting": coffee_eye.raw_name}
+
+
+def test_every_setting_of_the_s8_is_named() -> None:
+    """The S8 (EB) declares settings that the E8 does not have."""
+    for definition in load_profile("EF1151").settings:
+        assert setting_translation(definition) == (f"setting_{definition.name}", {})
+
+
+def test_every_product_of_every_bundled_profile_is_named_and_has_an_icon() -> None:
+    """A product is named by its own text or by the name of its profile.
+
+    Two products of one machine must not end up with the same name. A few profiles
+    list the very same product twice, which counts once.
+    """
+    icons = _load("icons.json")["entity"]
+    for language in LANGUAGES:
+        entity = _load(f"translations/{language}.json")["entity"]
+        for platform, shared in (("sensor", "product_brews"), ("button", "brew")):
+            for profile in iter_profiles():
+                names: dict[str, str] = {}
+                for product in profile.products:
+                    key, placeholders = product_translation(shared, product)
+                    assert icons[platform][key]["default"], (platform, key)
+                    text = entity[platform][key]["name"]
+                    names[product.name] = text.format(**placeholders)
+                assert len(names) == len(set(names.values())), (language, profile.code)
+
+
+def test_the_labels_of_the_products_are_the_english_names() -> None:
+    """The error messages call a product the way its English entities do."""
+    entity = _load("translations/en.json")["entity"]
+    for name, label in PRODUCT_LABELS.items():
+        assert entity["sensor"][f"product_brews_{name}"]["name"] == f"{label} count"
+        assert entity["button"][f"brew_{name}"]["name"] == (
+            f"Brew {label[0].lower()}{label[1:]}"
+        )
 
 
 def test_every_new_entity_has_a_name_in_every_language() -> None:
@@ -294,7 +354,11 @@ def test_the_brew_action_is_documented_in_every_language() -> None:
     """The action has a name and a description, and so has each of its fields."""
     definition = yaml.safe_load((COMPONENT / "services.yaml").read_text("utf-8"))
     fields = set(definition["brew"]["fields"])
-    assert fields == {*(option.key for option in BREW_OPTIONS), BREW_EXTRACTION}
+    assert fields == {
+        *(option.key for option in BREW_OPTIONS),
+        BREW_EXTRACTION,
+        *BREW_PRESELECTIONS,
+    }
     assert definition["brew"]["target"]["entity"] == {
         "integration": "jura_wifi",
         "domain": "button",
@@ -327,11 +391,83 @@ def test_the_brew_action_is_documented_in_every_language() -> None:
     assert "brew" in _load("icons.json")["services"]
 
 
+def test_the_drinks_of_an_s8_have_different_icons() -> None:
+    """Every drink is told apart by its icon; the double drinks share theirs."""
+    products = {p.name: p for p in load_profile("EF1151").products}
+    drinks = [name for name in products if name in DRINK_ICONS]
+    assert len(drinks) == 13
+    assert len({drink_icon(products[name]) for name in drinks}) == len(drinks)
+    assert drink_icon(products["2_espressi"]) == DOUBLE_ICON
+    # not a drink with an own icon: the translation key gives it one
+    assert drink_icon(products["hotwater_portion"]) is None
+
+
+def test_the_variants_of_a_drink_share_its_icon() -> None:
+    """A big or numbered variant looks like the drink itself."""
+    products = {p.name: p for profile in iter_profiles() for p in profile.products}
+    for variant, name in (
+        ("1_flat_white", "flat_white"),
+        ("xl_lungo", "lungo"),
+        ("cappuccino_big", "cappuccino"),
+        ("coffee_speed_1", "coffee"),
+        ("ristretto_only_joe", "ristretto"),
+        # two cups of coffee would be wrong for a double milk
+        ("2_milk_foam", "milk_foam"),
+    ):
+        assert drink_icon(products[variant]) == DRINK_ICONS[name]
+
+
+def test_every_drink_icon_is_drawn() -> None:
+    """An icon that the module does not have would show as an empty space."""
+    drawn = set(
+        re.findall(
+            r'^  "([a-z-]+)": \{$',
+            (FRONTEND_PATH / "jura-icons.js").read_text(),
+            re.MULTILINE,
+        )
+    )
+    used = {*DRINK_ICONS.values(), DOUBLE_ICON}
+    assert used == {f"jura:{name}" for name in drawn}
+
+
+async def test_the_pages_load_the_icons_and_the_card(hass: HomeAssistant) -> None:
+    """The modules are served and added to the pages, once the frontend is there."""
+    hass.config.components.add("frontend")
+    hass.http = MagicMock(async_register_static_paths=AsyncMock())
+    with patch("custom_components.jura_wifi.add_extra_js_url") as add_url:
+        assert await async_setup(hass, {})
+    (paths,) = hass.http.async_register_static_paths.await_args.args
+    assert all(Path(path.path).is_file() for path in paths)
+    added = [call.args[1].split("?v=")[0] for call in add_url.call_args_list]
+    assert added == [path.url_path for path in paths]
+    assert added == [f"/jura_wifi/{module}" for module in FRONTEND_MODULES]
+
+
+def test_the_card_uses_entities_that_exist() -> None:
+    """The card finds its entities by translation key and is translated."""
+    card = (FRONTEND_PATH / "jura-card.js").read_text(encoding="utf-8")
+    entity = _load("translations/en.json")["entity"]
+    known = {*entity["sensor"], *entity["binary_sensor"]}
+    tiles = re.findall(r'(?:percent|recommended|due|rinse): "(\w+_\w+)"', card)
+    alerts = re.findall(r'"(\w+)"', card.split("const ALERTS = [")[1].split("];")[0])
+    assert len(tiles) == 11
+    assert len(alerts) == 10
+    assert {*tiles, *alerts, "status", "connectivity"} <= known
+    blocks = re.findall(r"^  (\w\w): \{\n(.*?)^  \},$", card, re.MULTILINE | re.DOTALL)
+    # Swiss German takes the German texts
+    assert {language for language, _ in blocks} == set(LANGUAGES) - {"gsw"}
+    keys = {tuple(re.findall(r"^    (\w+):", text, re.MULTILINE)) for _, text in blocks}
+    assert len(keys) == 1
+
+
 def test_the_icons_of_the_new_entities() -> None:
     """Entities that no device class gives an icon to have one."""
     icons = _load("icons.json")["entity"]
-    for key in ("filter_detected", "keys_locked", "remote_screen_active"):
-        assert icons["binary_sensor"][key]["default"], key
+    for description in (*ALERT_DESCRIPTIONS, *RECOMMENDATION_DESCRIPTIONS):
+        icon = icons["binary_sensor"][description.key]
+        assert icon["default"], description.key
+        # Home Assistant refuses a state icon that is the same as the default
+        assert icon["default"] not in icon.get("state", {}).values(), description.key
     assert icons["number"]["setting_hardness"]["default"]
     assert {
         "setting_auto_off",
@@ -371,6 +507,7 @@ def test_everything_that_asks_to_pair_says_to_leave_the_settings_menu() -> None:
         "fr": "menu des réglages",
         "it": "menu delle impostazioni",
         "gsw": "Yystelligsmenü",
+        "nl": "instellingenmenu",
     }
     assert set(hints) == set(LANGUAGES)
     for language, hint in hints.items():

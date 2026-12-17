@@ -1,0 +1,443 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "JURA-machine verbinden",
+        "description": "Vul het IP-adres van de Wi-Fi Connect-dongle in.\n\nDoe eerst het volgende op de machine:\n\n1. Zet de machine aan en **verlaat het instellingenmenu**. Op het display moet het startscherm staan, anders weigert de machine de verbinding.\n2. **Sluit de J.O.E.-app**. De dongle kan maar één verbinding tegelijk aan.\n\nDaarna koppelt Home Assistant met de machine: bevestig het verzoek met **OK** op de machine.",
+        "data": {
+          "host": "IP-adres"
+        },
+        "data_description": {
+          "host": "Adres van de Wi-Fi Connect-dongle in je netwerk."
+        }
+      },
+      "pair_failed": {
+        "title": "Koppelen mislukt",
+        "description": "Het koppelen met {host} is niet gelukt ({reason}).\n\nControleer op de machine:\n\n- **Verlaat het instellingenmenu.** Op het display moet het startscherm staan; zolang er een menu open is, kan de machine niet om de bevestiging vragen.\n- Sluit de J.O.E.-app.\n- Bevestig het verzoek binnen 60 seconden met **OK**.\n\nProbeer het daarna opnieuw.",
+        "data": {
+          "pin": "Pincode"
+        },
+        "data_description": {
+          "pin": "De pincode die op de machine is ingesteld. Laat leeg als er geen is ingesteld."
+        }
+      },
+      "article": {
+        "title": "Welk model is het?",
+        "description": "Het model kon niet van de machine worden gelezen, omdat de machine niet antwoordde. Zit Home Assistant in een ander netwerk (VLAN) dan de dongle, dan blokkeert een firewall misschien het verzoek (UDP-poort 51515). Vul het artikelnummer in: je vindt het in de J.O.E.-app naast de naam van de machine (bijvoorbeeld 15833) en op het typeplaatje aan de onderkant van de machine. Laat het leeg om het model uit een lijst te kiezen. Het artikelnummer is zekerder dan de lijst, omdat sommige modellen daar meer dan eens onder dezelfde naam in staan.",
+        "data": {
+          "article_number": "Artikelnummer"
+        },
+        "data_description": {
+          "article_number": "Vijf cijfers, bijvoorbeeld 15833."
+        }
+      },
+      "model": {
+        "title": "Kies het model",
+        "data": {
+          "model": "Model van de machine"
+        },
+        "data_description": {
+          "model": "De modelnaam met de landvariant, bijvoorbeeld \"E8 (SDS)\". Typ om in de lijst te zoeken."
+        }
+      },
+      "options": {
+        "title": "Ruimte en opties",
+        "description": "Waar staat de machine en wat moet Home Assistant aanbieden? Alles behalve de ruimte kun je later wijzigen via *Configureren* bij de integratie.",
+        "data": {
+          "area": "Ruimte",
+          "scan_interval": "Update-interval",
+          "enable_brewing": "Bereidingsknoppen",
+          "enable_maintenance": "Onderhoudsknoppen",
+          "enable_settings": "Machine-instellingen"
+        },
+        "data_description": {
+          "area": "Optioneel. Het apparaat van de machine wordt in deze ruimte aangemaakt, zodat al zijn entiteiten de naam van de ruimte krijgen. Dit gebeurt eenmalig; wil je de machine later verplaatsen, wijzig dan de ruimte van het apparaat.",
+          "scan_interval": "Aantal seconden tussen twee opvragingen. De dongle accepteert maar één verbinding tegelijk, dus kies geen te lage waarde.",
+          "enable_brewing": "Voegt per drank een knop toe die de drank bereidt met het recept dat op de machine is opgeslagen, net als bij een keuze op het display. Zet een kopje klaar voordat je op de knop drukt. Voegt ook een annuleerknop toe en maakt de actie Bereiden met opties beschikbaar.",
+          "enable_maintenance": "Voegt knoppen toe die de onderhoudsprogramma's van de machine starten (reinigen, ontkalken, melksysteem spoelen, koffiesysteem spoelen, ...). De machine vraagt daarna op het display om de bevestigingen; het spoelen van het koffiesysteem begint meteen, dus zet een kopje onder de uitloop. Voegt ook een annuleerknop toe.",
+          "enable_settings": "Voegt entiteiten toe voor de instellingen van de machine (waterhardheid, uitschakeltijd, taal, ...). De waarden worden van de machine gelezen en ernaar geschreven; om iets te wijzigen moet de machine aanstaan en niet bezig zijn."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Opnieuw koppelen",
+        "description": "De machine op {host} accepteert de opgeslagen inloggegevens niet meer. Zet de machine aan, **verlaat het instellingenmenu** (op het display moet het startscherm staan) en sluit de J.O.E.-app. Bevestig na het verzenden het verbindingsverzoek op het display."
+      },
+      "reconfigure": {
+        "title": "Adres wijzigen",
+        "description": "Vul het nieuwe IP-adres van de Wi-Fi Connect-dongle in.\n\nKan Home Assistant het model niet van de machine lezen omdat die in een ander netwerk zit dan de dongle? Vul dan ook het artikelnummer in: je vindt het in de J.O.E.-app naast de naam van de machine en op het typeplaatje. Het moet bij het ingestelde model horen.",
+        "data": {
+          "host": "IP-adres",
+          "article_number": "Artikelnummer"
+        },
+        "data_description": {
+          "article_number": "Optioneel, vijf cijfers. Laat leeg om de opgeslagen waarde te behouden."
+        }
+      }
+    },
+    "progress": {
+      "pair": "Kijk op het display van de machine op {host} en bevestig het verbindingsverzoek binnen 60 seconden met **OK**.\n\nGeen verzoek op het display? Verlaat het instellingenmenu op de machine (terug naar het startscherm) en probeer het opnieuw.",
+      "identify": "Het model wordt van de machine op {host} gelezen…"
+    },
+    "error": {
+      "cannot_connect": "De machine antwoordt niet. Staat ze aan en is ze bereikbaar vanuit Home Assistant?",
+      "invalid_auth": "De machine heeft de opgeslagen inloggegevens geweigerd.",
+      "pairing_timeout": "Het verbindingsverzoek is niet op tijd bevestigd op de machine. Verlaat het instellingenmenu als dat open is en probeer het opnieuw.",
+      "pairing_rejected": "De machine heeft het verbindingsverzoek geweigerd. Dat gebeurt in het instellingenmenu of wanneer de machine bezig is: ga terug naar het startscherm en probeer het opnieuw.",
+      "machine_in_menu": "De machine staat in het instellingenmenu en kan niet om de bevestiging vragen. Verlaat het menu (terug naar het startscherm) en probeer het opnieuw.",
+      "machine_busy": "De machine is bezig (met een bereiding of een onderhoudsprogramma). Wacht tot ze klaar is en probeer het opnieuw.",
+      "wrong_pin": "De machine heeft de pincode geweigerd.",
+      "unknown_article": "Dit artikelnummer staat niet in de lijst met bekende JURA-machines.",
+      "article_other_model": "Dit artikelnummer hoort bij een ander machinetype dan het ingestelde. Wil je het model wijzigen, verwijder dan de integratie en stel ze opnieuw in.",
+      "unknown": "Onverwachte fout, zie het logboek van Home Assistant."
+    },
+    "abort": {
+      "already_configured": "Deze machine is al ingesteld.",
+      "reauth_successful": "Het koppelen is gelukt, de machine is weer verbonden.",
+      "reconfigure_successful": "Het adres is bijgewerkt."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "JURA-opties",
+        "data": {
+          "scan_interval": "Update-interval",
+          "enable_brewing": "Bereidingsknoppen",
+          "enable_maintenance": "Onderhoudsknoppen",
+          "enable_settings": "Machine-instellingen"
+        },
+        "data_description": {
+          "scan_interval": "Aantal seconden tussen twee opvragingen. De dongle accepteert maar één verbinding tegelijk, dus kies geen te lage waarde.",
+          "enable_brewing": "Voegt per drank een knop toe die de drank bereidt met het recept dat op de machine is opgeslagen, net als bij een keuze op het display. Zet een kopje klaar voordat je op de knop drukt. Voegt ook een annuleerknop toe en maakt de actie Bereiden met opties beschikbaar.",
+          "enable_maintenance": "Voegt knoppen toe die de onderhoudsprogramma's van de machine starten (reinigen, ontkalken, melksysteem spoelen, koffiesysteem spoelen, ...). De machine vraagt daarna op het display om de bevestigingen; het spoelen van het koffiesysteem begint meteen, dus zet een kopje onder de uitloop. Voegt ook een annuleerknop toe.",
+          "enable_settings": "Voegt entiteiten toe voor de instellingen van de machine (waterhardheid, uitschakeltijd, taal, ...). De waarden worden van de machine gelezen en ernaar geschreven; om iets te wijzigen moet de machine aanstaan en niet bezig zijn."
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "connectivity": { "name": "Verbinding" },
+      "water_tank_empty": { "name": "Waterreservoir leeg" },
+      "grounds_container_full": { "name": "Koffiedikbak vol" },
+      "drip_tray_full": { "name": "Lekbak vol" },
+      "drip_tray_missing": { "name": "Lekbak ontbreekt" },
+      "grounds_container_missing": { "name": "Koffiedikbak ontbreekt" },
+      "beans_empty": { "name": "Bonen op" },
+      "cleaning_due": { "name": "Reiniging nodig" },
+      "descaling_due": { "name": "Ontkalking nodig" },
+      "filter_change_due": { "name": "Filtervervanging nodig" },
+      "milk_rinse_due": { "name": "Spoeling melksysteem nodig" },
+      "milk_clean_due": { "name": "Reiniging melksysteem nodig" },
+      "system_fill_needed": { "name": "Systeem vullen nodig" },
+      "tap_open": { "name": "Kraan open" },
+      "front_cover_open": { "name": "Frontklep open" },
+      "machine_error": { "name": "Machinefout" },
+      "outlet_missing": { "name": "Uitloop ontbreekt" },
+      "rear_cover_missing": { "name": "Achterklep ontbreekt" },
+      "water_tank_removal_requested": { "name": "Waterreservoir verwijderen gevraagd" },
+      "ventilation_closed": { "name": "Ventilatie gesloten" },
+      "powder_cover_open": { "name": "Poederklep open" },
+      "filter_detected": { "name": "Filter gedetecteerd" },
+      "keys_locked": { "name": "Toetsen vergrendeld" },
+      "remote_screen_active": { "name": "Scherm op afstand actief" },
+      "cleaning_recommended": { "name": "Reiniging aanbevolen" },
+      "descaling_recommended": { "name": "Ontkalking aanbevolen" },
+      "filter_change_recommended": { "name": "Filtervervanging aanbevolen" }
+    },
+    "sensor": {
+      "status": {
+        "name": "Status",
+        "state": {
+          "offline": "Offline",
+          "attention": "Aandacht nodig",
+          "rinsing": "Spoelen",
+          "heating_up": "Opwarmen",
+          "brewing": "Bereiden",
+          "maintenance": "Onderhoud",
+          "programming": "Programmeermodus",
+          "busy": "Bezig",
+          "switching_off": "Uitschakelen",
+          "energy_saving": "Energiebesparing",
+          "ready": "Klaar"
+        }
+      },
+      "model": { "name": "Model" },
+      "total_brews": { "name": "Totaal aantal bereidingen" },
+      "product_brews": { "name": "Aantal {product}" },
+      "product_brews_coffee": { "name": "Aantal koffie" },
+      "product_brews_2_coffee": { "name": "Aantal dubbele koffie" },
+      "product_brews_milkcoffee": { "name": "Aantal koffie met melk" },
+      "product_brews_milk": { "name": "Aantal melk" },
+      "product_brews_milk_portion": { "name": "Aantal porties melk" },
+      "product_brews_milk_foam": { "name": "Aantal melkschuim" },
+      "product_brews_hotwater_portion": { "name": "Aantal porties heet water" },
+      "product_brews_hotwater_portion_normal": { "name": "Aantal heet water" },
+      "product_brews_hotwater_portion_green_tea": { "name": "Aantal heet water (groene thee)" },
+      "product_brews_powderproduct": { "name": "Aantal gemalen koffie" },
+      "cleaning_need": { "name": "Reinigingsbehoefte" },
+      "descaling_need": { "name": "Ontkalkingsbehoefte" },
+      "filter_wear": { "name": "Filterslijtage" },
+      "cycles_cleaning": { "name": "Uitgevoerde reinigingen" },
+      "cycles_descale": { "name": "Uitgevoerde ontkalkingen" },
+      "cycles_filter_change": { "name": "Uitgevoerde filtervervangingen" },
+      "cycles_milk_rinse": { "name": "Uitgevoerde spoelingen melksysteem" },
+      "cycles_coffee_rinse": { "name": "Uitgevoerde spoelingen koffiesysteem" },
+      "cycles_milk_clean": { "name": "Uitgevoerde reinigingen melksysteem" }
+    },
+    "button": {
+      "brew": { "name": "{product} bereiden" },
+      "brew_coffee": { "name": "Koffie bereiden" },
+      "brew_2_coffee": { "name": "Dubbele koffie bereiden" },
+      "brew_milkcoffee": { "name": "Koffie met melk bereiden" },
+      "brew_milk": { "name": "Melk bereiden" },
+      "brew_milk_portion": { "name": "Portie melk bereiden" },
+      "brew_milk_foam": { "name": "Melkschuim bereiden" },
+      "brew_hotwater_portion": { "name": "Portie heet water bereiden" },
+      "brew_hotwater_portion_normal": { "name": "Heet water bereiden" },
+      "brew_hotwater_portion_green_tea": { "name": "Heet water (groene thee) bereiden" },
+      "brew_powderproduct": { "name": "Gemalen koffie bereiden" },
+      "cancel": { "name": "Huidige actie annuleren" },
+      "start_cleaning": { "name": "Reiniging starten" },
+      "start_descale": { "name": "Ontkalking starten" },
+      "start_filter_change": { "name": "Filtervervanging starten" },
+      "start_cappu_rinse": { "name": "Melksysteem spoelen" },
+      "start_cappu_clean": { "name": "Melksysteem reinigen" },
+      "start_coffee_rinse": { "name": "Koffiesysteem spoelen" }
+    },
+    "number": {
+      "setting_hardness": { "name": "Waterhardheid" },
+      "setting_other": { "name": "{setting}" }
+    },
+    "select": {
+      "setting_hardness": {
+        "name": "Waterhardheid",
+        "state": {
+          "step_1": "Stand 1",
+          "step_2": "Stand 2",
+          "step_3": "Stand 3",
+          "step_4": "Stand 4"
+        }
+      },
+      "setting_auto_off": {
+        "name": "Uitschakeltijd",
+        "state": {
+          "15min": "15 minuten",
+          "30min": "30 minuten",
+          "1h": "1 uur",
+          "2h": "2 uur",
+          "3h": "3 uur",
+          "4h": "4 uur",
+          "5h": "5 uur",
+          "6h": "6 uur",
+          "7h": "7 uur",
+          "8h": "8 uur",
+          "9h": "9 uur"
+        }
+      },
+      "setting_units": {
+        "name": "Eenheden",
+        "state": {
+          "ml": "Milliliter",
+          "oz": "Ounce"
+        }
+      },
+      "setting_language": {
+        "name": "Taal",
+        "state": {
+          "german": "Duits",
+          "english": "Engels",
+          "french": "Frans",
+          "italian": "Italiaans",
+          "dutch": "Nederlands",
+          "spanish": "Spaans",
+          "portuguese": "Portugees",
+          "swedish": "Zweeds",
+          "russian": "Russisch",
+          "polish": "Pools",
+          "esti": "Ests",
+          "bulgarian": "Bulgaars",
+          "chinese": "Chinees",
+          "czech": "Tsjechisch",
+          "danish": "Deens",
+          "finnish": "Fins",
+          "hebrew": "Hebreeuws",
+          "hollandisch": "Nederlands",
+          "hungarian": "Hongaars",
+          "japanese": "Japans",
+          "korean": "Koreaans",
+          "latvian": "Lets",
+          "lithuanian": "Litouws",
+          "norwegian": "Noors",
+          "romanian": "Roemeens",
+          "slovenian": "Sloveens",
+          "thai": "Thai",
+          "turkish": "Turks"
+        }
+      },
+      "setting_brewing_mode": {
+        "name": "Bereidingsmodus",
+        "state": {
+          "ask": "Altijd vragen",
+          "classic": "Klassiek",
+          "light": "Licht",
+          "sweet": "Zoet",
+          "cold": "Koud",
+          "profile1": "Profiel 1",
+          "profile2": "Profiel 2",
+          "profile3": "Profiel 3",
+          "profile4": "Profiel 4"
+        }
+      },
+      "setting_display_brightness_setting": {
+        "name": "Helderheid van het display",
+        "state": {
+          "10": "10 %",
+          "20": "20 %",
+          "30": "30 %",
+          "40": "40 %",
+          "50": "50 %",
+          "60": "60 %",
+          "70": "70 %",
+          "80": "80 %",
+          "90": "90 %",
+          "100": "100 %"
+        }
+      },
+      "setting_milk_rinsing": {
+        "name": "Spoelen van het melksysteem",
+        "state": {
+          "automatic": "Automatisch",
+          "manual": "Handmatig",
+          "automatic_after_10min": "Automatisch na 10 minuten",
+          "manual_after_5min": "Handmatig na 5 minuten"
+        }
+      },
+      "setting_other": { "name": "{setting}" }
+    },
+    "switch": {
+      "setting_quality_assistant": { "name": "Kwaliteitsassistent" },
+      "setting_frother_instructions": { "name": "Instructies voor de melkopschuimer" },
+      "setting_other": { "name": "{setting}" }
+    }
+  },
+  "selector": {
+    "brew_temperature": {
+      "options": {
+        "low": "Laag",
+        "normal": "Normaal",
+        "high": "Hoog"
+      }
+    },
+    "brew_extraction": {
+      "options": {
+        "hot": "Warm",
+        "cold": "Koud (cold brew)"
+      }
+    }
+  },
+  "services": {
+    "brew": {
+      "name": "Bereiden met opties",
+      "description": "Bereidt de drank van een bereidingsknop en wijzigt alleen voor deze drank afzonderlijke parameters van het recept. Wat je niet opgeeft, blijft zoals het op de machine is opgeslagen. Zet een kopje klaar.",
+      "fields": {
+        "strength": {
+          "name": "Sterkte",
+          "description": "Koffiesterkte, als een niveau dat de machine voor de drank aanbiedt."
+        },
+        "water_amount": {
+          "name": "Hoeveelheid water",
+          "description": "Hoeveelheid water in milliliter, binnen het bereik dat voor de drank is toegestaan."
+        },
+        "temperature": {
+          "name": "Temperatuur",
+          "description": "Bereidingstemperatuur."
+        },
+        "milk_foam_time": {
+          "name": "Melkschuimtijd",
+          "description": "Aantal seconden dat er melkschuim wordt afgegeven."
+        },
+        "milk_break": {
+          "name": "Melkpauze",
+          "description": "Aantal seconden pauze tussen de melk en de koffie."
+        },
+        "bypass": {
+          "name": "Bypass",
+          "description": "Aantal milliliter water dat niet door de koffie loopt, zoals bij een americano."
+        },
+        "extraction": {
+          "name": "Extractie",
+          "description": "Warme of koude extractie (cold brew). Koud vereist een machine en een drank die dit aanbieden, zoals de koffiedranken van de Z10."
+        },
+        "extra_shot": {
+          "name": "Extra shot",
+          "description": "Bereidt de drank met een extra shot. Alleen voor dranken die dit aanbieden, zoals een cappuccino."
+        },
+        "double": {
+          "name": "Dubbel",
+          "description": "Bereidt twee kopjes tegelijk. Alleen voor dranken die dit aanbieden, zoals een espresso of een koffie."
+        },
+        "ground_coffee": {
+          "name": "Gemalen koffie",
+          "description": "Gebruikt de gemalen koffie uit het poederreservoir in plaats van bonen. Vul die vooraf in. Niet te combineren met de sterkte."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "auth_failed": {
+      "message": "De machine heeft de opgeslagen inloggegevens geweigerd. Koppel ze opnieuw."
+    },
+    "update_failed": {
+      "message": "Onverwacht antwoord van de machine: {error}"
+    },
+    "unknown_machine_type": {
+      "message": "Geen profiel voor machinetype {machine_type}."
+    },
+    "machine_offline": {
+      "message": "De machine is niet bereikbaar."
+    },
+    "machine_busy": {
+      "message": "De machine is nu bezig (met een bereiding, in het menu of met een onderhoudsprogramma)."
+    },
+    "product_blocked": {
+      "message": "{product} kan nu niet worden bereid. Controleer of er meldingen op de machine staan."
+    },
+    "brew_failed": {
+      "message": "Kan {product} niet bereiden: {error}"
+    },
+    "maintenance_failed": {
+      "message": "Kan {program} niet starten: {error}"
+    },
+    "cancel_failed": {
+      "message": "Kan de huidige actie niet annuleren: {error}"
+    },
+    "setting_failed": {
+      "message": "Kan {setting} niet wijzigen: {error}"
+    },
+    "not_a_brew_button": {
+      "message": "Deze actie werkt alleen met de bereidingsknoppen."
+    },
+    "brew_option_unsupported": {
+      "message": "{option} is niet instelbaar voor {product}."
+    },
+    "brew_option_range": {
+      "message": "{option} voor {product} moet tussen {minimum} en {maximum} liggen."
+    },
+    "brew_option_step": {
+      "message": "{option} voor {product} moet {minimum} plus een veelvoud van {step} zijn."
+    },
+    "brew_option_choice": {
+      "message": "{option} voor {product} moet een van de volgende waarden zijn: {allowed}."
+    },
+    "brew_extraction_unsupported": {
+      "message": "{product} kan op deze machine niet worden bereid met de extractie {extraction}."
+    },
+    "brew_option_conflict": {
+      "message": "{option} kan voor {product} niet worden ingesteld bij de extractie {extraction}."
+    },
+    "brew_combination_unsupported": {
+      "message": "{options} kunnen voor {product} niet samen worden gebruikt."
+    }
+  }
+}
