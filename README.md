@@ -12,6 +12,12 @@ It reads the state, the counters and the maintenance needs of the machine, and
 it can brew your drinks and start the maintenance programs. Optionally it also
 shows and changes the settings of the machine.
 
+> [!WARNING]
+> **Beta limitation:** On a real Z10, stored recipes can fall back to the factory
+> profile when overrides are missing. This is not fixed in 0.8.0b3. Do not rely
+> on saved settings when using brew buttons or `jura_wifi.brew` in this beta;
+> verify the result and use the machine directly if needed.
+
 The setup, the entities, the action *Brew with options* and the error messages
 are available in English, German, French, Italian and Swiss German (Bernese).
 
@@ -59,6 +65,11 @@ custom repository is needed.
 - **Home Assistant 2025.10 to 2026.10 with HACS:** search for **JURA Wi-Fi
   Connect** in HACS, press **Download**, restart Home Assistant and continue
   with [Setup](#setup).
+
+The dashboard card is available in the opt-in prerelease **v0.8.0b3**. In HACS,
+choose to redownload the integration, enable prerelease versions and select that
+version. Restart Home Assistant, then reload the browser or restart the app.
+The stable release remains v0.7.0.
 
 ### Manual
 
@@ -135,11 +146,12 @@ Both also add a **cancel button**.
 
 ### Brewing
 
-A press brews the drink **with the recipe that is stored on the machine**, the
+A press normally brews the drink **with the recipe that is stored on the machine**, the
 one you get when you select the drink at its display, including what you have
 adjusted there (strength, amount, foam time and so on). The recipe is read from
 the machine at the moment of the press. A machine that does not hand out its
-recipes brews the factory recipe of its profile instead.
+recipes brews the factory recipe of its profile instead. The beta limitation above
+also applies to machines that do provide recipes.
 
 - Put a **cup under the spout** first. The machine cannot tell whether there is
   one. For milk drinks the milk system has to be connected.
@@ -170,9 +182,10 @@ button** of this integration; the drink is the one of the button. It needs the
 | `bypass` | ml of water that bypass the coffee, as for an Americano |
 | `extraction` | `hot` (the recipe as it is) or `cold` (cold extraction, *cold brew*) |
 
-All fields are optional. **Whatever is not given stays as stored on the
-machine.** Only the parameters that the profile of the machine defines for the
-drink are accepted, and only within the range, the step or the values it
+All fields are optional. Fields not given normally stay as stored on the
+machine, subject to the beta limitation above. Only the parameters that the
+profile of the machine defines for the drink are accepted, and only within the
+range, the step or the values it
 declares (an espresso takes 15 to 80 ml in steps of 5, for example); anything
 else is refused with a message that says what is allowed, before anything is
 sent to the machine. The guards are those of the buttons: the machine has to be
@@ -285,6 +298,26 @@ hold while the J.O.E. app reads the counters, not like a lasting lock (an
 interpretation of the profile, not verified). 0.5.3 removed the switch, and the
 update removes its entity from Home Assistant. The binary sensors *keys locked* and
 *remote screen active* stay.
+
+## Dashboard card
+
+The compact maintenance card from [@laurensdehoorne](https://github.com/laurensdehoorne)'s
+[PR #10](https://github.com/dominikgysin/HomeAssistant-Jura-WiFi-Integration/pull/10)
+is included in this beta. Edit a dashboard and search for **JURA** under *Add
+card*, or add it in YAML:
+
+```yaml
+type: custom:jura-card
+# Set the device ID when using more than one machine.
+# device: 0123456789abcdef0123456789abcdef
+```
+
+The integration loads the card automatically. The header shows the machine
+status and connection; maintenance tiles and active alerts open the related
+entity. Tiles without reported values are omitted. Filter wear is disabled by
+default; enable its sensor to show its percentage. The header opens the device
+page. The card follows the user's language and theme; Swiss German uses German.
+The compact layout has not yet been validated on a real machine in this beta.
 
 ## Examples
 

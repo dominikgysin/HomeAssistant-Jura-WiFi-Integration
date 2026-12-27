@@ -7,6 +7,21 @@ version may change behaviour.
 
 ## [Unreleased]
 
+## [0.8.0b3] - 2026-12-27
+
+### Dashboard card beta
+
+- Opt-in prerelease based on 0.8.0b1: adds the maintenance dashboard card from
+  [PR #10](https://github.com/dominikgysin/HomeAssistant-Jura-WiFi-Integration/pull/10)
+  by [@laurensdehoorne](https://github.com/laurensdehoorne). Extra Shot and
+  `milk_time` from the earlier beta remain included. The other features from
+  PR #10 are not included. v0.7.0 remains the stable release.
+- **Known issue, not fixed:** on a real Z10, stored recipes can fall back to the
+  factory profile when overrides are missing. This can affect both brew buttons
+  and the `jura_wifi.brew` action. Do not rely on saved settings when brewing
+  through this beta; verify the result and use the machine directly if needed.
+- The compact card has not been validated on a real machine in this beta.
+
 ## [0.8.0b1] - 2026-12-02
 
 ### Z10 test build
@@ -353,7 +368,8 @@ The behaviour of the integration is unchanged.
   status, problem and maintenance sensors and brew counters; opt-in brew buttons
   with the factory recipes; diagnostics; English and German translations.
 
-[Unreleased]: https://github.com/dominikgysin/HomeAssistant-Jura-WiFi-Integration/compare/v0.8.0b1...HEAD
+[Unreleased]: https://github.com/dominikgysin/HomeAssistant-Jura-WiFi-Integration/compare/v0.8.0b3...HEAD
+[0.8.0b3]: https://github.com/dominikgysin/HomeAssistant-Jura-WiFi-Integration/compare/v0.8.0b1...v0.8.0b3
 [0.8.0b1]: https://github.com/dominikgysin/HomeAssistant-Jura-WiFi-Integration/compare/v0.7.0...v0.8.0b1
 [0.7.0]: https://github.com/dominikgysin/HomeAssistant-Jura-WiFi-Integration/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/dominikgysin/HomeAssistant-Jura-WiFi-Integration/compare/v0.5.3...v0.6.0
