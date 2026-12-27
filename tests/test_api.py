@@ -425,6 +425,53 @@ def test_a_short_stored_recipe_is_read_as_far_as_it_goes() -> None:
     assert recipe_from_stored(definition, "0400080C") == {"strength": 8, "ml": 60}
 
 
+@pytest.mark.parametrize(
+    ("freeness", "ratio"),
+    [(freeness, ratio) for freeness in (0x10, 0x50) for ratio in (0x00, 0x02, 0x04)],
+)
+def test_ef1060_stored_grinder_fields_round_trip(freeness: int, ratio: int) -> None:
+    """F2_H and F2 survive stored-recipe decoding and re-encoding."""
+    profile = load_profile("EF1060")
+    definition = next(p for p in profile.products if p.name == "espresso")
+    stored = bytearray.fromhex(definition.build_recipe_hex())
+    stored[1] = freeness | ratio
+
+    arguments = recipe_from_stored(definition, stored.hex())
+
+    assert arguments["grinder_freeness"] == freeness
+    assert arguments["grinder_ratio"] == ratio
+    kinds = {argument: kind for kind, argument in api.BREW_ARGUMENT_BY_KIND.items()}
+    rebuilt = definition.build_recipe_hex(
+        {kinds[argument]: value for argument, value in arguments.items()}
+    )
+    assert bytes.fromhex(rebuilt)[1] == freeness | ratio
+
+
+@pytest.mark.parametrize(
+    ("options", "expected_ratio"),
+    [(None, 0x02), ({"grinder_ratio": "0_100"}, "0_100")],
+)
+def test_brew_preserves_stored_grinder_freeness(
+    fake: MagicMock,
+    options: dict[str, str] | None,
+    expected_ratio: int | str,
+) -> None:
+    """Keep the saved grind setting with and without a hopper split override."""
+    profile = load_profile("EF1060")
+    definition = next(p for p in profile.products if p.name == "espresso")
+    stored = bytearray.fromhex(definition.build_recipe_hex())
+    stored[1] = 0x12
+    fake.read_pmode_product.return_value = _stored("espresso", stored.hex())
+
+    JuraWifiClient("192.0.2.10", 51515, "ha-1", "f" * 64, "", "EF1060").brew(
+        "espresso", options
+    )
+
+    fake.brew.assert_called_once()
+    assert fake.brew.call_args.kwargs["grinder_freeness"] == 0x10
+    assert fake.brew.call_args.kwargs["grinder_ratio"] == expected_ratio
+
+
 def test_brew_timeout_is_not_an_outage(fake: MagicMock) -> None:
     """The session worked, only the answer to the brew is missing."""
     fake.brew.side_effect = TimeoutError("no reply")
@@ -1059,6 +1106,7 @@ def test_every_option_of_the_brew_action_has_its_argument() -> None:
         "strength": "strength",
         "water_amount": "ml",
         "temperature": "temperature",
+        "grinder_ratio": "grinder_ratio",
         "milk_foam_time": "milk_foam",
         "milk_break": "milk_break",
         "bypass": "bypass",
@@ -1074,6 +1122,19 @@ def test_the_options_of_a_drink_become_brew_arguments() -> None:
         {"strength": 6, "water_amount": 70, "temperature": "High", "bypass": 45},
     )
     assert arguments == {"strength": 6, "ml": 70, "temperature": "high", "bypass": 45}
+
+
+@pytest.mark.parametrize("ratio", ["100_0", "50_50", "0_100"])
+def test_grinder_ratio_is_a_profile_validated_option(ratio: str) -> None:
+    profile = load_profile("EF1060")
+    espresso = next(p for p in profile.products if p.name == "espresso")
+    assert brew_arguments(espresso, {"grinder_ratio": ratio}) == {
+        "grinder_ratio": ratio
+    }
+
+    with pytest.raises(BrewOptionError) as err:
+        brew_arguments(_product("espresso"), {"grinder_ratio": ratio})
+    assert err.value.translation_key == "brew_option_unsupported"
 
 
 def test_the_milk_options_of_a_milk_drink() -> None:

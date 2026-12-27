@@ -22,6 +22,8 @@ import ifaddr
 from jura_connect import (
     KIND_BYPASS,
     KIND_COFFEE_STRENGTH,
+    KIND_GRINDER_FREENESS,
+    KIND_GRINDER_RATIO,
     KIND_MILK_AMOUNT,
     KIND_MILK_BREAK,
     KIND_MILK_FOAM_AMOUNT,
@@ -76,12 +78,13 @@ ML_PER_TICK = 5
 UNDECLARED_PROGRAMS = frozenset({"coffee_rinse"})
 
 # The recipe parameters of a drink and the keyword with which ``JuraClient.brew``
-# takes each of them. The grinder parameters are left to the defaults of the
-# library: only one profile is known to use them and they are not verified.
+# takes each of them.
 BREW_ARGUMENT_BY_KIND = {
     KIND_COFFEE_STRENGTH: "strength",
     KIND_WATER_AMOUNT: "ml",
     KIND_TEMPERATURE: "temperature",
+    KIND_GRINDER_RATIO: "grinder_ratio",
+    KIND_GRINDER_FREENESS: "grinder_freeness",
     KIND_MILK_AMOUNT: "milk",
     KIND_MILK_FOAM_AMOUNT: "milk_foam",
     KIND_MILK_BREAK: "milk_break",
@@ -99,12 +102,13 @@ class BrewOption:
     named: bool = False  # the value is the name of an item, not a number
 
 
-# What the action offers is what the E8 recipes use. The milk amount of the milk
-# coffee drinks of other machines and the grinder parameters are left out.
+# The action exposes the commonly useful recipe parameters. The profile decides
+# whether a drink offers each one.
 BREW_OPTIONS: tuple[BrewOption, ...] = (
     BrewOption("strength", KIND_COFFEE_STRENGTH, "strength"),
     BrewOption("water_amount", KIND_WATER_AMOUNT, "ml"),
     BrewOption("temperature", KIND_TEMPERATURE, "temperature", named=True),
+    BrewOption("grinder_ratio", KIND_GRINDER_RATIO, "grinder_ratio", named=True),
     BrewOption("milk_foam_time", KIND_MILK_FOAM_AMOUNT, "milk_foam"),
     BrewOption("milk_break", KIND_MILK_BREAK, "milk_break"),
     BrewOption("bypass", KIND_BYPASS, "bypass"),
@@ -346,6 +350,10 @@ def _decode_parameter(param: ProductParam, raw: int) -> int | None:
     that encodes back to ``raw`` leaves no room for a wrong guess. ``None`` if the
     byte is not a valid value for the parameter.
     """
+    if param.kind == KIND_GRINDER_RATIO:
+        raw &= 0x0F
+    elif param.bit_mask != 0xFF:
+        raw &= param.bit_mask
     for candidate in (raw, raw * ML_PER_TICK):
         try:
             if param.encode(candidate) == raw:

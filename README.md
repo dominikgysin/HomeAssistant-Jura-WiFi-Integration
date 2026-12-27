@@ -163,6 +163,7 @@ button** of this integration; the drink is the one of the button. It needs the
 | `strength` | coffee strength, one of the levels the machine offers for the drink |
 | `water_amount` | amount of water in ml |
 | `temperature` | `low`, `normal` or `high` |
+| `grinder_ratio` | `100_0`, `50_50` or `0_100` for drinks whose machine profile has twin grinders |
 | `milk_foam_time` | seconds of milk foam |
 | `milk_break` | seconds of pause between the milk and the coffee |
 | `bypass` | ml of water that bypass the coffee, as for an Americano |
@@ -177,6 +178,21 @@ sent to the machine. The guards are those of the buttons: the machine has to be
 online and idle and the drink must not be blocked by an alert. Double drinks and
 the other preselections (extra shot, light brew, sweet foam, ...) are not
 supported.
+
+The grinder ratio is read from the stored recipe and can be overridden only for a
+drink whose profile declares it. The EF1060 J8 twin profile packs grinder
+freeness and ratio into opposite nibbles of one byte; this integration preserves
+both when rebuilding the recipe. That EF1060 nibble interpretation is based on
+the profile data and still needs confirmation on a real J8 twin before release.
+
+> **Experimental test branch only:** this build pins `jura-connect` to commit
+> [`9393c74`](https://github.com/dominikgysin/jura-connect/commit/9393c74b4f14a289634a0e7631e86bb932a818c5)
+> from a personal fork in both the Home Assistant manifest and test requirements.
+> Home Assistant must be able to fetch Git dependencies from GitHub; if that
+> installation fails, the integration will not load. This is not a stable HACS
+> release. Confirm which beans are in each hopper before a test, especially
+> when one hopper contains decaf. The J8 twin F2_H interpretation is unconfirmed
+> on hardware.
 
 `extraction: cold` brews the drink with the **cold extraction** (*cold brew*)
 preselection of the J.O.E. app, with the rest of the recipe as stored on the
@@ -455,7 +471,7 @@ for the cleaning. The same works for descaling and the filter change.
 ## Development
 
 ```
-pip install -r requirements_test.txt   # current Home Assistant needs Python 3.14
+pip install -r requirements_test.txt   # experimental baseline: Home Assistant 2025.10.4, Python 3.13
 pytest
 ruff check . && ruff format --check .
 ```

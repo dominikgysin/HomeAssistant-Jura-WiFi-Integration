@@ -317,6 +317,14 @@ def test_the_brew_action_is_documented_in_every_language() -> None:
             "normal",
             "high",
         }
+        key = definition["brew"]["fields"]["grinder_ratio"]["selector"]["select"][
+            "translation_key"
+        ]
+        assert set(translations["selector"][key]["options"]) == {
+            "100_0",
+            "50_50",
+            "0_100",
+        }
         # and those of the extraction selector
         key = definition["brew"]["fields"][BREW_EXTRACTION]["selector"]["select"][
             "translation_key"

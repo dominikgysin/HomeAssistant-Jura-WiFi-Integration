@@ -289,6 +289,13 @@
         "hot": "Chaude",
         "cold": "Froide (cold brew)"
       }
+    },
+    "brew_grinder_ratio": {
+      "options": {
+        "100_0": "100 % à gauche / 0 % à droite",
+        "50_50": "50 % à gauche / 50 % à droite",
+        "0_100": "0 % à gauche / 100 % à droite"
+      }
     }
   },
   "services": {
@@ -307,6 +314,10 @@
         "temperature": {
           "name": "Température",
           "description": "Température de préparation."
+        },
+        "grinder_ratio": {
+          "name": "Répartition des moulins",
+          "description": "Répartition des grains entre gauche et droite pour les boissons compatibles."
         },
         "milk_foam_time": {
           "name": "Durée de mousse de lait",

@@ -289,6 +289,13 @@
         "hot": "Heiss",
         "cold": "Kalt (Cold Brew)"
       }
+    },
+    "brew_grinder_ratio": {
+      "options": {
+        "100_0": "100 % links / 0 % rechts",
+        "50_50": "50 % links / 50 % rechts",
+        "0_100": "0 % links / 100 % rechts"
+      }
     }
   },
   "services": {
@@ -307,6 +314,10 @@
         "temperature": {
           "name": "Temperatur",
           "description": "Brühtemperatur."
+        },
+        "grinder_ratio": {
+          "name": "Mahlwerksverhältnis",
+          "description": "Bohnenverhältnis links zu rechts für Getränke mit zwei Mahlwerken."
         },
         "milk_foam_time": {
           "name": "Milchschaumzeit",

@@ -289,6 +289,13 @@
         "hot": "Hot",
         "cold": "Cold (cold brew)"
       }
+    },
+    "brew_grinder_ratio": {
+      "options": {
+        "100_0": "100% left / 0% right",
+        "50_50": "50% left / 50% right",
+        "0_100": "0% left / 100% right"
+      }
     }
   },
   "services": {
@@ -307,6 +314,10 @@
         "temperature": {
           "name": "Temperature",
           "description": "Brewing temperature."
+        },
+        "grinder_ratio": {
+          "name": "Grinder ratio",
+          "description": "Left-to-right bean ratio for drinks that offer twin grinders."
         },
         "milk_foam_time": {
           "name": "Milk foam time",

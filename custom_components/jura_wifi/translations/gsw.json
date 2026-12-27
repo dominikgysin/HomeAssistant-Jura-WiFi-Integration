@@ -289,6 +289,13 @@
         "hot": "Heiss",
         "cold": "Chaut (Cold Brew)"
       }
+    },
+    "brew_grinder_ratio": {
+      "options": {
+        "100_0": "100 % linggs / 0 % rächts",
+        "50_50": "50 % linggs / 50 % rächts",
+        "0_100": "0 % linggs / 100 % rächts"
+      }
     }
   },
   "services": {
@@ -307,6 +314,10 @@
         "temperature": {
           "name": "Temperatur",
           "description": "Brüetemperatur."
+        },
+        "grinder_ratio": {
+          "name": "Mahlwärksverhältnis",
+          "description": "Bohneverhältnis linggs zu rächts für Getränk mit zwei Mahlwärk."
         },
         "milk_foam_time": {
           "name": "Miuchschuumzyt",

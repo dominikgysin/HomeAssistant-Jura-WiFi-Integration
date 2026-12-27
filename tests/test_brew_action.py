@@ -94,6 +94,17 @@ async def test_the_bypass_of_an_americano(
     mock_client.brew.assert_called_once_with("americano", {"ml": 70, "bypass": 45})
 
 
+async def test_a_twin_grinder_ratio_is_passed_to_the_client(
+    hass: HomeAssistant, mock_client: MagicMock, mock_config_entry: MockConfigEntry
+) -> None:
+    mock_client.profile = load_profile("EF1060")
+    await setup_with_options(hass, mock_config_entry, **{CONF_ENABLE_BREWING: True})
+
+    await _brew(hass, mock_config_entry, "espresso", grinder_ratio="50_50")
+
+    mock_client.brew.assert_called_once_with("espresso", {"grinder_ratio": "50_50"})
+
+
 async def test_without_parameters_the_stored_recipe_is_brewed(
     hass: HomeAssistant, mock_client: MagicMock, brewing: MockConfigEntry
 ) -> None:
