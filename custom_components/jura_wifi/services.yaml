@@ -34,13 +34,13 @@ brew:
           translation_key: brew_temperature
     grinder_ratio:
       required: false
-      example: 50_50
+      example: "50_50"
       selector:
         select:
           options:
-            - 100_0
-            - 50_50
-            - 0_100
+            - "100_0"
+            - "50_50"
+            - "0_100"
           translation_key: brew_grinder_ratio
     milk_foam_time:
       required: false

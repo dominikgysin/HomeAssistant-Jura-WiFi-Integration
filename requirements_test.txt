@@ -1,3 +1,3 @@
 pytest-homeassistant-custom-component==0.13.289
-jura-connect @ git+https://github.com/dominikgysin/jura-connect.git@9393c74b4f14a289634a0e7631e86bb932a818c5
+jura-connect@git+https://github.com/dominikgysin/jura-connect.git@9393c74b4f14a289634a0e7631e86bb932a818c5
 ruff
