@@ -190,9 +190,13 @@ the profile data and still needs confirmation on a real J8 twin before release.
 > from a personal fork in both the Home Assistant manifest and test requirements.
 > Home Assistant must be able to fetch Git dependencies from GitHub; if that
 > installation fails, the integration will not load. This is not a stable HACS
-> release. Confirm which beans are in each hopper before a test, especially
-> when one hopper contains decaf. The J8 twin F2_H interpretation is unconfirmed
-> on hardware.
+> release. Home Assistant checks the installed package version, not the Git
+> origin: a different `jura-connect` build with version 0.16.2 could satisfy
+> this requirement without fetching the pinned commit. Do not use this build if
+> another 0.16.2 build is already installed. HACS install/restart/update/rollback
+> and a full Home Assistant server boot have not been verified. Confirm which
+> beans are in each hopper before a test, especially when one hopper contains
+> decaf. The J8 twin F2_H interpretation is unconfirmed on hardware.
 
 `extraction: cold` brews the drink with the **cold extraction** (*cold brew*)
 preselection of the J.O.E. app, with the rest of the recipe as stored on the
