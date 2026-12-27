@@ -1,0 +1,90 @@
+name: One-time experimental J8 Home Assistant boot
+
+on:
+  push:
+    branches:
+      - exp-j8-f2-9393c74-20261227
+
+permissions:
+  contents: read
+
+jobs:
+  boot:
+    if: contains(github.event.head_commit.message, '[j8-ha-boot-once]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Check out the exact integration test commit
+        uses: actions/checkout@v7
+        with:
+          ref: d7d6364536f920d25854f4a384bd35f29889229c
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: Install Home Assistant into an isolated environment
+        run: |
+          python -m venv "$RUNNER_TEMP/ha-boot-venv"
+          "$RUNNER_TEMP/ha-boot-venv/bin/python" -m pip install \
+            homeassistant==2025.10.4 pycares==4.11.0 uv
+      - name: Boot Home Assistant with a temporary configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = d7d6364536f920d25854f4a384bd35f29889229c
+          config="$RUNNER_TEMP/ha-j8-boot"
+          mkdir -p "$config/custom_components"
+          cp -a custom_components/jura_wifi "$config/custom_components/"
+          cat > "$config/configuration.yaml" <<'EOF'
+          homeassistant:
+            name: Isolated J8 integration boot
+          http:
+            server_host: 127.0.0.1
+            server_port: 18123
+          jura_wifi:
+          EOF
+          python="$RUNNER_TEMP/ha-boot-venv/bin/python"
+          "$python" -m homeassistant --config "$config" --verbose \
+            --log-file "$config/home-assistant.log" --log-no-color > "$config/console.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true' EXIT
+          ready=false
+          for attempt in $(seq 1 180); do
+            if ! kill -0 "$pid" 2>/dev/null; then
+              echo "Home Assistant exited before startup"
+              cat "$config/console.log"
+              cat "$config/home-assistant.log" 2>/dev/null || true
+              exit 1
+            fi
+            if grep -q 'Home Assistant initialized in' "$config/home-assistant.log" 2>/dev/null \
+              && grep -q 'Starting Home Assistant core loop' "$config/home-assistant.log" \
+              && grep -q 'Setup of domain jura_wifi took' "$config/home-assistant.log"; then
+              ready=true
+              break
+            fi
+            sleep 1
+          done
+          if [ "$ready" != true ]; then
+            echo "Home Assistant did not finish starting within 180 seconds"
+            cat "$config/console.log"
+            cat "$config/home-assistant.log" 2>/dev/null || true
+            exit 1
+          fi
+          if grep -E 'Setup failed for (custom )?integration jura_wifi|Unable to install package.*jura-connect' "$config/home-assistant.log"; then
+            exit 1
+          fi
+          "$python" - <<'PY'
+          import importlib.metadata
+          import json
+
+          dist = importlib.metadata.distribution("jura-connect")
+          direct = json.loads(dist.read_text("direct_url.json"))
+          print("Installed jura-connect:", dist.version)
+          print("Installed source:", direct)
+          assert dist.version == "0.16.2"
+          assert direct["vcs_info"]["commit_id"] == "9393c74b4f14a289634a0e7631e86bb932a818c5"
+          assert direct["url"] == "https://github.com/dominikgysin/jura-connect.git"
+          PY
+          curl --silent --show-error --output /dev/null --max-time 5 http://127.0.0.1:18123/
+          grep -E 'Home Assistant initialized in|Starting Home Assistant core loop|Setup of domain jura_wifi took' "$config/home-assistant.log"
