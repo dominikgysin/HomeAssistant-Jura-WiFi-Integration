@@ -195,10 +195,10 @@ the profile data and still needs confirmation on a real J8 twin before release.
 > origin: a different build with the same exact test version could satisfy this
 > requirement without fetching the pinned commit. Verify the installed package's
 > `direct_url.json` contains the fork URL and full commit before using this build.
-> HACS install/restart/update/rollback and a full Home Assistant server boot with
-> this dependency have not been verified. Confirm which beans are in each hopper
-> before a test, especially when one hopper contains decaf. The J8 twin F2_H
-> interpretation is unconfirmed on hardware.
+> A temporary Home Assistant 2025.10.4 Core boot installed and verified this
+> dependency, but HACS install/restart/update/rollback has not been verified.
+> Confirm which beans are in each hopper before a test, especially when one hopper
+> contains decaf. The J8 twin F2_H interpretation is unconfirmed on hardware.
 
 `extraction: cold` brews the drink with the **cold extraction** (*cold brew*)
 preselection of the J.O.E. app, with the rest of the recipe as stored on the
