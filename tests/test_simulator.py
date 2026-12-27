@@ -42,6 +42,7 @@ from .conftest import E8_STORED_RECIPES, P_MODE_FRAME
 
 CONN_ID = "ha-simulated"
 QUIET_PROCESSES = ("@TG:21", "@TG:22", "@TG:23", "@TG:24", "@TG:25", "@TG:26")
+pytestmark = pytest.mark.allow_hosts(["127.0.0.1"])
 
 # What the simulated machine has stored for its drinks (keyed by product code).
 STORED = {int(blob[:2], 16): blob for blob in E8_STORED_RECIPES.values()}
