@@ -58,7 +58,7 @@ jobs:
               exit 1
             fi
             if grep -q 'Home Assistant initialized in' "$config/home-assistant.log" 2>/dev/null \
-              && grep -q 'Starting Home Assistant core loop' "$config/home-assistant.log" \
+              && grep -q 'Starting Home Assistant 2025.10.4' "$config/home-assistant.log" \
               && grep -q 'Setup of domain jura_wifi took' "$config/home-assistant.log"; then
               ready=true
               break
@@ -87,4 +87,4 @@ jobs:
           assert direct["url"] == "https://github.com/dominikgysin/jura-connect.git"
           PY
           curl --silent --show-error --output /dev/null --max-time 5 http://127.0.0.1:18123/
-          grep -E 'Home Assistant initialized in|Starting Home Assistant core loop|Setup of domain jura_wifi took' "$config/home-assistant.log"
+          grep -E 'Home Assistant initialized in|Starting Home Assistant 2025.10.4|Setup of domain jura_wifi took' "$config/home-assistant.log"
