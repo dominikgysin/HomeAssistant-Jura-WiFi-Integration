@@ -185,7 +185,7 @@ freeness and ratio into opposite nibbles of one byte; this integration preserves
 both when rebuilding the recipe. That EF1060 nibble interpretation is based on
 the profile data and still needs confirmation on a real J8 twin before release.
 
-> **Experimental test branch only:** this build pins `jura-connect` to commit
+> **Experimental test branch only:** this build pins `jura-connect` 0.16.2 to commit
 > [`9393c74`](https://github.com/dominikgysin/jura-connect/commit/9393c74b4f14a289634a0e7631e86bb932a818c5)
 > from a personal fork in both the Home Assistant manifest and test requirements.
 > Home Assistant must be able to fetch Git dependencies from GitHub; if that
