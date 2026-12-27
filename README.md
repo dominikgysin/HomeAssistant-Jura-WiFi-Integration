@@ -185,18 +185,20 @@ freeness and ratio into opposite nibbles of one byte; this integration preserves
 both when rebuilding the recipe. That EF1060 nibble interpretation is based on
 the profile data and still needs confirmation on a real J8 twin before release.
 
-> **Experimental test branch only:** this build pins `jura-connect` 0.16.2 to commit
-> [`9393c74`](https://github.com/dominikgysin/jura-connect/commit/9393c74b4f14a289634a0e7631e86bb932a818c5)
+> **Experimental test branch only:** this build pins `jura-connect`
+> `0.16.2+j8test.9393c74` to commit
+> [`5de6d58`](https://github.com/dominikgysin/jura-connect/commit/5de6d5846b0cbac484f1053f6a5eb86f01063a15)
 > from a personal fork in both the Home Assistant manifest and test requirements.
 > Home Assistant must be able to fetch Git dependencies from GitHub; if that
 > installation fails, the integration will not load. This is not a stable HACS
 > release. Home Assistant checks the installed package version, not the Git
-> origin: a different `jura-connect` build with version 0.16.2 could satisfy
-> this requirement without fetching the pinned commit. Do not use this build if
-> another 0.16.2 build is already installed. HACS install/restart/update/rollback
-> and a full Home Assistant server boot have not been verified. Confirm which
-> beans are in each hopper before a test, especially when one hopper contains
-> decaf. The J8 twin F2_H interpretation is unconfirmed on hardware.
+> origin: a different build with the same exact test version could satisfy this
+> requirement without fetching the pinned commit. Verify the installed package's
+> `direct_url.json` contains the fork URL and full commit before using this build.
+> HACS install/restart/update/rollback and a full Home Assistant server boot with
+> this dependency have not been verified. Confirm which beans are in each hopper
+> before a test, especially when one hopper contains decaf. The J8 twin F2_H
+> interpretation is unconfirmed on hardware.
 
 `extraction: cold` brews the drink with the **cold extraction** (*cold brew*)
 preselection of the J.O.E. app, with the rest of the recipe as stored on the

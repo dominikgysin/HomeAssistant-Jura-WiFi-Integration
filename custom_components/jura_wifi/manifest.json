@@ -10,7 +10,7 @@
   "issue_tracker": "https://github.com/dominikgysin/HomeAssistant-Jura-WiFi-Integration/issues",
   "loggers": ["jura_connect"],
   "requirements": [
-    "git+https://github.com/dominikgysin/jura-connect.git@9393c74b4f14a289634a0e7631e86bb932a818c5#jura-connect==0.16.2"
+    "git+https://github.com/dominikgysin/jura-connect.git@5de6d5846b0cbac484f1053f6a5eb86f01063a15#jura-connect==0.16.2+j8test.9393c74"
   ],
   "version": "0.7.0"
 }
