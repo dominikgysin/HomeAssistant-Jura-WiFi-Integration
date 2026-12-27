@@ -476,10 +476,10 @@ pytest
 ruff check . && ruff format --check .
 ```
 
-The experimental Linux workflow replaces Home Assistant 2025.10's pinned
-`aiodns` 3.5.0 with 3.6.1 in its disposable test environment to work around an
-upstream `aiodns`/`pycares` import mismatch. This override is test-only and is
-not part of the integration manifest.
+The experimental test requirements pin `pycares` 4.11.0 because the current
+`pycares` 5.x release is incompatible with Home Assistant 2025.10's pinned
+`aiodns` 3.5.0. This test-only constraint is not part of the integration
+manifest.
 
 The Home Assistant test plugin needs a POSIX system (Linux, macOS, WSL or a dev
 container). The tests include end-to-end runs against the dongle simulator of
