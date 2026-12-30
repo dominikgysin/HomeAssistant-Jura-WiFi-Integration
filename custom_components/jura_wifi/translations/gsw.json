@@ -53,7 +53,7 @@
         "data_description": {
           "area": "Freiwiuig. Ds Grät vo dr Maschine wird i däm Bereich aagleit, für dass aui Entitäte dr Name vom Bereich trage. Das passiert nume einisch; für d Maschine speter z verschiebe, änder dr Bereich vom Grät.",
           "scan_interval": "Sekunde zwüsche zwo Abfrage. Dr Stick nimmt nume ei Verbindig glychzytig aa, drum nid z töif yysteue.",
-          "enable_brewing": "Füegt pro Getränk e Chnopf derzue, wo's mit em Rezäpt zuebereitet, wo uf dr Maschine gspycheret isch, so wie's am Display yygsteut isch. Steu vor em Drücke es Chacheli drunger. Füegt o e Abbräche-Chnopf derzue u schautet d Aktion Mit Optione zuebereite frei.",
+          "enable_brewing": "Füegt pro Getränk e Chnopf derzue, wo's mit em Rezäpt zuebereitet, wo uf dr Maschine gspycheret isch, so wie's am Display yygsteut isch. We me das Rezäpt nid vo dr Maschine cha läse, wird ds Wärksrezäpt bruucht. Steu vor em Drücke es Chacheli drunger. Füegt o e Abbräche-Chnopf derzue u schautet d Aktion Mit Optione zuebereite frei.",
           "enable_maintenance": "Füegt Chnöpf derzue, wo d Pflägprogramm vo dr Maschine starte (Reinigong, Entkaukig, Miuchsystem spüele, Kafisystem spüele, ...). D Bestätigige fragt d Maschine de uf irem Display ab; ds Kafisystem wird sofort gspüelt, drum es Chacheli unger dr Kafiuslouf steue. Füegt o e Abbräche-Chnopf derzue.",
           "enable_settings": "Füegt Entitäte für d Yystellige vo dr Maschine derzue (Wasserhärti, Usschautzyt, Sprach, ...). D Wärte wärde vo dr Maschine gläse u uf se gschribe; e Änderig bruucht e yygschauteti Maschine, wo grad nüt macht."
         }
@@ -108,7 +108,7 @@
         },
         "data_description": {
           "scan_interval": "Sekunde zwüsche zwo Abfrage. Dr Stick nimmt nume ei Verbindig glychzytig aa, drum nid z töif yysteue.",
-          "enable_brewing": "Füegt pro Getränk e Chnopf derzue, wo's mit em Rezäpt zuebereitet, wo uf dr Maschine gspycheret isch, so wie's am Display yygsteut isch. Steu vor em Drücke es Chacheli drunger. Füegt o e Abbräche-Chnopf derzue u schautet d Aktion Mit Optione zuebereite frei.",
+          "enable_brewing": "Füegt pro Getränk e Chnopf derzue, wo's mit em Rezäpt zuebereitet, wo uf dr Maschine gspycheret isch, so wie's am Display yygsteut isch. We me das Rezäpt nid vo dr Maschine cha läse, wird ds Wärksrezäpt bruucht. Steu vor em Drücke es Chacheli drunger. Füegt o e Abbräche-Chnopf derzue u schautet d Aktion Mit Optione zuebereite frei.",
           "enable_maintenance": "Füegt Chnöpf derzue, wo d Pflägprogramm vo dr Maschine starte (Reinigong, Entkaukig, Miuchsystem spüele, Kafisystem spüele, ...). D Bestätigige fragt d Maschine de uf irem Display ab; ds Kafisystem wird sofort gspüelt, drum es Chacheli unger dr Kafiuslouf steue. Füegt o e Abbräche-Chnopf derzue.",
           "enable_settings": "Füegt Entitäte für d Yystellige vo dr Maschine derzue (Wasserhärti, Usschautzyt, Sprach, ...). D Wärte wärde vo dr Maschine gläse u uf se gschribe; e Änderig bruucht e yygschauteti Maschine, wo grad nüt macht."
         }
@@ -294,7 +294,7 @@
   "services": {
     "brew": {
       "name": "Mit Optione zuebereite",
-      "description": "Bereitet ds Getränk vom ne Zuebereitigs-Chnopf zue u änderet derbi einzelni Parameter vo sym Rezäpt, nume für das Getränk. Was nid aagäh wird, blybt so, wie's uf dr Maschine gspycheret isch. Steu vorhär es Chacheli drunger.",
+      "description": "Bereitet ds Getränk vom ne Zuebereitigs-Chnopf zue u änderet derbi einzelni Parameter vo sym Rezäpt, nume für das Getränk. Was nid aagäh wird, blybt so, wie's uf dr Maschine gspycheret isch, oder, we me ds Rezäpt nid cha läse, wie im Wärksrezäpt. Steu vorhär es Chacheli drunger.",
       "fields": {
         "strength": {
           "name": "Stärchi",

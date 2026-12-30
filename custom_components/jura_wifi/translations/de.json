@@ -53,7 +53,7 @@
         "data_description": {
           "area": "Optional. Das Gerät der Maschine wird in diesem Bereich angelegt, damit alle Entitäten den Namen des Bereichs tragen. Das geschieht einmalig; um die Maschine später zu verschieben, ändere den Bereich des Geräts.",
           "scan_interval": "Sekunden zwischen zwei Abfragen. Der Stick akzeptiert nur eine Verbindung gleichzeitig, daher nicht zu niedrig wählen.",
-          "enable_brewing": "Fügt pro Getränk eine Schaltfläche hinzu, die es mit dem auf der Maschine gespeicherten Rezept zubereitet, so wie am Display eingestellt. Vor dem Drücken eine Tasse unterstellen. Fügt auch eine Abbrechen-Schaltfläche hinzu und schaltet die Aktion Mit Optionen zubereiten frei.",
+          "enable_brewing": "Fügt pro Getränk eine Schaltfläche hinzu, die es mit dem auf der Maschine gespeicherten Rezept zubereitet, so wie am Display eingestellt. Lässt sich dieses Rezept nicht von der Maschine lesen, wird stattdessen das Werksrezept verwendet. Vor dem Drücken eine Tasse unterstellen. Fügt auch eine Abbrechen-Schaltfläche hinzu und schaltet die Aktion Mit Optionen zubereiten frei.",
           "enable_maintenance": "Fügt Schaltflächen hinzu, die die Pflegeprogramme der Maschine starten (Reinigung, Entkalkung, Milchsystem spülen, Kaffeesystem spülen, ...). Die Bestätigungen fragt die Maschine danach auf ihrem Display ab; das Kaffeesystem wird sofort gespült, also eine Tasse unter den Auslauf stellen. Fügt auch eine Abbrechen-Schaltfläche hinzu.",
           "enable_settings": "Fügt Entitäten für die Einstellungen der Maschine hinzu (Wasserhärte, Ausschaltzeit, Sprache, ...). Die Werte werden von der Maschine gelesen und auf sie geschrieben; eine Änderung braucht eine eingeschaltete, untätige Maschine."
         }
@@ -108,7 +108,7 @@
         },
         "data_description": {
           "scan_interval": "Sekunden zwischen zwei Abfragen. Der Stick akzeptiert nur eine Verbindung gleichzeitig, daher nicht zu niedrig wählen.",
-          "enable_brewing": "Fügt pro Getränk eine Schaltfläche hinzu, die es mit dem auf der Maschine gespeicherten Rezept zubereitet, so wie am Display eingestellt. Vor dem Drücken eine Tasse unterstellen. Fügt auch eine Abbrechen-Schaltfläche hinzu und schaltet die Aktion Mit Optionen zubereiten frei.",
+          "enable_brewing": "Fügt pro Getränk eine Schaltfläche hinzu, die es mit dem auf der Maschine gespeicherten Rezept zubereitet, so wie am Display eingestellt. Lässt sich dieses Rezept nicht von der Maschine lesen, wird stattdessen das Werksrezept verwendet. Vor dem Drücken eine Tasse unterstellen. Fügt auch eine Abbrechen-Schaltfläche hinzu und schaltet die Aktion Mit Optionen zubereiten frei.",
           "enable_maintenance": "Fügt Schaltflächen hinzu, die die Pflegeprogramme der Maschine starten (Reinigung, Entkalkung, Milchsystem spülen, Kaffeesystem spülen, ...). Die Bestätigungen fragt die Maschine danach auf ihrem Display ab; das Kaffeesystem wird sofort gespült, also eine Tasse unter den Auslauf stellen. Fügt auch eine Abbrechen-Schaltfläche hinzu.",
           "enable_settings": "Fügt Entitäten für die Einstellungen der Maschine hinzu (Wasserhärte, Ausschaltzeit, Sprache, ...). Die Werte werden von der Maschine gelesen und auf sie geschrieben; eine Änderung braucht eine eingeschaltete, untätige Maschine."
         }
@@ -294,7 +294,7 @@
   "services": {
     "brew": {
       "name": "Mit Optionen zubereiten",
-      "description": "Bereitet das Getränk einer Zubereitungs-Schaltfläche zu und ändert dabei einzelne Parameter seines Rezepts, nur für dieses Getränk. Was nicht angegeben wird, bleibt wie auf der Maschine gespeichert. Vorher eine Tasse unterstellen.",
+      "description": "Bereitet das Getränk einer Zubereitungs-Schaltfläche zu und ändert dabei einzelne Parameter seines Rezepts, nur für dieses Getränk. Was nicht angegeben wird, bleibt wie auf der Maschine gespeichert oder, wenn sich das Rezept nicht lesen lässt, wie im Werksrezept. Vorher eine Tasse unterstellen.",
       "fields": {
         "strength": {
           "name": "Stärke",

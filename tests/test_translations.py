@@ -386,3 +386,25 @@ def test_everything_that_asks_to_pair_says_to_leave_the_settings_menu() -> None:
         }
         for where, text in texts.items():
             assert hint in text, (language, where)
+
+
+def test_everything_that_names_the_stored_recipe_names_the_factory_one() -> None:
+    """Not every machine hands its recipes out, so no text may promise them."""
+    names = {
+        "en": "factory recipe",
+        "de": "Werksrezept",
+        "fr": "recette d'usine",
+        "it": "di fabbrica",
+        "gsw": "Wärksrezäpt",
+    }
+    assert set(names) == set(LANGUAGES)
+    for language, name in names.items():
+        translations = _load(f"translations/{language}.json")
+        setup = translations["config"]["step"]["options"]
+        options = translations["options"]["step"]["init"]
+        for text in (
+            setup["data_description"]["enable_brewing"],
+            options["data_description"]["enable_brewing"],
+            translations["services"]["brew"]["description"],
+        ):
+            assert name in text, language
