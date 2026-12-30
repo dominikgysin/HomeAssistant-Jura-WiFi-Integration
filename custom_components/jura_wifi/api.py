@@ -355,6 +355,23 @@ def _decode_parameter(param: ProductParam, raw: int) -> int | None:
     return None
 
 
+# What can come of asking the machine for the stored recipe of a drink.
+RECIPE_READ = "read"
+RECIPE_NOT_HANDED_OUT = "not_handed_out"
+RECIPE_UNUSABLE = "unusable"
+
+
+@dataclasses.dataclass(frozen=True, slots=True)
+class RecipeRead:
+    """The result of the last request for a stored recipe.
+
+    Anything but ``RECIPE_READ`` means that the factory recipe was used.
+    """
+
+    product: str
+    result: str
+
+
 def recipe_from_stored(definition: ProductDef, stored: str) -> dict[str, int]:
     """Turn the recipe stored on the machine into ``JuraClient.brew`` arguments.
 
@@ -579,6 +596,8 @@ class JuraWifiClient:
         self._gate = _gate_for(host, port)
         self._pairing: JuraClient | None = None
         self._cancelled = threading.Event()
+        self.last_recipe_read: RecipeRead | None = None
+        self._reported_fallbacks: set[str] = set()
 
     @property
     def profile(self) -> MachineProfile:
@@ -803,11 +822,24 @@ class JuraWifiClient:
         try:
             stored = client.read_pmode_product(product, timeout=RECIPE_TIMEOUT)
         except (ValueError, TimeoutError) as err:
-            _LOGGER.debug("No usable stored recipe for %s: %s", product, err)
+            self._report_fallback(product, RECIPE_UNUSABLE, str(err))
             return {}
         if stored is None:
+            # The refusal @tm:C1, or another answer that carries no recipe: the
+            # library does not tell them apart.
+            self._report_fallback(
+                product, RECIPE_NOT_HANDED_OUT, "the answer carries no recipe"
+            )
             return {}
         arguments = recipe_from_stored(definition, stored.blob)
+        if not arguments and definition.params:
+            self._report_fallback(
+                product, RECIPE_UNUSABLE, f"no valid value in {stored.blob!r}"
+            )
+            return {}
+        self.last_recipe_read = RecipeRead(product, RECIPE_READ)
+        # The next failure on a machine that does answer is news again.
+        self._reported_fallbacks.discard(RECIPE_UNUSABLE)
         _LOGGER.debug("Recipe of %s stored on the machine: %s", product, arguments)
         if preselections:
             try:
@@ -821,14 +853,35 @@ class JuraWifiClient:
                     arguments.pop(BREW_ARGUMENT_BY_KIND.get(param.kind, ""), None)
         return arguments
 
+    def _report_fallback(self, product: str, result: str, reason: str) -> None:
+        """Say that a drink gets the factory recipe instead of the stored one.
+
+        The first time is a warning, which Home Assistant logs by default; the same
+        result at the next drinks is only logged at debug level.
+        """
+        self.last_recipe_read = RecipeRead(product, result)
+        level = logging.DEBUG if result in self._reported_fallbacks else logging.WARNING
+        self._reported_fallbacks.add(result)
+        _LOGGER.log(
+            level,
+            "The machine (%s) did not provide its stored recipe for %s (%s). The"
+            " drink gets the factory recipe instead: what was adjusted for it at the"
+            " machine has no effect, only values passed to the action jura_wifi.brew"
+            " change it. The same result for the next drinks is only logged at debug"
+            " level",
+            self._machine_type,
+            product,
+            reason,
+        )
+
     def brew(self, product: str, options: Mapping[str, Any] | None = None) -> None:
-        """Start a drink with the recipe that is stored on the machine.
+        """Start a drink with the stored recipe, if the machine hands it out.
 
         ``options`` are arguments for ``JuraClient.brew`` that replace the matching
-        parameters of the stored recipe; everything else stays as the machine has it.
-        ``preselections`` among them (the cold extraction) are applied to that
-        recipe. Falls back to the factory recipe of the profile if the machine does
-        not hand its recipes out.
+        parameters of that recipe. ``preselections`` among them (the cold extraction)
+        are applied to it. If the machine does not hand the recipe out, or its answer
+        is unusable, everything that is not in ``options`` comes from the factory
+        recipe of the profile.
         """
         options = options or {}
         with self._gate.session():

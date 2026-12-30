@@ -75,7 +75,7 @@ async def async_setup_entry(
 
 
 class JuraWifiBrewButton(JuraWifiEntity, ButtonEntity):
-    """Starts a drink with the recipe stored on the machine."""
+    """Starts a drink with its stored recipe, or the factory one as a fallback."""
 
     _attr_translation_key = "brew"
 

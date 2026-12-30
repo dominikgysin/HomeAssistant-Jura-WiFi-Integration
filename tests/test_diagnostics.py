@@ -10,9 +10,11 @@ from jura_connect import __version__ as library_version
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.jura_wifi.api import (
+    RECIPE_NOT_HANDED_OUT,
     JuraWifiBusy,
     JuraWifiConnectionError,
     MachineActivity,
+    RecipeRead,
 )
 from custom_components.jura_wifi.const import (
     CONF_AREA,
@@ -170,6 +172,24 @@ async def test_diagnostics_without_settings(
     diagnostics = await async_get_config_entry_diagnostics(hass, mock_config_entry)
 
     assert diagnostics["settings"] == {}
+
+
+async def test_diagnostics_show_what_came_of_the_last_recipe_request(
+    hass: HomeAssistant, mock_client: MagicMock, mock_config_entry: MockConfigEntry
+) -> None:
+    """Whether a drink got its stored recipe or the factory one."""
+    await setup_entry(hass, mock_config_entry)
+
+    diagnostics = await async_get_config_entry_diagnostics(hass, mock_config_entry)
+    assert diagnostics["last_recipe_read"] is None
+
+    mock_client.last_recipe_read = RecipeRead("espresso", RECIPE_NOT_HANDED_OUT)
+
+    diagnostics = await async_get_config_entry_diagnostics(hass, mock_config_entry)
+    assert json.loads(json.dumps(diagnostics))["last_recipe_read"] == {
+        "product": "espresso",
+        "result": "not_handed_out",
+    }
 
 
 async def test_diagnostics_say_that_the_values_come_from_the_cache(

@@ -167,6 +167,46 @@ def test_brewing_without_stored_recipes_uses_the_factory_recipe(
     assert _commands(simulator) == ["@TM:41,04", FACTORY_CAPPUCCINO]
 
 
+@pytest.mark.parametrize(
+    ("machine_type", "sent"),
+    [
+        # the Z10, measured: 22 s of foam (byte 5), whatever is set at the display
+        ("EF545", "@TP:07000809041602000100140000000000"),
+        # the S8 EB, measured
+        ("EF1091", "@TP:07000809002102000100140000000000"),
+        # the J8 twin: assumed from a brew without any log line, not measured
+        ("EF1060", "@TP:070406090021020001000A0000000000"),
+    ],
+)
+def test_a_machine_that_refuses_its_recipes_is_reported_once(
+    machine: Callable[..., Simulator],
+    caplog: pytest.LogCaptureFixture,
+    machine_type: str,
+    sent: str,
+) -> None:
+    """The answer @tm:C1 leads to the factory recipe, and the log says so."""
+    simulator = machine(allow_brew=True, pmode_products=None)
+    host, port = _address(simulator)
+    auth_hash = JuraWifiClient(host, port, CONN_ID, "", "", machine_type).pair()
+    client = JuraWifiClient(host, port, CONN_ID, auth_hash, "", machine_type)
+    _commands(simulator)
+
+    client.brew("latte_macchiato")
+    client.brew("latte_macchiato")
+
+    assert _commands(simulator) == ["@TM:41,07", sent] * 2
+    (warning,) = (
+        record.getMessage()
+        for record in caplog.records
+        if record.name == api.__name__ and record.levelname == "WARNING"
+    )
+    assert f"({machine_type})" in warning
+    assert "latte_macchiato" in warning
+    assert client.last_recipe_read == api.RecipeRead(
+        "latte_macchiato", "not_handed_out"
+    )
+
+
 def test_brewing_a_drink_the_machine_has_no_recipe_for(
     machine: Callable[..., Simulator],
 ) -> None:
