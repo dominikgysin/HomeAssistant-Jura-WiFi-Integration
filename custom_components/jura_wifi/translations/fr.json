@@ -316,6 +316,10 @@
           "name": "Extra Shot",
           "description": "Utiliser la présélection Extra Shot native si la boisson la prend en charge. Les paramètres de recette omis utilisent les réglages enregistrés si la machine les fournit ; sinon, les valeurs par défaut du profil d’usine s’appliquent."
         },
+        "ground_coffee": {
+          "name": "Café moulu",
+          "description": "Préparer la boisson avec du café moulu au lieu de grains, si elle le permet. Versez d'abord le café moulu dans l'entonnoir. Sa quantité détermine l'intensité, qui ne peut donc pas être indiquée en même temps."
+        },
         "milk_foam_time": {
           "name": "Durée de mousse de lait",
           "description": "Secondes pendant lesquelles la mousse de lait est servie."
@@ -386,6 +390,15 @@
     },
     "brew_option_conflict": {
       "message": "{option} ne peut pas être réglé pour {product} avec l'extraction {extraction}."
+    },
+    "brew_ground_coffee_unsupported": {
+      "message": "Cette action ne peut pas préparer {product} avec du café moulu sur cette machine."
+    },
+    "brew_ground_coffee_strength": {
+      "message": "{option} ne peut pas être réglé pour {product} avec du café moulu : la quantité de café moulu détermine l'intensité."
+    },
+    "brew_ground_coffee_conflict": {
+      "message": "{option} ne peut pas être combiné avec du café moulu pour {product} sur cette machine."
     }
   }
 }

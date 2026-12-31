@@ -405,8 +405,9 @@ def brew_arguments(
     Returns the arguments for ``JuraClient.brew``. Only the parameters that the
     profile defines for the drink are accepted, and only within the range, the step
     or the items that it declares. A cold extraction needs the drink to declare the
-    cold brew preselection, and takes no temperature. Raises
-    :class:`BrewOptionError` for anything else.
+    cold brew preselection, and takes no temperature. Ground coffee needs the drink to
+    declare it as well, and takes no strength. Raises :class:`BrewOptionError` for
+    anything else.
     """
     definition = next(p for p in profile.products if p.name == product)
     arguments: dict[str, Any] = {}
@@ -443,13 +444,50 @@ def brew_arguments(
         if "xtrashot" not in definition.preselections:
             raise BrewOptionError("brew_option_unsupported", option="extra_shot")
         preselections = (*preselections, "xtrashot")
-    if preselections:
         if not profile.combination_allowed(preselections):
             raise BrewOptionError(
                 "brew_option_conflict", option="extra_shot", extraction=extraction
             )
+    if options.get("ground_coffee", False):
+        if not _ground_coffee_changes_the_command(profile, definition):
+            raise BrewOptionError(
+                "brew_ground_coffee_unsupported", option="ground_coffee"
+            )
+        if "strength" in arguments:
+            # The amount that is filled in makes the strength. Machines of the newer
+            # protocol would take both, but the field behaves the same on all of them.
+            raise BrewOptionError("brew_ground_coffee_strength", option="strength")
+        if not profile.combination_allowed(
+            (*EXTRACTION_PRESELECTIONS[extraction], "powder")
+        ):
+            raise BrewOptionError(
+                "brew_option_conflict", option="ground_coffee", extraction=extraction
+            )
+        preselections = (*preselections, "powder")
+        if not profile.combination_allowed(preselections):
+            raise BrewOptionError("brew_ground_coffee_conflict", option="extra_shot")
+    if preselections:
         arguments["preselections"] = preselections
     return arguments
+
+
+def _ground_coffee_changes_the_command(
+    profile: MachineProfile, definition: ProductDef
+) -> bool:
+    """Whether the brew command of a drink can ask for ground coffee.
+
+    The old T protocol asks for it with a zero in place of the coffee strength. Some
+    profiles declare ground coffee for double drinks without a strength (``2_coffee``
+    of the EF538): that byte is zero anyway, so the machine could not tell the
+    difference. The newer protocol has a flag of its own next to the recipe.
+    """
+    if "powder" not in definition.preselections:
+        return False
+    plan = profile.plan_preselections(definition, ("powder",))
+    if plan.mask:
+        return True
+    replaced = {offset for offset, _ in plan.byte_overwrites}
+    return any(param.offset in replaced for param in definition.params)
 
 
 def _checked_brew_value(
@@ -821,8 +859,9 @@ class JuraWifiClient:
         machine does not hand its recipes out, or the answer was unusable.
 
         On a machine of the old T protocol some ``preselections`` replace a byte of
-        the recipe (the cold extraction the temperature). The stored value of such
-        a parameter is left out, as the library refuses to have it replaced.
+        the recipe (the cold extraction the temperature, ground coffee the strength).
+        The stored value of such a parameter is left out, as the library refuses to
+        have it replaced.
         """
         definition = next((p for p in self.profile.products if p.name == product), None)
         if definition is None:
@@ -886,10 +925,10 @@ class JuraWifiClient:
         """Start a drink with the stored recipe, if the machine hands it out.
 
         ``options`` are arguments for ``JuraClient.brew`` that replace the matching
-        parameters of that recipe. ``preselections`` among them (the cold extraction)
-        are applied to it. If the machine does not hand the recipe out, or its answer
-        is unusable, everything that is not in ``options`` comes from the factory
-        recipe of the profile.
+        parameters of that recipe. ``preselections`` among them (cold extraction, Extra
+        Shot, ground coffee) are applied to it. If the machine does not hand the recipe
+        out, or its answer is unusable, everything that is not in ``options`` comes from
+        the factory recipe of the profile.
         """
         options = options or {}
         with self._gate.session():

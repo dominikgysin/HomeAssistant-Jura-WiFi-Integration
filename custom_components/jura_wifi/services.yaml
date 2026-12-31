@@ -47,6 +47,11 @@ brew:
       example: true
       selector:
         boolean:
+    ground_coffee:
+      required: false
+      example: true
+      selector:
+        boolean:
     milk_foam_time:
       required: false
       example: 20

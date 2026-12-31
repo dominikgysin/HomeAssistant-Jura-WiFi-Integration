@@ -316,6 +316,10 @@
           "name": "Extra Shot",
           "description": "Die native Extra-Shot-Vorauswahl verwenden, sofern das Getränk sie unterstützt. Nicht angegebene Rezeptparameter verwenden die gespeicherten Einstellungen, sofern die Maschine sie bereitstellt; andernfalls gelten die Standardwerte des Werksprofils."
         },
+        "ground_coffee": {
+          "name": "Gemahlener Kaffee",
+          "description": "Das Getränk aus gemahlenem Kaffee statt aus Bohnen zubereiten, sofern es das unterstützt. Den gemahlenen Kaffee vorher in den Pulverschacht einfüllen. Seine Menge bestimmt die Stärke, deshalb lässt sich beides nicht zusammen angeben."
+        },
         "milk_foam_time": {
           "name": "Milchschaumzeit",
           "description": "Sekunden, die Milchschaum ausgegeben wird."
@@ -386,6 +390,15 @@
     },
     "brew_option_conflict": {
       "message": "{option} kann für {product} mit der Extraktion {extraction} nicht gesetzt werden."
+    },
+    "brew_ground_coffee_unsupported": {
+      "message": "Diese Aktion kann {product} auf dieser Maschine nicht aus gemahlenem Kaffee zubereiten."
+    },
+    "brew_ground_coffee_strength": {
+      "message": "{option} kann für {product} zusammen mit gemahlenem Kaffee nicht gesetzt werden: Die Menge des gemahlenen Kaffees bestimmt die Stärke."
+    },
+    "brew_ground_coffee_conflict": {
+      "message": "{option} lässt sich für {product} auf dieser Maschine nicht mit gemahlenem Kaffee kombinieren."
     }
   }
 }

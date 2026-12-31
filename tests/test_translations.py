@@ -105,6 +105,9 @@ def test_every_error_the_code_raises_is_translated() -> None:
         "brew_option_choice",
         "brew_extraction_unsupported",
         "brew_option_conflict",
+        "brew_ground_coffee_unsupported",
+        "brew_ground_coffee_strength",
+        "brew_ground_coffee_conflict",
     } <= used
     for language in LANGUAGES:
         assert used <= set(_load(f"translations/{language}.json")["exceptions"])
@@ -119,6 +122,9 @@ def test_every_message_has_the_placeholders_that_the_code_fills() -> None:
         "brew_option_choice": {"product", "option", "allowed"},
         "brew_extraction_unsupported": {"product", "option", "extraction"},
         "brew_option_conflict": {"product", "option", "extraction"},
+        "brew_ground_coffee_unsupported": {"product", "option"},
+        "brew_ground_coffee_strength": {"product", "option"},
+        "brew_ground_coffee_conflict": {"product", "option"},
         "setting_failed": {"setting", "error"},
         "not_a_brew_button": set(),
     }
@@ -298,6 +304,7 @@ def test_the_brew_action_is_documented_in_every_language() -> None:
         *(option.key for option in BREW_OPTIONS),
         BREW_EXTRACTION,
         "extra_shot",
+        "ground_coffee",
     }
     assert definition["brew"]["target"]["entity"] == {
         "integration": "jura_wifi",

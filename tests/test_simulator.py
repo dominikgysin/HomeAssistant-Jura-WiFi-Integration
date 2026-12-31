@@ -544,20 +544,38 @@ def test_brewing_with_options_changes_only_those_parameters(
 
 
 @pytest.mark.parametrize(
-    ("machine_type", "sent", "accepted"),
+    ("machine_type", "preselection", "sent", "accepted"),
     [
         # the Z10 (EF1106): the stored recipe, grown to 20 bytes with the cold brew
         # bit of the mask byte at the end. The simulator knows the 16 bytes of the
         # E8 only and refuses the longer blob; what counts here is what was sent.
-        ("EF1106", "@TP:0300081C000002000100000000000000040000" + "10", False),
+        (
+            "EF1106",
+            "coldbrew",
+            "@TP:0300081C000002000100000000000000040000" + "10",
+            False,
+        ),
         # the Z10 (EF545) of the old T protocol: the temperature byte says cold
-        ("EF545", "@TP:0300081C000080000100000000000000", True),
+        ("EF545", "coldbrew", "@TP:0300081C000080000100000000000000", True),
+        # ground coffee: another bit of the mask byte, next to the stored strength
+        (
+            "EF1106",
+            "powder",
+            "@TP:0300081C000002000100000000000000040000" + "01",
+            False,
+        ),
+        # and on the E8 (EF538) of the old protocol a zero in place of that strength
+        ("EF538", "powder", "@TP:0300001C000002000100000000000000", True),
     ],
 )
-def test_a_cold_extraction_reaches_the_machine(
-    machine: Callable[..., Simulator], machine_type: str, sent: str, accepted: bool
+def test_a_preselection_reaches_the_machine(
+    machine: Callable[..., Simulator],
+    machine_type: str,
+    preselection: str,
+    sent: str,
+    accepted: bool,
 ) -> None:
-    """The cold brew preselection is sent the way the J.O.E. app sends it."""
+    """Cold brew and ground coffee are added to the recipe stored on the machine."""
     simulator = machine(
         allow_brew=True, pmode_products={0x03: "0300081C000002000100000000000000"}
     )
@@ -567,10 +585,10 @@ def test_a_cold_extraction_reaches_the_machine(
     _commands(simulator)
 
     if accepted:
-        client.brew("coffee", {"ml": 140, "preselections": ("coldbrew",)})
+        client.brew("coffee", {"ml": 140, "preselections": (preselection,)})
     else:
         with pytest.raises(JuraWifiError, match="rejected"):
-            client.brew("coffee", {"ml": 140, "preselections": ("coldbrew",)})
+            client.brew("coffee", {"ml": 140, "preselections": (preselection,)})
 
     # the second blob is the resend for a machine that wakes up from energy saving
     assert _commands(simulator) == ["@TM:41,03", sent, *([] if accepted else [sent])]

@@ -316,6 +316,10 @@
           "name": "Extra Shot",
           "description": "D native Extra-Shot-Voruswahl bruuche, we ds Getränk se unterstützt. Nid aagäbeni Rezäptparameter bruuche d gspycherete Yystellige, we d Maschine se liefert; süsch gäute d Standardwärt vom Wärksprofil."
         },
+        "ground_coffee": {
+          "name": "Gmahlene Kafi",
+          "description": "Ds Getränk us gmahlenem Kafi statt us Bohne zuebereite, we's das unterstützt. Füu dr gmahlene Kafi vorhär i Pouverschacht. Sy Mängi bestimmt d Stärchi, drum cha me nid beides zäme aagäh."
+        },
         "milk_foam_time": {
           "name": "Miuchschuumzyt",
           "description": "Sekunde, wo Miuchschuum usgäh wird."
@@ -386,6 +390,15 @@
     },
     "brew_option_conflict": {
       "message": "{option} cha für {product} mit dr Extraktion {extraction} nid gsetzt wärde."
+    },
+    "brew_ground_coffee_unsupported": {
+      "message": "Die Aktion cha {product} uf dere Maschine nid us gmahlenem Kafi zuebereite."
+    },
+    "brew_ground_coffee_strength": {
+      "message": "{option} cha für {product} zäme mit gmahlenem Kafi nid gsetzt wärde: D Mängi vom gmahlene Kafi bestimmt d Stärchi."
+    },
+    "brew_ground_coffee_conflict": {
+      "message": "{option} cha für {product} uf dere Maschine nid mit gmahlenem Kafi kombiniert wärde."
     }
   }
 }

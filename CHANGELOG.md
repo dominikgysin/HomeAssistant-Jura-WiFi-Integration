@@ -20,6 +20,15 @@ version may change behaviour.
   refused with a message before the integration connects to the machine.
 - Extra Shot, `milk_time` and the two together were confirmed on a real Z10 (EF545)
   by the contributor of the feature.
+- **Ground coffee** for the same action: the new field `ground_coffee` brews the
+  drink from the ground coffee in the funnel instead of beans, for the drinks whose
+  profile declares it. `temperature` can be set together with it. `strength` is
+  refused, because the amount of ground coffee sets the strength. The field is also
+  refused for the double drinks of some machines (*2 Coffee* of the E8 EF538, for
+  example), where the command would be the same as for beans.
+- A user brewed a coffee from ground coffee on a real E8 (EF538) with the same
+  preselection. The field itself, the other drinks and the machines with the newer
+  protocol have not been tried on a real machine yet.
 
 ### Changed
 
