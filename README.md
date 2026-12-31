@@ -29,7 +29,9 @@ with JURA. The logo is an original drawing and not related to any JURA logo.
 | Seen working on the real E8 with 0.5.0 and 0.5.1 | a counter for every product the machine reports, the double drinks included (together they make up the total of the machine); polling every 15 s while the machine is active (the status was back to `ready` one poll after a drink); the last counters and maintenance values after a restart while the machine was off, with `last_seen` on the status; filter wear *unavailable* on a machine that does not report it; the status `programming` while the menu of the machine was open; going offline when the machine switched itself off and online again when it was switched on, without an error; the six settings read from the machine; writing a setting: the switch-off time was changed from 1 h to 4 h in Home Assistant, and the machine still reported 4 h when it was read again after a restart of Home Assistant (the other settings are written with the same command) |
 | Brew buttons, maintenance programs, cancel | the commands are tested end to end against the dongle simulator of the library (real protocol over TCP). On a real E8 (SDS) the **brew button (Coffee)**, the **milk system rinse** and the **coffee system rinse** were run through this integration on 2026-10-09: each press was followed by machine activity and counter changes. The other drinks use the same command. Cleaning, descaling, filter change, milk system cleaning and cancel were **not yet run on a real machine** |
 | Cold extraction (`extraction: cold`) | run on a real Z10 (INTB, EF1106) on 2026-11-11: a latte macchiato was brewed cold and the status showed `brewing` until it was done. Machines of the old protocol (EF545, ...) use a different encoding that is covered by the library simulator only |
-| Brew with parameters (strength, water amount, temperature, milk foam time, milk break, bypass) | covered by the library simulator only (real protocol over TCP) and **not yet run on a real machine**. On a real machine the action has only been run with `extraction: cold` (row above) |
+| Brew with parameters (strength, water amount, temperature, milk foam time, milk break, bypass) | covered by the library simulator only (real protocol over TCP) and **not yet run on a real machine** |
+| Extra Shot and milk duration (`extra_shot`, `milk_time`) | run on a real Z10 (INTA, EF545) with a latte macchiato, reported on 2026-12-05: Extra Shot made two grinds and pours, `milk_time: 10` about 10 seconds of plain milk, and the two together did both. No other drink and no other machine has been reported yet |
+| Ground coffee (`ground_coffee`) | a real E8 (INTA, EF538) made a coffee with the ground coffee from the funnel, reported on 2026-12-31. It ran 0.7.0 with a change by its owner that sent the same preselection; the field itself has **not been run on a real machine yet**. The other drinks and the different encoding of the newer protocol (EF1106, ...) are covered by automated tests only |
 | The status `switching_off` | seen on the real E8 three times (2026-11-03, 2026-11-04 and 2026-11-10), each time when the machine was switched off before its switch-off time had run out: the status was `switching_off` for about 16 minutes, then the dongle went away (`offline`). On 2026-11-10 the machine first ran its own rinse (`maintenance` for a few seconds). When it switched itself off after its switch-off time (4 h, on 2026-11-11 and 2026-11-13), it went straight to `offline`, without `switching_off` |
 | Setup step for the area and the options (new in 0.5.0) | covered by the automated tests on all three Home Assistant versions; not yet run in a real setup |
 | Busy machine (menu, brewing, maintenance program) | the machine then pushes progress frames instead of status frames; seen on the real E8 as `brewing` and `programming`, and covered by tests using one frame captured from a real E8 in its menu |
@@ -180,6 +182,7 @@ button** of this integration; the drink is the one of the button. It needs the
 | `milk_time` | seconds of unfoamed milk |
 | `milk_foam_time` | seconds of milk foam |
 | `extra_shot` | `true` to request the native Extra Shot preselection |
+| `ground_coffee` | `true` to brew from the ground coffee in the funnel instead of beans |
 | `milk_break` | seconds of pause between the milk and the coffee |
 | `bypass` | ml of water that bypass the coffee, as for an Americano |
 | `extraction` | `hot` (the recipe as it is) or `cold` (cold extraction, *cold brew*) |
@@ -214,6 +217,22 @@ encodings come from the J.O.E. app. The newer one was **verified on a real Z10
 brewed cold, with the display of the machine in its cold brew colour. The older
 one has **not been run on a real machine yet**.
 
+`ground_coffee: true` brews the drink from **ground coffee** instead of beans.
+**Fill the ground coffee into the funnel first.** The amount you fill in sets the
+strength, so `strength` is refused together with it; `temperature` and the other
+parameters of the recipe can be changed as usual. What a machine does when it is
+started this way with an empty funnel is not known yet.
+
+- It is accepted only for the drinks whose profile declares ground coffee. The
+  profile of the E8 of type EF1120, for example, declares it for none of them.
+- Older machines get it as a strength of zero, those with the newer protocol as a
+  flag next to the recipe. Some older ones (the E8 of type EF538 among them) declare
+  it for the double drinks *2 Espressi* and *2 Coffee* as well, but have no strength
+  for them. The command would be the same as for beans, so the action refuses it.
+- Together with `extraction: cold` it is accepted only where the profile allows the
+  two, such as the espresso and the coffee of the ENA 5. No bundled profile allows it
+  with `extra_shot`.
+
 ```yaml
 action: jura_wifi.brew
 target:
@@ -234,9 +253,20 @@ data:
   water_amount: 70
 ```
 
-The entity ID depends on the name of your device. On a real machine the action
-has only been run with `extraction: cold` (on a Z10); the other fields have not
-been run on a real machine yet, see [Status](#status).
+```yaml
+action: jura_wifi.brew
+target:
+  entity_id: button.jura_e8_inta_brew_coffee
+data:
+  ground_coffee: true
+  temperature: high
+```
+
+The entity ID depends on the name of your device. On real machines the action has
+been run with `extraction: cold` (a Z10 of type EF1106) and with `extra_shot` and
+`milk_time` (a Z10 of type EF545). The command that `ground_coffee` sends has been
+run on an E8 of type EF538, for a coffee. The other fields have not been run on a
+real machine yet, see [Status](#status).
 
 ### Maintenance programs
 

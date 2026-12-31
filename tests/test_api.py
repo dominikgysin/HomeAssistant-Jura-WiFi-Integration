@@ -1111,6 +1111,7 @@ def test_brew_options_without_a_stored_recipe_leave_the_rest_to_the_profile(
 E8 = load_profile("EF1120")
 Z10 = load_profile("EF1106")
 Z10_EF545 = load_profile("EF545")
+E8_EF538 = load_profile("EF538")
 
 
 def test_every_option_of_the_brew_action_has_its_argument() -> None:
@@ -1411,6 +1412,78 @@ def test_extra_shot_unsupported_on_milk_foam() -> None:
         brew_arguments(Z10_EF545, "milk_foam", {"extra_shot": True})
     assert err.value.translation_key == "brew_option_unsupported"
     assert err.value.placeholders == {"option": "extra_shot"}
+
+
+@pytest.mark.parametrize(
+    ("profile", "product", "options", "arguments"),
+    [
+        (E8_EF538, "coffee", {}, {"preselections": ("powder",)}),
+        (
+            Z10,
+            "coffee",
+            {"temperature": "high", "water_amount": 70},
+            {"temperature": "high", "ml": 70, "preselections": ("powder",)},
+        ),
+        # the ENA 5 allows it together with cold brew
+        (
+            load_profile("EF1148"),
+            "coffee",
+            {"extraction": "cold"},
+            {"preselections": ("coldbrew", "powder")},
+        ),
+    ],
+)
+def test_ground_coffee_is_the_powder_preselection(
+    profile, product: str, options: dict, arguments: dict
+) -> None:
+    """The rest of the recipe can be changed along with it."""
+    assert (
+        brew_arguments(profile, product, {**options, "ground_coffee": True})
+        == arguments
+    )
+
+
+def test_ground_coffee_false_is_the_same_as_not_given() -> None:
+    """Also for a drink that has no ground coffee, and with a strength."""
+    assert brew_arguments(E8, "espresso", {"ground_coffee": False}) == {}
+    assert brew_arguments(
+        E8_EF538, "coffee", {"ground_coffee": False, "strength": 5}
+    ) == {"strength": 5}
+
+
+@pytest.mark.parametrize("profile", [E8_EF538, Z10])
+def test_ground_coffee_takes_no_strength(profile) -> None:
+    """Neither on the old protocol nor on the newer one, which could send both."""
+    with pytest.raises(BrewOptionError) as err:
+        brew_arguments(profile, "coffee", {"ground_coffee": True, "strength": 5})
+    assert err.value.translation_key == "brew_ground_coffee_strength"
+    assert err.value.placeholders == {"option": "strength"}
+
+
+def test_ground_coffee_is_refused_where_it_would_change_nothing() -> None:
+    """What decides is the command that the library makes, for every bundled drink.
+
+    Some profiles declare ground coffee for double drinks that have no strength. The
+    old protocol then sends the same bytes with and without it.
+    """
+    without_effect = set()
+    for profile in iter_profiles():
+        for drink in profile.products:
+            if "powder" in drink.preselections:
+                plan = profile.plan_preselections(drink, ("powder",))
+                expected = plan.build_recipe_hex({}) != drink.build_recipe_hex()
+            else:
+                expected = False
+            try:
+                brew_arguments(profile, drink.name, {"ground_coffee": True})
+            except BrewOptionError as err:
+                assert err.translation_key == "brew_ground_coffee_unsupported"
+                assert not expected, (profile.code, drink.name)
+                if "powder" in drink.preselections:
+                    without_effect.add((profile.code, drink.name))
+            else:
+                assert expected, (profile.code, drink.name)
+    assert ("EF538", "2_coffee") in without_effect
 
 
 def test_unfoamed_milk_is_an_independent_parameter() -> None:

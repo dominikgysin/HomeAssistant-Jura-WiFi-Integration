@@ -316,6 +316,10 @@
           "name": "Extra Shot",
           "description": "Use the native Extra Shot preselection, if supported by the drink. Omitted recipe parameters use saved settings where the machine provides them; otherwise the factory profile defaults apply."
         },
+        "ground_coffee": {
+          "name": "Ground coffee",
+          "description": "Brew from ground coffee instead of beans, if supported by the drink. Fill the ground coffee into the funnel first. Its amount sets the strength, so this cannot be combined with the strength."
+        },
         "milk_foam_time": {
           "name": "Milk foam time",
           "description": "Seconds that milk foam is dispensed."
@@ -386,6 +390,15 @@
     },
     "brew_option_conflict": {
       "message": "{option} cannot be set for {product} with the {extraction} extraction."
+    },
+    "brew_ground_coffee_unsupported": {
+      "message": "This action cannot brew {product} from ground coffee on this machine."
+    },
+    "brew_ground_coffee_strength": {
+      "message": "{option} cannot be set for {product} together with ground coffee: the amount of ground coffee sets the strength."
+    },
+    "brew_ground_coffee_conflict": {
+      "message": "{option} cannot be combined with ground coffee for {product} on this machine."
     }
   }
 }

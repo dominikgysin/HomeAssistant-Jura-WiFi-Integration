@@ -316,6 +316,10 @@
           "name": "Extra Shot",
           "description": "Usa la preselezione Extra Shot nativa, se supportata dalla bevanda. I parametri della ricetta omessi utilizzano le impostazioni salvate se la macchina le fornisce; altrimenti si applicano i valori predefiniti del profilo di fabbrica."
         },
+        "ground_coffee": {
+          "name": "Caffè macinato",
+          "description": "Prepara la bevanda con caffè macinato anziché in grani, se supportato dalla bevanda. Versa prima il caffè macinato nell'imbuto. La sua quantità determina l'intensità, che quindi non può essere indicata insieme."
+        },
         "milk_foam_time": {
           "name": "Durata della schiuma di latte",
           "description": "Secondi durante i quali viene erogata la schiuma di latte."
@@ -386,6 +390,15 @@
     },
     "brew_option_conflict": {
       "message": "Non è possibile impostare {option} per {product} con l'estrazione {extraction}."
+    },
+    "brew_ground_coffee_unsupported": {
+      "message": "Su questa macchina questa azione non può preparare {product} con caffè macinato."
+    },
+    "brew_ground_coffee_strength": {
+      "message": "Non è possibile impostare {option} per {product} con caffè macinato: la quantità di caffè macinato determina l'intensità."
+    },
+    "brew_ground_coffee_conflict": {
+      "message": "Su questa macchina non è possibile combinare {option} con caffè macinato per {product}."
     }
   }
 }

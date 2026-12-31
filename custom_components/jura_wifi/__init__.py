@@ -45,6 +45,7 @@ BREW_SCHEMA = {
     for option in BREW_OPTIONS
 } | {
     vol.Optional("extra_shot"): cv.boolean,
+    vol.Optional("ground_coffee"): cv.boolean,
     vol.Optional(BREW_EXTRACTION): vol.All(
         cv.string, vol.Lower, vol.In(list(EXTRACTION_PRESELECTIONS))
     ),
@@ -66,6 +67,8 @@ async def _async_brew(entity: Entity, call: ServiceCall) -> None:
         options[BREW_EXTRACTION] = call.data[BREW_EXTRACTION]
     if "extra_shot" in call.data:
         options["extra_shot"] = call.data["extra_shot"]
+    if "ground_coffee" in call.data:
+        options["ground_coffee"] = call.data["ground_coffee"]
     await entity.async_brew_with_options(options)
 
 
