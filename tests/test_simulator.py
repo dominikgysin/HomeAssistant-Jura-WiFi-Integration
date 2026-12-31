@@ -174,7 +174,7 @@ def test_brewing_without_stored_recipes_uses_the_factory_recipe(
         ("EF545", "@TP:07000809041602000100140000000000"),
         # the S8 EB, measured
         ("EF1091", "@TP:07000809002102000100140000000000"),
-        # the J8 twin: assumed from a brew without any log line, not measured
+        # the J8 twin: refusal measured (for espresso), this brew command is not
         ("EF1060", "@TP:070406090021020001000A0000000000"),
     ],
 )
