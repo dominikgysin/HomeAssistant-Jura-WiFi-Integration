@@ -41,7 +41,7 @@ version may change behaviour.
 - The README and the texts of the setup, the options and the action
   *Brew with options* no longer promise the stored recipe on every machine. The
   README lists what is known: the E8 (EF1120) hands its recipes out, the S8 EB
-  (EF1091) and the Z10 (EF545) do not, and the J8 twin (EF1060) probably does not.
+  (EF1091), the Z10 (EF545) and the J8 twin (EF1060) do not.
 
 ## [0.7.0] - 2026-11-28
 

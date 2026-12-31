@@ -147,8 +147,7 @@ the machine profile, and what you have adjusted at the display has no effect.
 | Machine | Stored recipes |
 | --- | --- |
 | E8 (EF1120) | handed out, seen on a real machine |
-| S8 EB (EF1091), Z10 (EF545) | **not handed out**, seen on real machines: always the factory recipe |
-| J8 twin (EF1060) | probably not handed out: a brew on a real machine points to it, its answer was not recorded |
+| S8 EB (EF1091), Z10 (EF545), J8 twin (EF1060) | **not handed out**, seen on real machines: always the factory recipe |
 | All others, the Z10 of type EF1106 among them | not known |
 
 The integration asks every machine before every drink. When it has to use the
