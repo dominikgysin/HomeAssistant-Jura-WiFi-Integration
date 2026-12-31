@@ -40,6 +40,7 @@ async def async_get_config_entry_diagnostics(
     data = coordinator.data
     snapshot = data.snapshot
     integration = await async_get_integration(hass, DOMAIN)
+    recipe_read = coordinator.client.last_recipe_read
     since = coordinator.online_since
     interval = coordinator.update_interval
     return {
@@ -78,4 +79,7 @@ async def async_get_config_entry_diagnostics(
             else None
         ),
         "settings": dict(data.settings),
+        "last_recipe_read": (
+            dataclasses.asdict(recipe_read) if recipe_read is not None else None
+        ),
     }

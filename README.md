@@ -135,11 +135,25 @@ Both also add a **cancel button**.
 
 ### Brewing
 
-A press brews the drink **with the recipe that is stored on the machine**, the
-one you get when you select the drink at its display, including what you have
-adjusted there (strength, amount, foam time and so on). The recipe is read from
-the machine at the moment of the press. A machine that does not hand out its
-recipes brews the factory recipe of its profile instead.
+A press brews the drink with the recipe that is stored on the machine, **if the
+machine hands it out**: the one you get when you select the drink at its display,
+including what you have adjusted there (strength, amount, foam time and so on). The
+recipe is read from the machine at the moment of the press. If the machine does not
+hand it out, or its answer cannot be used, the drink gets the **factory recipe** of
+the machine profile, and what you have adjusted at the display has no effect.
+
+| Machine | Stored recipes |
+| --- | --- |
+| E8 (EF1120) | handed out, seen on a real machine |
+| S8 EB (EF1091), Z10 (EF545) | **not handed out**, seen on real machines: always the factory recipe |
+| J8 twin (EF1060) | probably not handed out: a brew on a real machine points to it, its answer was not recorded |
+| All others, the Z10 of type EF1106 among them | not known |
+
+The integration asks every machine before every drink. When it has to use the
+factory recipe, it writes a warning to the log of Home Assistant, which is not
+repeated for every drink. The diagnostics show the result of the last request as
+`last_recipe_read`. To get your own values on such a machine, pass them with the
+action [Brew with options](#brew-with-options).
 
 - Put a **cup under the spout** first. The machine cannot tell whether there is
   one. For milk drinks the milk system has to be connected.
@@ -171,8 +185,9 @@ button** of this integration; the drink is the one of the button. It needs the
 | `extraction` | `hot` (the recipe as it is) or `cold` (cold extraction, *cold brew*) |
 
 All fields are optional. **Whatever is not given stays as stored on the
-machine.** Only the parameters that the profile of the machine defines for the
-drink are accepted, and only within the range, the step or the values it
+machine**, or comes from the factory recipe if the machine does not hand its recipe
+out (see [Brewing](#brewing)). Only the parameters that the profile of the machine
+defines for the drink are accepted, and only within the range, the step or the values it
 declares (an espresso takes 15 to 80 ml in steps of 5, for example); anything
 else is refused with a message that says what is allowed, before anything is
 sent to the machine. The guards are those of the buttons: the machine has to be
@@ -186,8 +201,9 @@ Other preselections (double drinks, light brew, sweet foam, ...) are not
 added by this action.
 
 `extraction: cold` brews the drink with the **cold extraction** (*cold brew*)
-preselection of the J.O.E. app, with the rest of the recipe as stored on the
-machine or as given. It is accepted only for the drinks whose profile declares
+preselection of the J.O.E. app; the rest of the recipe is as given, as stored on
+the machine or from the factory recipe, as above.
+It is accepted only for the drinks whose profile declares
 cold brew, such as the coffee drinks of the Z10, and not together with
 `temperature`. The machine setting *Brewing mode* does not apply to drinks that
 are started remotely, so a cold drink needs this field. Machines with the newer
@@ -455,8 +471,9 @@ for the cleaning. The same works for descaling and the filter change.
   serves the logo of this integration, so the logo shows there.
 - Debug logging: `logger: logs: custom_components.jura_wifi: debug` and
   `jura_connect: debug`. Diagnostics downloads contain the state of the
-  coordinator, the versions of the integration and the library and the profile
-  of the machine, and redact the address, the credentials, the serial number and
+  coordinator, the versions of the integration and the library, the profile of the
+  machine and the result of the last request for a stored recipe, and redact
+  the address, the credentials, the serial number and
   the area.
 
 ## Development

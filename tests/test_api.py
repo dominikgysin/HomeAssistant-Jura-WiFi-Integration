@@ -8,7 +8,7 @@ import logging
 import socket
 import threading
 from types import SimpleNamespace
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock, call, patch
 
 from jura_connect import (
     Machine,
@@ -320,6 +320,14 @@ def _stored(product: str, blob: str) -> PModeProduct:
     return PModeProduct(product_code=code, blob=blob, arguments={}, name=product)
 
 
+def _warnings(caplog: pytest.LogCaptureFixture) -> list[str]:
+    return [
+        record.getMessage()
+        for record in caplog.records
+        if record.levelno >= logging.WARNING
+    ]
+
+
 @pytest.mark.parametrize("product", sorted(E8_STORED_RECIPES))
 def test_brew_uses_the_recipe_stored_on_the_machine(
     fake: MagicMock, product: str
@@ -364,25 +372,76 @@ def test_the_stored_recipe_survives_the_round_trip_to_the_brew_blob(
 
 
 @pytest.mark.parametrize(
-    "failure",
+    ("answer", "result"),
     [
-        None,
-        ValueError("checksum mismatch"),
-        TimeoutError("no reply to '@TM:41,02'"),
+        (None, "not_handed_out"),
+        (ValueError("checksum mismatch"), "unusable"),
+        (TimeoutError("no reply to '@TM:41,02'"), "unusable"),
+        # no byte holds a value that the profile accepts
+        (_stored("espresso", "0200FFFFFFFFFFFF"), "unusable"),
     ],
 )
 def test_brew_falls_back_to_the_factory_recipe(
-    fake: MagicMock, failure: Exception | None
+    fake: MagicMock,
+    caplog: pytest.LogCaptureFixture,
+    answer: PModeProduct | Exception | None,
+    result: str,
 ) -> None:
-    """A machine that keeps its recipes to itself must still be able to brew."""
-    if failure is None:
-        fake.read_pmode_product.return_value = None
-    else:
-        fake.read_pmode_product.side_effect = failure
+    """A machine that keeps its recipes to itself still brews, but not silently."""
+    fake.read_pmode_product.side_effect = [answer, answer]
+    client = JuraWifiClient("192.0.2.10", 51515, "ha-1", "f" * 64, "4711", "EF1120")
 
-    _client().brew("espresso")
+    client.brew("espresso")
 
     fake.brew.assert_called_once_with("espresso", retry=True)
+    assert client.last_recipe_read == api.RecipeRead("espresso", result)
+    (message,) = _warnings(caplog)
+    for part in ("EF1120", "espresso", "factory recipe", "jura_wifi.brew"):
+        assert part in message
+    for secret in ("192.0.2.10", "ha-1", "f" * 64, "4711"):
+        assert secret not in message
+
+    # the machine is asked again, but the next drink does not repeat the warning
+    client.brew("espresso")
+
+    assert fake.read_pmode_product.call_count == 2
+    assert fake.brew.call_args_list == [call("espresso", retry=True)] * 2
+    assert _warnings(caplog) == [message]
+
+
+def test_a_recipe_that_was_read_is_no_fallback(
+    fake: MagicMock, caplog: pytest.LogCaptureFixture
+) -> None:
+    """Nothing to report while it works; a failure after that is news each time."""
+    espresso = _stored("espresso", E8_STORED_RECIPES["espresso"])
+    fake.read_pmode_product.side_effect = [
+        espresso,
+        TimeoutError("no reply"),
+        espresso,
+        TimeoutError("no reply"),
+    ]
+    client = _client()
+
+    client.brew("espresso")
+    assert client.last_recipe_read == api.RecipeRead("espresso", "read")
+    assert not _warnings(caplog)
+
+    for _ in range(3):
+        client.brew("espresso")
+    assert len(_warnings(caplog)) == 2
+
+
+def test_a_drink_without_values_to_adjust_is_no_fallback(
+    fake: MagicMock, caplog: pytest.LogCaptureFixture
+) -> None:
+    """The double coffee of the EF1089 has a stored recipe, but nothing in it."""
+    fake.read_pmode_product.return_value = _stored("2x_coffee", "3100000000000000")
+    client = _z10_client("EF1089")
+
+    client.brew("2x_coffee")
+
+    assert client.last_recipe_read == api.RecipeRead("2x_coffee", "read")
+    assert not _warnings(caplog)
 
 
 @pytest.mark.parametrize("product", ["cortado", "americano"])

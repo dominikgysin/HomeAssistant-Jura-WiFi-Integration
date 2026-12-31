@@ -554,7 +554,7 @@ class JuraWifiCoordinator(DataUpdateCoordinator[JuraWifiData]):
         label: str,
         options: Mapping[str, Any] | None = None,
     ) -> None:
-        """Start a drink with the recipe stored on the machine.
+        """Start a drink with its stored recipe, or the factory one as a fallback.
 
         ``options`` change single parameters of that recipe for this drink only. They
         are checked against the profile before anything is sent.

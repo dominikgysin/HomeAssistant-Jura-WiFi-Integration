@@ -53,7 +53,7 @@
         "data_description": {
           "area": "Facultatif. L'appareil de la machine est créé dans cette pièce, et toutes ses entités prennent le nom de la pièce. Cela ne se fait qu'une fois ; pour déplacer la machine plus tard, changez la pièce de l'appareil.",
           "scan_interval": "Secondes entre deux interrogations. Le module n'accepte qu'une connexion à la fois, ne descendez donc pas trop bas.",
-          "enable_brewing": "Ajoute un bouton par boisson, qui la prépare avec la recette enregistrée sur la machine, telle qu'elle est choisie sur son écran. Placez une tasse avant d'appuyer. Ajoute aussi un bouton d'annulation et active l'action Préparer avec options.",
+          "enable_brewing": "Ajoute un bouton par boisson, qui la prépare avec la recette enregistrée sur la machine, telle qu'elle est choisie sur son écran. Si cette recette ne peut pas être lue sur la machine, la recette d'usine est utilisée à la place. Placez une tasse avant d'appuyer. Ajoute aussi un bouton d'annulation et active l'action Préparer avec options.",
           "enable_maintenance": "Ajoute des boutons qui lancent les programmes d'entretien de la machine (nettoyage, détartrage, rinçage du système de lait, rinçage du système de café, ...). La machine demande ensuite les confirmations sur son écran ; le rinçage du système de café démarre tout de suite, placez donc une tasse sous la buse. Ajoute aussi un bouton d'annulation.",
           "enable_settings": "Ajoute des entités pour les réglages de la machine (dureté de l'eau, délai d'arrêt, langue, ...). Les valeurs sont lues sur la machine et écrites sur elle ; un changement demande que la machine soit allumée et au repos."
         }
@@ -108,7 +108,7 @@
         },
         "data_description": {
           "scan_interval": "Secondes entre deux interrogations. Le module n'accepte qu'une connexion à la fois, ne descendez donc pas trop bas.",
-          "enable_brewing": "Ajoute un bouton par boisson, qui la prépare avec la recette enregistrée sur la machine, telle qu'elle est choisie sur son écran. Placez une tasse avant d'appuyer. Ajoute aussi un bouton d'annulation et active l'action Préparer avec options.",
+          "enable_brewing": "Ajoute un bouton par boisson, qui la prépare avec la recette enregistrée sur la machine, telle qu'elle est choisie sur son écran. Si cette recette ne peut pas être lue sur la machine, la recette d'usine est utilisée à la place. Placez une tasse avant d'appuyer. Ajoute aussi un bouton d'annulation et active l'action Préparer avec options.",
           "enable_maintenance": "Ajoute des boutons qui lancent les programmes d'entretien de la machine (nettoyage, détartrage, rinçage du système de lait, rinçage du système de café, ...). La machine demande ensuite les confirmations sur son écran ; le rinçage du système de café démarre tout de suite, placez donc une tasse sous la buse. Ajoute aussi un bouton d'annulation.",
           "enable_settings": "Ajoute des entités pour les réglages de la machine (dureté de l'eau, délai d'arrêt, langue, ...). Les valeurs sont lues sur la machine et écrites sur elle ; un changement demande que la machine soit allumée et au repos."
         }
@@ -294,7 +294,7 @@
   "services": {
     "brew": {
       "name": "Préparer avec options",
-      "description": "Prépare la boisson d'un bouton de préparation en changeant certains paramètres de sa recette, pour cette boisson seulement. Tout ce qui n'est pas indiqué reste tel qu'enregistré sur la machine. Placez une tasse.",
+      "description": "Prépare la boisson d'un bouton de préparation en changeant certains paramètres de sa recette, pour cette boisson seulement. Tout ce qui n'est pas indiqué reste tel qu'enregistré sur la machine ou, si la recette ne peut pas être lue, comme dans la recette d'usine. Placez une tasse.",
       "fields": {
         "strength": {
           "name": "Intensité",

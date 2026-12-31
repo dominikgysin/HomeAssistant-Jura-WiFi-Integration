@@ -166,6 +166,7 @@ def mock_client(mock_client_cls: MagicMock, mock_discover: MagicMock) -> MagicMo
     client.profile = load_profile("EF1120")
     client.fetch.return_value = SNAPSHOT
     client.pair.return_value = AUTH_HASH
+    client.last_recipe_read = None
     return client
 
 
