@@ -179,9 +179,11 @@ sent to the machine. The guards are those of the buttons: the machine has to be
 online and idle and the drink must not be blocked by an alert. Extra Shot is
 available only where the drink profile declares it. The action checks the
 combination before connecting: for example, the Z10 EF545 offers Cold Brew and
-Extra Shot separately, but not together. Other
-preselections (double drinks, light brew, sweet foam, ...) are not added by
-this action.
+Extra Shot separately, but not together. For `extra_shot` and
+`milk_time`, omitted recipe parameters use the saved settings where the
+machine provides them; otherwise the factory profile defaults apply.
+Other preselections (double drinks, light brew, sweet foam, ...) are not
+added by this action.
 
 `extraction: cold` brews the drink with the **cold extraction** (*cold brew*)
 preselection of the J.O.E. app, with the rest of the recipe as stored on the

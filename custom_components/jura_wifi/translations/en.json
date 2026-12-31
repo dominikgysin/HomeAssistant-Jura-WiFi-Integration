@@ -310,11 +310,11 @@
         },
         "milk_time": {
           "name": "Milk duration",
-          "description": "Seconds that unfoamed milk is dispensed, within the range the drink allows."
+          "description": "Seconds that unfoamed milk is dispensed, within the range the drink allows. Omitted recipe parameters use saved settings where the machine provides them; otherwise the factory profile defaults apply."
         },
         "extra_shot": {
           "name": "Extra Shot",
-          "description": "Use the native Extra Shot preselection, if supported by the drink."
+          "description": "Use the native Extra Shot preselection, if supported by the drink. Omitted recipe parameters use saved settings where the machine provides them; otherwise the factory profile defaults apply."
         },
         "milk_foam_time": {
           "name": "Milk foam time",
