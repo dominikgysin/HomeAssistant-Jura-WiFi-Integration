@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import dataclasses
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 from jura_connect import load_profile
+from jura_connect.client import JuraClient
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 import voluptuous as vol
@@ -14,6 +15,7 @@ from custom_components.jura_wifi.api import (
     BREW_EXTRACTION,
     BREW_OPTIONS,
     JuraWifiBusy,
+    JuraWifiClient,
     JuraWifiConnectionError,
     JuraWifiError,
     MachineActivity,
@@ -311,6 +313,7 @@ def test_the_schema_has_a_field_for_every_option() -> None:
     assert {str(key) for key in BREW_SCHEMA} == {
         *(option.key for option in BREW_OPTIONS),
         BREW_EXTRACTION,
+        "extra_shot",
     }
     assert all(isinstance(key, vol.Optional) for key in BREW_SCHEMA)
 
@@ -394,3 +397,119 @@ async def test_an_unknown_extraction_is_refused_by_the_schema(
         await _brew(hass, z10, "coffee", extraction="lukewarm")
 
     mock_client.brew.assert_not_called()
+
+
+async def test_extra_shot_false_adds_no_override(
+    hass: HomeAssistant, mock_client: MagicMock, brewing: MockConfigEntry
+) -> None:
+    await _brew(hass, brewing, extra_shot=False)
+    mock_client.brew.assert_called_once_with("espresso")
+
+
+@pytest.mark.parametrize("milk_options", [{}, {"milk_time": 10}])
+async def test_extra_shot_reaches_the_client(
+    hass: HomeAssistant,
+    mock_client: MagicMock,
+    mock_config_entry: MockConfigEntry,
+    milk_options: dict[str, int],
+) -> None:
+    mock_client.profile = load_profile("EF545")
+    await setup_with_options(hass, mock_config_entry, **{CONF_ENABLE_BREWING: True})
+    await _brew(
+        hass, mock_config_entry, "latte_macchiato", extra_shot=True, **milk_options
+    )
+    expected = {"milk": 10} if milk_options else {}
+    mock_client.brew.assert_called_once_with(
+        "latte_macchiato", {"preselections": ("xtrashot",), **expected}
+    )
+
+
+async def test_cold_and_extra_shot_rejected_before_brew(
+    hass: HomeAssistant, mock_client: MagicMock, mock_config_entry: MockConfigEntry
+) -> None:
+    mock_client.profile = load_profile("EF545")
+    await setup_with_options(hass, mock_config_entry, **{CONF_ENABLE_BREWING: True})
+    with pytest.raises(ServiceValidationError) as err:
+        await _brew(
+            hass,
+            mock_config_entry,
+            "latte_macchiato",
+            extraction="cold",
+            extra_shot=True,
+        )
+    assert err.value.translation_key == "brew_option_conflict"
+    assert err.value.translation_placeholders == {
+        "product": "Latte Macchiato",
+        "option": "extra_shot",
+        "extraction": "cold",
+    }
+    mock_client.brew.assert_not_called()
+
+
+async def test_unfoamed_milk_rejected_before_brew(
+    hass: HomeAssistant, mock_client: MagicMock, brewing: MockConfigEntry
+) -> None:
+    with pytest.raises(ServiceValidationError) as err:
+        await _brew(hass, brewing, "espresso", milk_time=10)
+    assert err.value.translation_key == "brew_option_unsupported"
+    mock_client.brew.assert_not_called()
+
+
+async def test_unfoamed_milk_reaches_the_client(
+    hass: HomeAssistant, mock_client: MagicMock, mock_config_entry: MockConfigEntry
+) -> None:
+    mock_client.profile = load_profile("EF545")
+    await setup_with_options(hass, mock_config_entry, **{CONF_ENABLE_BREWING: True})
+    await _brew(hass, mock_config_entry, "latte_macchiato", milk_time=10)
+    mock_client.brew.assert_called_once_with("latte_macchiato", {"milk": 10})
+
+
+@pytest.mark.parametrize(
+    ("fields", "expected_recipe"),
+    [
+        ({}, "07000809041602000100140000000000"),
+        ({"milk_time": 10}, "070008090A1602000100140000000000"),
+        ({"extra_shot": True}, "07000809041602020100140000000000"),
+        (
+            {"milk_time": 10, "extra_shot": True},
+            "070008090A1602020100140000000000",
+        ),
+    ],
+)
+async def test_ef545_brew_falls_back_when_stored_recipe_is_unsupported(
+    hass: HomeAssistant,
+    mock_client: MagicMock,
+    mock_config_entry: MockConfigEntry,
+    fields: dict[str, int | bool],
+    expected_recipe: str,
+) -> None:
+    """C1 uses EF545 factory defaults and only the explicit overrides.
+
+    Exercise the HA action, the integration's blocking brew wrapper and the
+    real pinned library's parser/recipe encoder, but mock the transport so
+    that no connection or brew command can reach a machine.
+    """
+    profile = load_profile("EF545")
+    mock_client.profile = profile
+    await setup_with_options(hass, mock_config_entry, **{CONF_ENABLE_BREWING: True})
+
+    wrapper = JuraWifiClient("192.0.2.10", 51515, "ha-test", "", "", "EF545")
+    wire = JuraClient("192.0.2.10", profile=profile)
+    mock_client.brew.side_effect = wrapper.brew
+    with (
+        patch.object(wrapper, "_open", return_value=wire),
+        patch.object(wire, "request", side_effect=["@tm:C1", "@tp"]) as request,
+        patch.object(wire, "close") as close,
+    ):
+        await _brew(hass, mock_config_entry, "latte_macchiato", **fields)
+
+    assert [call.args[0] for call in request.call_args_list] == [
+        "@TM:41,07",
+        f"@TP:{expected_recipe}",
+    ]
+    close.assert_called_once()
+    # The saved recipe was unavailable: omitted milk foam and coffee volume
+    # must be the profile's 22 seconds and 45 ml (9 five-ml ticks).
+    recipe = bytes.fromhex(expected_recipe)
+    assert recipe[5] == 22
+    assert recipe[3] == 9

@@ -177,7 +177,9 @@ button** of this integration; the drink is the one of the button. It needs the
 | `strength` | coffee strength, one of the levels the machine offers for the drink |
 | `water_amount` | amount of water in ml |
 | `temperature` | `low`, `normal` or `high` |
+| `milk_time` | seconds of unfoamed milk |
 | `milk_foam_time` | seconds of milk foam |
+| `extra_shot` | `true` to request the native Extra Shot preselection |
 | `milk_break` | seconds of pause between the milk and the coffee |
 | `bypass` | ml of water that bypass the coffee, as for an Americano |
 | `extraction` | `hot` (the recipe as it is) or `cold` (cold extraction, *cold brew*) |
@@ -189,9 +191,14 @@ defines for the drink are accepted, and only within the range, the step or the v
 declares (an espresso takes 15 to 80 ml in steps of 5, for example); anything
 else is refused with a message that says what is allowed, before anything is
 sent to the machine. The guards are those of the buttons: the machine has to be
-online and idle and the drink must not be blocked by an alert. Double drinks and
-the other preselections (extra shot, light brew, sweet foam, ...) are not
-supported.
+online and idle and the drink must not be blocked by an alert. Extra Shot is
+available only where the drink profile declares it. The action checks the
+combination before connecting: for example, the Z10 EF545 offers Cold Brew and
+Extra Shot separately, but not together. For `extra_shot` and
+`milk_time`, omitted recipe parameters use the saved settings where the
+machine provides them; otherwise the factory profile defaults apply.
+Other preselections (double drinks, light brew, sweet foam, ...) are not
+added by this action.
 
 `extraction: cold` brews the drink with the **cold extraction** (*cold brew*)
 preselection of the J.O.E. app; the rest of the recipe is as given, as stored on
