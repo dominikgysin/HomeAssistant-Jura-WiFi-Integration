@@ -289,6 +289,15 @@
         "hot": "Calda",
         "cold": "Fredda (cold brew)"
       }
+    },
+    "brew_grinder_ratio": {
+      "options": {
+        "100_0": "100% a sinistra",
+        "75_25": "75% a sinistra, 25% a destra",
+        "50_50": "50% a sinistra, 50% a destra",
+        "25_75": "25% a sinistra, 75% a destra",
+        "0_100": "100% a destra"
+      }
     }
   },
   "services": {
@@ -319,6 +328,10 @@
         "ground_coffee": {
           "name": "Caffè macinato",
           "description": "Prepara la bevanda con caffè macinato anziché in grani, se supportato dalla bevanda. Versa prima il caffè macinato nell'imbuto. La sua quantità determina l'intensità, che quindi non può essere indicata insieme."
+        },
+        "grinder_ratio": {
+          "name": "Ripartizione dei macinacaffè",
+          "description": "Quota del macinacaffè sinistro e di quello destro, sulle macchine con due macinacaffè e solo con un valore offerto dalla bevanda. Il caffè macinato non ha bisogno del macinacaffè, quindi le due opzioni non possono essere indicate insieme."
         },
         "milk_foam_time": {
           "name": "Durata della schiuma di latte",
@@ -396,6 +409,9 @@
     },
     "brew_ground_coffee_strength": {
       "message": "Non è possibile impostare {option} per {product} con caffè macinato: la quantità di caffè macinato determina l'intensità."
+    },
+    "brew_ground_coffee_grinder": {
+      "message": "Non è possibile impostare {option} per {product} con caffè macinato: il caffè macinato non ha bisogno del macinacaffè."
     },
     "brew_ground_coffee_conflict": {
       "message": "Su questa macchina non è possibile combinare {option} con caffè macinato per {product}."

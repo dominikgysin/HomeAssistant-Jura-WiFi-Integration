@@ -594,6 +594,52 @@ def test_a_preselection_reaches_the_machine(
     assert _commands(simulator) == ["@TM:41,03", sent, *([] if accepted else [sent])]
 
 
+@pytest.mark.parametrize(
+    ("stored", "options", "sent"),
+    [
+        # A brew button. The profile of the J8 twin says right grinder (04) for the
+        # espresso, the machine has the left one stored, along with a grind setting
+        # in the upper half of the byte, which is not sent back.
+        ("02500709000002000100000000000000", None, "02000709000002000100000000000000"),
+        ("02540709000002000100000000000000", None, "02040709000002000100000000000000"),
+        # the action replaces it
+        (
+            "02500709000002000100000000000000",
+            {"grinder_ratio": "50_50"},
+            "02020709000002000100000000000000",
+        ),
+        # ground coffee: the strength is zero, the stored ratio stays
+        (
+            "02500709000002000100000000000000",
+            {"preselections": ("powder",)},
+            "02000009000002000100000000000000",
+        ),
+        # the machine hands out no recipe: the factory recipe and its right grinder
+        (None, None, "02040609000002000100000000000000"),
+        (None, {"grinder_ratio": "100_0"}, "02000609000002000100000000000000"),
+        (None, {"preselections": ("powder",)}, "02040009000002000100000000000000"),
+    ],
+)
+def test_the_grinder_ratio_reaches_the_machine(
+    machine: Callable[..., Simulator],
+    stored: str | None,
+    options: dict[str, str | tuple[str, ...]] | None,
+    sent: str,
+) -> None:
+    """Given, stored or from the profile, in this order."""
+    simulator = machine(
+        allow_brew=True, pmode_products={0x02: stored} if stored else {}
+    )
+    host, port = _address(simulator)
+    auth_hash = JuraWifiClient(host, port, CONN_ID, "", "", "EF1060").pair()
+    client = JuraWifiClient(host, port, CONN_ID, auth_hash, "", "EF1060")
+    _commands(simulator)
+
+    client.brew("espresso", options)
+
+    assert _commands(simulator) == ["@TM:41,02", f"@TP:{sent}"]
+
+
 def test_a_dongle_that_aborts_the_handshake_is_no_pairing_problem(
     machine: Callable[..., Simulator],
 ) -> None:

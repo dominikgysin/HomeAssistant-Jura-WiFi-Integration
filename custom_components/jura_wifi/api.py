@@ -22,6 +22,7 @@ import ifaddr
 from jura_connect import (
     KIND_BYPASS,
     KIND_COFFEE_STRENGTH,
+    KIND_GRINDER_RATIO,
     KIND_MILK_AMOUNT,
     KIND_MILK_BREAK,
     KIND_MILK_FOAM_AMOUNT,
@@ -76,10 +77,11 @@ ML_PER_TICK = 5
 UNDECLARED_PROGRAMS = frozenset({"coffee_rinse"})
 
 # The recipe parameters of a drink and the keyword with which ``JuraClient.brew``
-# takes each of them. The grinder parameters are left to the defaults of the
-# library: only one profile is known to use them and they are not verified.
+# takes each of them. The grind setting (``GRINDER_FREENESS``) is not among them: how
+# the machines read it is not verified, so it is left to the library.
 BREW_ARGUMENT_BY_KIND = {
     KIND_COFFEE_STRENGTH: "strength",
+    KIND_GRINDER_RATIO: "grinder_ratio",
     KIND_WATER_AMOUNT: "ml",
     KIND_TEMPERATURE: "temperature",
     KIND_MILK_AMOUNT: "milk",
@@ -99,10 +101,11 @@ class BrewOption:
     named: bool = False  # the value is the name of an item, not a number
 
 
-# Offer recipe parameters declared by the drink profile. Grinder parameters
-# remain out of scope.
+# The recipe parameters that the action offers. The profile of the drink declares which
+# of them it has, for example the grinder ratio on the machines with two grinders.
 BREW_OPTIONS: tuple[BrewOption, ...] = (
     BrewOption("strength", KIND_COFFEE_STRENGTH, "strength"),
+    BrewOption("grinder_ratio", KIND_GRINDER_RATIO, "grinder_ratio", named=True),
     BrewOption("water_amount", KIND_WATER_AMOUNT, "ml"),
     BrewOption("temperature", KIND_TEMPERATURE, "temperature", named=True),
     BrewOption("milk_time", KIND_MILK_AMOUNT, "milk"),
@@ -346,7 +349,12 @@ def _decode_parameter(param: ProductParam, raw: int) -> int | None:
     stored in ticks, everything else as it is; trying both and keeping the one
     that encodes back to ``raw`` leaves no room for a wrong guess. ``None`` if the
     byte is not a valid value for the parameter.
+
+    Some machines (EF1060, EF1139) keep the grind setting in the upper half of the
+    byte of the grinder ratio, so only its lower half is the ratio.
     """
+    if param.kind == KIND_GRINDER_RATIO:
+        raw &= 0x0F
     for candidate in (raw, raw * ML_PER_TICK):
         try:
             if param.encode(candidate) == raw:
@@ -406,8 +414,8 @@ def brew_arguments(
     profile defines for the drink are accepted, and only within the range, the step
     or the items that it declares. A cold extraction needs the drink to declare the
     cold brew preselection, and takes no temperature. Ground coffee needs the drink to
-    declare it as well, and takes no strength. Raises :class:`BrewOptionError` for
-    anything else.
+    declare it as well, and takes neither a strength nor a grinder ratio. Raises
+    :class:`BrewOptionError` for anything else.
     """
     definition = next(p for p in profile.products if p.name == product)
     arguments: dict[str, Any] = {}
@@ -457,6 +465,11 @@ def brew_arguments(
             # The amount that is filled in makes the strength. Machines of the newer
             # protocol would take both, but the field behaves the same on all of them.
             raise BrewOptionError("brew_ground_coffee_strength", option="strength")
+        if "grinder_ratio" in arguments:
+            # Ground coffee does not go through a grinder, so choosing one makes no
+            # sense. The ratio of the recipe stays in the command: for ground coffee
+            # the library changes nothing but the strength or the mask byte.
+            raise BrewOptionError("brew_ground_coffee_grinder", option="grinder_ratio")
         if not profile.combination_allowed(
             (*EXTRACTION_PRESELECTIONS[extraction], "powder")
         ):

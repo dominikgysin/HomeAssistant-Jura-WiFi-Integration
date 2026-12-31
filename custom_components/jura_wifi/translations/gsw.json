@@ -289,6 +289,15 @@
         "hot": "Heiss",
         "cold": "Chaut (Cold Brew)"
       }
+    },
+    "brew_grinder_ratio": {
+      "options": {
+        "100_0": "100 % linggs",
+        "75_25": "75 % linggs, 25 % rächts",
+        "50_50": "50 % linggs, 50 % rächts",
+        "25_75": "25 % linggs, 75 % rächts",
+        "0_100": "100 % rächts"
+      }
     }
   },
   "services": {
@@ -319,6 +328,10 @@
         "ground_coffee": {
           "name": "Gmahlene Kafi",
           "description": "Ds Getränk us gmahlenem Kafi statt us Bohne zuebereite, we's das unterstützt. Füu dr gmahlene Kafi vorhär i Pouverschacht. Sy Mängi bestimmt d Stärchi, drum cha me nid beides zäme aagäh."
+        },
+        "grinder_ratio": {
+          "name": "Mahlwärksverhältnis",
+          "description": "Aateil vom lingge u vom rächte Mahlwärk, bi Maschine mit zwöi Mahlwärk u nume mit emne Wärt, wo ds Getränk aabietet. Gmahlene Kafi bruucht kes Mahlwärk, drum cha me nid beides zäme aagäh."
         },
         "milk_foam_time": {
           "name": "Miuchschuumzyt",
@@ -396,6 +409,9 @@
     },
     "brew_ground_coffee_strength": {
       "message": "{option} cha für {product} zäme mit gmahlenem Kafi nid gsetzt wärde: D Mängi vom gmahlene Kafi bestimmt d Stärchi."
+    },
+    "brew_ground_coffee_grinder": {
+      "message": "{option} cha für {product} zäme mit gmahlenem Kafi nid gsetzt wärde: Gmahlene Kafi bruucht kes Mahlwärk."
     },
     "brew_ground_coffee_conflict": {
       "message": "{option} cha für {product} uf dere Maschine nid mit gmahlenem Kafi kombiniert wärde."
