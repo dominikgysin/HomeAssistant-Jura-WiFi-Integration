@@ -7,6 +7,20 @@ version may change behaviour.
 
 ## [Unreleased]
 
+### Added
+
+- **Extra Shot** for the action *Brew with options* (`jura_wifi.brew`): the new
+  field `extra_shot` brews the drink with the Extra Shot preselection of the J.O.E.
+  app, for the drinks whose profile declares it; other drinks refuse it.
+- **Milk duration** for the same action: the new field `milk_time` sets the seconds
+  of unfoamed milk, for the drinks whose profile has this parameter and within the
+  range it declares. The milk foam time (`milk_foam_time`) stays a field of its own.
+- A combination of preselections that the profile of the machine does not allow,
+  such as `extraction: cold` together with `extra_shot` on the Z10 (EF545), is
+  refused with a message before the integration connects to the machine.
+- Extra Shot, `milk_time` and the two together were confirmed on a real Z10 (EF545)
+  by the contributor of the feature.
+
 ### Changed
 
 - **A drink that gets the factory recipe is reported.** Not every machine hands out
