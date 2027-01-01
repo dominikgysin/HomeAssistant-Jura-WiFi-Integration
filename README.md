@@ -32,6 +32,7 @@ with JURA. The logo is an original drawing and not related to any JURA logo.
 | Brew with parameters (strength, water amount, temperature, milk foam time, milk break, bypass) | covered by the library simulator only (real protocol over TCP) and **not yet run on a real machine** |
 | Extra Shot and milk duration (`extra_shot`, `milk_time`) | run on a real Z10 (INTA, EF545) with a latte macchiato, reported on 2026-12-05: Extra Shot made two grinds and pours, `milk_time: 10` about 10 seconds of plain milk, and the two together did both. No other drink and no other machine has been reported yet |
 | Ground coffee (`ground_coffee`) | a real E8 (INTA, EF538) made a coffee with the ground coffee from the funnel, reported on 2026-12-31. It ran 0.7.0 with a change by its owner that sent the same preselection; the field itself has **not been run on a real machine yet**. The other drinks and the different encoding of the newer protocol (EF1106, ...) are covered by automated tests only |
+| Grinder selection (`grinder_ratio`) | the field itself has **not been run on a real machine yet**. The owner of a J8 twin (EF1060) reported on 2026-12-26 that `100_0`, `50_50` and `0_100` work for several drinks, using 0.7.0 with a change by the owner, and confirmed them on 2026-12-28 in three supervised espresso brews. That was a test build which also sent a grind setting; this integration sends none. For the GIGA 6 (EF566), the documentation of the library confirms `100_0` and `0_100`. The other mixtures and the other machines are covered by automated tests only |
 | The status `switching_off` | seen on the real E8 three times (2026-11-03, 2026-11-04 and 2026-11-10), each time when the machine was switched off before its switch-off time had run out: the status was `switching_off` for about 16 minutes, then the dongle went away (`offline`). On 2026-11-10 the machine first ran its own rinse (`maintenance` for a few seconds). When it switched itself off after its switch-off time (4 h, on 2026-11-11 and 2026-11-13), it went straight to `offline`, without `switching_off` |
 | Setup step for the area and the options (new in 0.5.0) | covered by the automated tests on all three Home Assistant versions; not yet run in a real setup |
 | Busy machine (menu, brewing, maintenance program) | the machine then pushes progress frames instead of status frames; seen on the real E8 as `brewing` and `programming`, and covered by tests using one frame captured from a real E8 in its menu |
@@ -139,10 +140,11 @@ Both also add a **cancel button**.
 
 A press brews the drink with the recipe that is stored on the machine, **if the
 machine hands it out**: the one you get when you select the drink at its display,
-including what you have adjusted there (strength, amount, foam time and so on). The
-recipe is read from the machine at the moment of the press. If the machine does not
-hand it out, or its answer cannot be used, the drink gets the **factory recipe** of
-the machine profile, and what you have adjusted at the display has no effect.
+including what you have adjusted there (strength, grinder, amount, foam time and so
+on). The recipe is read from the machine at the moment of the press. If the machine
+does not hand it out, or its answer cannot be used, the drink gets the **factory
+recipe** of the machine profile, and what you have adjusted at the display has no
+effect.
 
 | Machine | Stored recipes |
 | --- | --- |
@@ -155,6 +157,15 @@ factory recipe, it writes a warning to the log of Home Assistant, which is not
 repeated for every drink. The diagnostics show the result of the last request as
 `last_recipe_read`. To get your own values on such a machine, pass them with the
 action [Brew with options](#brew-with-options).
+
+> [!WARNING]
+> **Decaf in one of two hoppers?** On a machine that does not hand its recipes out,
+> such as the J8 twin (EF1060), a button uses the grinder of the factory recipe,
+> **not the one selected at the display**. On the J8 twin that is the right grinder
+> for espresso, espresso doppio, espresso macchiato, cortado, americano, cappuccino
+> and latte macchiato, and the left one for coffee, barista lungo, flat white, milk
+> coffee and sweet latte. To be sure of the beans, pass `grinder_ratio` with the
+> action [Brew with options](#brew-with-options).
 
 - Put a **cup under the spout** first. The machine cannot tell whether there is
   one. For milk drinks the milk system has to be connected.
@@ -182,6 +193,7 @@ button** of this integration; the drink is the one of the button. It needs the
 | `milk_foam_time` | seconds of milk foam |
 | `extra_shot` | `true` to request the native Extra Shot preselection |
 | `ground_coffee` | `true` to brew from the ground coffee in the funnel instead of beans |
+| `grinder_ratio` | on machines with two grinders: `"100_0"` (left only), `"75_25"`, `"50_50"`, `"25_75"` or `"0_100"` (right only), as far as the drink offers it |
 | `milk_break` | seconds of pause between the milk and the coffee |
 | `bypass` | ml of water that bypass the coffee, as for an Americano |
 | `extraction` | `hot` (the recipe as it is) or `cold` (cold extraction, *cold brew*) |
@@ -218,9 +230,10 @@ one has **not been run on a real machine yet**.
 
 `ground_coffee: true` brews the drink from **ground coffee** instead of beans.
 **Fill the ground coffee into the funnel first.** The amount you fill in sets the
-strength, so `strength` is refused together with it; `temperature` and the other
-parameters of the recipe can be changed as usual. What a machine does when it is
-started this way with an empty funnel is not known yet.
+strength, so `strength` is refused together with it, and so is `grinder_ratio`,
+because ground coffee needs no grinder; `temperature` and the other parameters of the
+recipe can be changed as usual. What a machine does when it is started this way with
+an empty funnel is not known yet.
 
 - It is accepted only for the drinks whose profile declares ground coffee. The
   profile of the E8 of type EF1120, for example, declares it for none of them.
@@ -231,6 +244,18 @@ started this way with an empty funnel is not known yet.
 - Together with `extraction: cold` it is accepted only where the profile allows the
   two, such as the espresso and the coffee of the ENA 5. No bundled profile allows it
   with `extra_shot`.
+
+`grinder_ratio` selects the **grinder** on machines with two of them. The first number
+is the share of the left grinder in percent, the second that of the right one.
+
+- It is accepted only for the drinks whose profile declares it, and only with the
+  values given there: the J8 twin (EF1060) takes `"100_0"`, `"50_50"` and `"0_100"`,
+  the GIGA 6 (EF566) `"75_25"` and `"25_75"` as well.
+- **Keep the quotes in YAML.** Without them YAML reads `100_0` as the number 1000,
+  which the action refuses.
+- Without this field the drink gets the grinder of the stored or the factory recipe,
+  see the warning in [Brewing](#brewing).
+- The grind setting (how fine the beans are ground) cannot be changed with this action.
 
 ```yaml
 action: jura_wifi.brew
@@ -261,11 +286,20 @@ data:
   temperature: high
 ```
 
+```yaml
+action: jura_wifi.brew
+target:
+  entity_id: button.jura_j8_twin_ea_brew_espresso
+data:
+  grinder_ratio: "0_100"
+```
+
 The entity ID depends on the name of your device. On real machines the action has
 been run with `extraction: cold` (a Z10 of type EF1106) and with `extra_shot` and
 `milk_time` (a Z10 of type EF545). The command that `ground_coffee` sends has been
-run on an E8 of type EF538, for a coffee. The other fields have not been run on a
-real machine yet, see [Status](#status).
+run on an E8 of type EF538, for a coffee, and the grinder selection that
+`grinder_ratio` sends on a J8 twin of type EF1060. The other fields have not been run
+on a real machine yet, see [Status](#status).
 
 ### Maintenance programs
 

@@ -289,6 +289,15 @@
         "hot": "Hot",
         "cold": "Cold (cold brew)"
       }
+    },
+    "brew_grinder_ratio": {
+      "options": {
+        "100_0": "100% left",
+        "75_25": "75% left, 25% right",
+        "50_50": "50% left, 50% right",
+        "25_75": "25% left, 75% right",
+        "0_100": "100% right"
+      }
     }
   },
   "services": {
@@ -319,6 +328,10 @@
         "ground_coffee": {
           "name": "Ground coffee",
           "description": "Brew from ground coffee instead of beans, if supported by the drink. Fill the ground coffee into the funnel first. Its amount sets the strength, so this cannot be combined with the strength."
+        },
+        "grinder_ratio": {
+          "name": "Grinder ratio",
+          "description": "Share of the left and the right grinder, on machines with two grinders and only with a value that the drink offers. Ground coffee needs no grinder, so this cannot be combined with it."
         },
         "milk_foam_time": {
           "name": "Milk foam time",
@@ -396,6 +409,9 @@
     },
     "brew_ground_coffee_strength": {
       "message": "{option} cannot be set for {product} together with ground coffee: the amount of ground coffee sets the strength."
+    },
+    "brew_ground_coffee_grinder": {
+      "message": "{option} cannot be set for {product} together with ground coffee: ground coffee needs no grinder."
     },
     "brew_ground_coffee_conflict": {
       "message": "{option} cannot be combined with ground coffee for {product} on this machine."

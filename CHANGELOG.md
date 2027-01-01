@@ -29,6 +29,15 @@ version may change behaviour.
 - A user brewed a coffee from ground coffee on a real E8 (EF538) with the same
   preselection. The field itself, the other drinks and the machines with the newer
   protocol have not been tried on a real machine yet.
+- **Grinder selection** for the same action, on machines with two grinders: the new
+  field `grinder_ratio` takes the share of the left and the right grinder, from
+  `"100_0"` (left only) to `"0_100"` (right only), for the drinks whose profile
+  declares it and with the values given there. It is refused together with
+  `ground_coffee`, which needs no grinder. In YAML the value needs its quotes.
+- The owner of a J8 twin (EF1060) reported that all three selections of that machine
+  work, with a change by the owner and with a test build. The field itself has not
+  been tried on a real machine yet, and neither have most other machines with two
+  grinders.
 
 ### Changed
 
@@ -36,8 +45,14 @@ version may change behaviour.
   the recipes that are stored on it. The drink then gets the factory recipe of the
   machine profile, which happened without a word until now. It is a warning in the
   log now, not repeated for every drink, and the diagnostics show the result of the
-  last request for a recipe (`last_recipe_read`). What is sent to the machine has not
-  changed.
+  last request for a recipe (`last_recipe_read`). The report changes nothing about
+  what is sent to the machine.
+- **A stored grinder selection is used.** If a machine with two grinders hands out its
+  recipes, a brew button, and the action without `grinder_ratio`, now take over the
+  grinder that is stored for the drink. Until now they always used the one of the
+  factory recipe. It is not known yet which machines with two grinders do hand them
+  out; the J8 twin (EF1060) does not. The README warns about what this means with
+  decaf in one of the hoppers.
 - The README and the texts of the setup, the options and the action
   *Brew with options* no longer promise the stored recipe on every machine. The
   README lists what is known: the E8 (EF1120) hands its recipes out, the S8 EB

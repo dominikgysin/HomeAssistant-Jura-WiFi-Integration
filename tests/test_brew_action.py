@@ -150,6 +150,7 @@ async def test_the_status_shows_the_drink_right_away(
         ("hotwater_portion_normal", {"strength": 5}, "brew_option_unsupported"),
         ("latte_macchiato", {"milk_break": 61}, "brew_option_range"),
         ("espresso", {"ground_coffee": True}, "brew_ground_coffee_unsupported"),
+        ("espresso", {"grinder_ratio": "100_0"}, "brew_option_unsupported"),
     ],
 )
 async def test_what_the_drink_does_not_allow_is_refused_before_anything_is_sent(
@@ -482,6 +483,57 @@ async def test_what_ground_coffee_does_not_go_with_is_refused_before_brew(
         await _brew(
             hass, mock_config_entry, "latte_macchiato", ground_coffee=True, **fields
         )
+
+    assert str(err.value).startswith(message)
+    mock_client.brew.assert_not_called()
+
+
+async def test_the_grinder_ratio_reaches_the_client(
+    hass: HomeAssistant, mock_client: MagicMock, mock_config_entry: MockConfigEntry
+) -> None:
+    """The J8 twin takes it for its coffee drinks."""
+    mock_client.profile = load_profile("EF1060")
+    await setup_with_options(hass, mock_config_entry, **{CONF_ENABLE_BREWING: True})
+
+    await _brew(hass, mock_config_entry, grinder_ratio="0_100", strength=4)
+
+    mock_client.brew.assert_called_once_with(
+        "espresso", {"strength": 4, "grinder_ratio": "0_100"}
+    )
+
+
+@pytest.mark.parametrize(
+    ("fields", "message"),
+    [
+        (
+            {"grinder_ratio": "75_25"},
+            "grinder_ratio for Espresso has to be one of: 100_0, 50_50, 0_100",
+        ),
+        # 100_0 without quotes in YAML is a number
+        (
+            {"grinder_ratio": 1000},
+            "grinder_ratio for Espresso has to be one of: 100_0, 50_50, 0_100",
+        ),
+        (
+            {"grinder_ratio": "100_0", "ground_coffee": True},
+            "grinder_ratio cannot be set for Espresso together with ground coffee:"
+            " ground coffee needs no grinder",
+        ),
+    ],
+)
+async def test_a_grinder_ratio_that_does_not_fit_is_refused_before_brew(
+    hass: HomeAssistant,
+    mock_client: MagicMock,
+    mock_config_entry: MockConfigEntry,
+    fields: dict[str, int | bool | str],
+    message: str,
+) -> None:
+    """The message says what the drink takes."""
+    mock_client.profile = load_profile("EF1060")
+    await setup_with_options(hass, mock_config_entry, **{CONF_ENABLE_BREWING: True})
+
+    with pytest.raises(ServiceValidationError) as err:
+        await _brew(hass, mock_config_entry, **fields)
 
     assert str(err.value).startswith(message)
     mock_client.brew.assert_not_called()

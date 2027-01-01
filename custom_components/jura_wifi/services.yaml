@@ -52,6 +52,19 @@ brew:
       example: true
       selector:
         boolean:
+    # The values are quoted, because YAML would read 100_0 as the number 1000.
+    grinder_ratio:
+      required: false
+      example: "0_100"
+      selector:
+        select:
+          options:
+            - "100_0"
+            - "75_25"
+            - "50_50"
+            - "25_75"
+            - "0_100"
+          translation_key: brew_grinder_ratio
     milk_foam_time:
       required: false
       example: 20

@@ -335,6 +335,17 @@ def test_the_brew_action_is_documented_in_every_language() -> None:
         assert set(translations["selector"][key]["options"]) == set(
             EXTRACTION_PRESELECTIONS
         )
+        # and those of the grinder selector, which offers what the profiles know
+        selector = definition["brew"]["fields"]["grinder_ratio"]["selector"]["select"]
+        options = translations["selector"][selector["translation_key"]]["options"]
+        assert list(options) == selector["options"]
+        assert set(options) == {
+            item.name
+            for profile in iter_profiles()
+            for product in profile.products
+            if (ratio := product.param("grinder_ratio"))
+            for item in ratio.items
+        }
     assert "brew" in _load("icons.json")["services"]
 
 

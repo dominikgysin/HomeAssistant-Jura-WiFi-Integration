@@ -289,6 +289,15 @@
         "hot": "Chaude",
         "cold": "Froide (cold brew)"
       }
+    },
+    "brew_grinder_ratio": {
+      "options": {
+        "100_0": "100 % à gauche",
+        "75_25": "75 % à gauche, 25 % à droite",
+        "50_50": "50 % à gauche, 50 % à droite",
+        "25_75": "25 % à gauche, 75 % à droite",
+        "0_100": "100 % à droite"
+      }
     }
   },
   "services": {
@@ -319,6 +328,10 @@
         "ground_coffee": {
           "name": "Café moulu",
           "description": "Préparer la boisson avec du café moulu au lieu de grains, si elle le permet. Versez d'abord le café moulu dans l'entonnoir. Sa quantité détermine l'intensité, qui ne peut donc pas être indiquée en même temps."
+        },
+        "grinder_ratio": {
+          "name": "Répartition des broyeurs",
+          "description": "Part du broyeur gauche et du broyeur droit, sur les machines à deux broyeurs et seulement avec une valeur que la boisson propose. Le café moulu n'a pas besoin de broyeur, les deux ne peuvent donc pas être indiqués en même temps."
         },
         "milk_foam_time": {
           "name": "Durée de mousse de lait",
@@ -396,6 +409,9 @@
     },
     "brew_ground_coffee_strength": {
       "message": "{option} ne peut pas être réglé pour {product} avec du café moulu : la quantité de café moulu détermine l'intensité."
+    },
+    "brew_ground_coffee_grinder": {
+      "message": "{option} ne peut pas être réglé pour {product} avec du café moulu : le café moulu n'a pas besoin de broyeur."
     },
     "brew_ground_coffee_conflict": {
       "message": "{option} ne peut pas être combiné avec du café moulu pour {product} sur cette machine."

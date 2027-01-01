@@ -469,6 +469,35 @@ def test_values_the_profile_does_not_accept_are_left_out() -> None:
     assert recipe_from_stored(definition, stored) == {"temperature": 1}
 
 
+@pytest.mark.parametrize(
+    ("code", "stored", "expected"),
+    [
+        ("EF1060", "00", {"grinder_ratio": 0}),
+        ("EF1060", "02", {"grinder_ratio": 2}),
+        # the grind setting is packed into the upper half of the byte
+        ("EF1060", "54", {"grinder_ratio": 4}),
+        ("EF1060", "10", {"grinder_ratio": 0}),
+        # 75_25 is no value of the J8 twin, but it is one of the GIGA 6
+        ("EF1060", "01", {}),
+        ("EF566", "01", {"grinder_ratio": 1}),
+        ("EF1060", "5F", {}),
+        ("EF1060", "FF", {}),
+    ],
+)
+def test_the_stored_grinder_ratio(
+    code: str, stored: str, expected: dict[str, int]
+) -> None:
+    """An invalid ratio is left out and does not take the other values with it."""
+    definition = next(p for p in load_profile(code).products if p.name == "espresso")
+    # strength 7, 35 ml and the normal temperature
+    assert recipe_from_stored(definition, f"02{stored}0707000001000100") == {
+        "strength": 7,
+        "ml": 35,
+        "temperature": 1,
+        **expected,
+    }
+
+
 def test_a_stored_recipe_that_is_not_hex_is_ignored() -> None:
     """Garbage from the machine means the factory recipe."""
     definition = next(p for p in load_profile("EF1120").products if p.name == "coffee")
@@ -1112,12 +1141,16 @@ E8 = load_profile("EF1120")
 Z10 = load_profile("EF1106")
 Z10_EF545 = load_profile("EF545")
 E8_EF538 = load_profile("EF538")
+J8_TWIN = load_profile("EF1060")
+J10_TWIN = load_profile("EF1139")
+GIGA_6 = load_profile("EF566")
 
 
 def test_every_option_of_the_brew_action_has_its_argument() -> None:
     """The action exposes the supported recipe parameters."""
     assert {option.key: option.argument for option in api.BREW_OPTIONS} == {
         "strength": "strength",
+        "grinder_ratio": "grinder_ratio",
         "water_amount": "ml",
         "temperature": "temperature",
         "milk_time": "milk",
@@ -1458,6 +1491,73 @@ def test_ground_coffee_takes_no_strength(profile) -> None:
         brew_arguments(profile, "coffee", {"ground_coffee": True, "strength": 5})
     assert err.value.translation_key == "brew_ground_coffee_strength"
     assert err.value.placeholders == {"option": "strength"}
+
+
+@pytest.mark.parametrize(
+    ("profile", "values"),
+    [
+        (J8_TWIN, ("100_0", "50_50", "0_100")),
+        (GIGA_6, ("100_0", "75_25", "50_50", "25_75", "0_100")),
+    ],
+)
+def test_the_grinder_ratio_takes_the_values_of_the_profile(
+    profile, values: tuple[str, ...]
+) -> None:
+    """Not every machine with two grinders has the same mixtures."""
+    for value in values:
+        assert brew_arguments(profile, "espresso", {"grinder_ratio": value}) == {
+            "grinder_ratio": value
+        }
+    with pytest.raises(BrewOptionError) as err:
+        brew_arguments(profile, "espresso", {"grinder_ratio": "60_40"})
+    assert err.value.translation_key == "brew_option_choice"
+    assert err.value.placeholders == {
+        "option": "grinder_ratio",
+        "allowed": ", ".join(values),
+    }
+
+
+@pytest.mark.parametrize(
+    ("profile", "product"),
+    [(E8, "espresso"), (J8_TWIN, "milk"), (J8_TWIN, "2_coffee")],
+)
+def test_the_grinder_ratio_needs_a_drink_that_declares_it(
+    profile, product: str
+) -> None:
+    """One grinder only, no beans at all, or a drink without the parameter."""
+    with pytest.raises(BrewOptionError) as err:
+        brew_arguments(profile, product, {"grinder_ratio": "100_0"})
+    assert err.value.translation_key == "brew_option_unsupported"
+    assert err.value.placeholders == {"option": "grinder_ratio"}
+
+
+@pytest.mark.parametrize("profile", [J8_TWIN, load_profile("EF1143")])
+def test_ground_coffee_takes_no_grinder_ratio(profile) -> None:
+    """No grinder runs, on the old protocol as well as on the newer one."""
+    options = {"ground_coffee": True, "grinder_ratio": "100_0"}
+    with pytest.raises(BrewOptionError) as err:
+        brew_arguments(profile, "espresso", options)
+    assert err.value.translation_key == "brew_ground_coffee_grinder"
+    assert err.value.placeholders == {"option": "grinder_ratio"}
+
+    options["ground_coffee"] = False
+    assert brew_arguments(profile, "espresso", options) == {"grinder_ratio": "100_0"}
+
+
+@pytest.mark.parametrize(
+    ("profile", "option", "preselection"),
+    [
+        (J8_TWIN, {"extra_shot": True}, "xtrashot"),
+        (J10_TWIN, {"extraction": "cold"}, "coldbrew"),
+    ],
+)
+def test_the_grinder_ratio_goes_with_the_other_preselections(
+    profile, option: dict, preselection: str
+) -> None:
+    """An extra shot and a cold extraction are still ground from beans."""
+    assert brew_arguments(
+        profile, "cappuccino", {"grinder_ratio": "0_100", **option}
+    ) == {"grinder_ratio": "0_100", "preselections": (preselection,)}
 
 
 def test_ground_coffee_is_refused_where_it_would_change_nothing() -> None:
