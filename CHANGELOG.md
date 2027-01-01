@@ -58,6 +58,33 @@ version may change behaviour.
   README lists what is known: the E8 (EF1120) hands its recipes out, the S8 EB
   (EF1091), the Z10 (EF545) and the J8 twin (EF1060) do not.
 
+## [0.8.0b8] - 2027-01-01
+
+### Grinder selection test build
+
+- Opt-in prerelease from `main`. v0.7.0 remains the stable release.
+- **New:** `grinder_ratio` for the action `jura_wifi.brew` selects the grinder on
+  machines with two of them, from `"100_0"` (left only) to `"0_100"` (right only).
+  The field has not been run on a real machine yet.
+- **Changed:** the brew buttons use the grinder selection stored on the machine, if
+  it hands its recipes out. On machines that do not, such as the J8 twin (EF1060),
+  they use the grinder of the factory recipe, not the one selected at the display.
+- Also included: everything from v0.8.0b7.
+- **Not included:** the dashboard card from v0.8.0b3. Stay on that version if you
+  use the card.
+
+## [0.8.0b7] - 2026-12-31
+
+### Ground coffee test build
+
+- Opt-in prerelease from `main`. v0.7.0 remains the stable release.
+- **New:** `ground_coffee: true` for the action `jura_wifi.brew` brews from the
+  ground coffee in the funnel. The field has not been run on a real machine yet.
+- Also included: Extra Shot and `milk_time` (confirmed on a Z10, EF545), and a log
+  warning when a drink gets the factory recipe instead of the stored one.
+- **Not included:** the dashboard card from v0.8.0b3. Stay on that version if you
+  use the card.
+
 ## [0.7.0] - 2026-11-28
 
 ### Added
@@ -395,7 +422,9 @@ The behaviour of the integration is unchanged.
   status, problem and maintenance sensors and brew counters; opt-in brew buttons
   with the factory recipes; diagnostics; English and German translations.
 
-[Unreleased]: https://github.com/dominikgysin/HomeAssistant-Jura-WiFi-Integration/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/dominikgysin/HomeAssistant-Jura-WiFi-Integration/compare/v0.8.0b8...HEAD
+[0.8.0b8]: https://github.com/dominikgysin/HomeAssistant-Jura-WiFi-Integration/compare/v0.8.0b7...v0.8.0b8
+[0.8.0b7]: https://github.com/dominikgysin/HomeAssistant-Jura-WiFi-Integration/compare/v0.7.0...v0.8.0b7
 [0.7.0]: https://github.com/dominikgysin/HomeAssistant-Jura-WiFi-Integration/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/dominikgysin/HomeAssistant-Jura-WiFi-Integration/compare/v0.5.3...v0.6.0
 [0.5.3]: https://github.com/dominikgysin/HomeAssistant-Jura-WiFi-Integration/compare/v0.5.2...v0.5.3
