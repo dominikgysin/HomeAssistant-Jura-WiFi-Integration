@@ -34,10 +34,10 @@ version may change behaviour.
   `"100_0"` (left only) to `"0_100"` (right only), for the drinks whose profile
   declares it and with the values given there. It is refused together with
   `ground_coffee`, which needs no grinder. In YAML the value needs its quotes.
-- The owner of a J8 twin (EF1060) reported that all three selections of that machine
-  work, with a change by the owner and with a test build. The field itself has not
-  been tried on a real machine yet, and neither have most other machines with two
-  grinders.
+- The field was run on a real J8 twin (EF1060): one espresso with `"100_0"` used the
+  left grinder, one with `"0_100"` the right one. `"50_50"` and several other drinks
+  were only run there with a change by the owner or a test build. Most other machines
+  with two grinders have not been tried yet.
 
 ### Changed
 

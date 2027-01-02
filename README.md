@@ -32,7 +32,7 @@ with JURA. The logo is an original drawing and not related to any JURA logo.
 | Brew with parameters (strength, water amount, temperature, milk foam time, milk break, bypass) | covered by the library simulator only (real protocol over TCP) and **not yet run on a real machine** |
 | Extra Shot and milk duration (`extra_shot`, `milk_time`) | run on a real Z10 (INTA, EF545) with a latte macchiato, reported on 2026-12-05: Extra Shot made two grinds and pours, `milk_time: 10` about 10 seconds of plain milk, and the two together did both. No other drink and no other machine has been reported yet |
 | Ground coffee (`ground_coffee`) | a real E8 (INTA, EF538) made a coffee with the ground coffee from the funnel, reported on 2026-12-31. It ran 0.7.0 with a change by its owner that sent the same preselection; the field itself has **not been run on a real machine yet**. The other drinks and the different encoding of the newer protocol (EF1106, ...) are covered by automated tests only |
-| Grinder selection (`grinder_ratio`) | the field itself has **not been run on a real machine yet**. The owner of a J8 twin (EF1060) reported on 2026-12-26 that `100_0`, `50_50` and `0_100` work for several drinks, using 0.7.0 with a change by the owner, and confirmed them on 2026-12-28 in three supervised espresso brews. That was a test build which also sent a grind setting; this integration sends none. For the GIGA 6 (EF566), the documentation of the library confirms `100_0` and `0_100`. The other mixtures and the other machines are covered by automated tests only |
+| Grinder selection (`grinder_ratio`) | run on a real J8 twin (EF1060) with 0.8.0b8, reported on 2027-01-02: one espresso with `100_0` used the left grinder, one with `0_100` the right one. `50_50` has only been run there using 0.7.0 with a change by the owner, reported on 2026-12-26, and, for an espresso, with a test build on 2026-12-28, which also sent a grind setting; this integration sends none. Several other drinks have been run there as well, but only with that change by the owner. For the GIGA 6 (EF566), the documentation of the library confirms `100_0` and `0_100`. The other mixtures and the other machines are covered by automated tests only |
 | The status `switching_off` | seen on the real E8 three times (2026-11-03, 2026-11-04 and 2026-11-10), each time when the machine was switched off before its switch-off time had run out: the status was `switching_off` for about 16 minutes, then the dongle went away (`offline`). On 2026-11-10 the machine first ran its own rinse (`maintenance` for a few seconds). When it switched itself off after its switch-off time (4 h, on 2026-11-11 and 2026-11-13), it went straight to `offline`, without `switching_off` |
 | Setup step for the area and the options (new in 0.5.0) | covered by the automated tests on all three Home Assistant versions; not yet run in a real setup |
 | Busy machine (menu, brewing, maintenance program) | the machine then pushes progress frames instead of status frames; seen on the real E8 as `brewing` and `programming`, and covered by tests using one frame captured from a real E8 in its menu |
@@ -295,11 +295,11 @@ data:
 ```
 
 The entity ID depends on the name of your device. On real machines the action has
-been run with `extraction: cold` (a Z10 of type EF1106) and with `extra_shot` and
-`milk_time` (a Z10 of type EF545). The command that `ground_coffee` sends has been
-run on an E8 of type EF538, for a coffee, and the grinder selection that
-`grinder_ratio` sends on a J8 twin of type EF1060. The other fields have not been run
-on a real machine yet, see [Status](#status).
+been run with `extraction: cold` (a Z10 of type EF1106), with `extra_shot` and
+`milk_time` (a Z10 of type EF545) and with `grinder_ratio` (a J8 twin of type EF1060,
+for an espresso). The command that `ground_coffee` sends has been run on an E8 of
+type EF538, for a coffee. The other fields have not been run on a real machine yet,
+see [Status](#status).
 
 ### Maintenance programs
 
