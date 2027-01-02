@@ -1,6 +1,7 @@
 {
   "domain": "jura_wifi",
   "name": "JURA Wi-Fi Connect",
+  "after_dependencies": ["frontend", "http"],
   "categories": ["appliances_cleaning.cooking"],
   "codeowners": ["@dominikgysin"],
   "config_flow": true,
@@ -10,5 +11,5 @@
   "issue_tracker": "https://github.com/dominikgysin/HomeAssistant-Jura-WiFi-Integration/issues",
   "loggers": ["jura_connect"],
   "requirements": ["jura-connect==0.14.0"],
-  "version": "0.7.0"
+  "version": "0.8.0"
 }

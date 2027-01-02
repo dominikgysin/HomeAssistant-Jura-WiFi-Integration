@@ -33,6 +33,7 @@ with JURA. The logo is an original drawing and not related to any JURA logo.
 | Extra Shot and milk duration (`extra_shot`, `milk_time`) | run on a real Z10 (INTA, EF545) with a latte macchiato, reported on 2026-12-05: Extra Shot made two grinds and pours, `milk_time: 10` about 10 seconds of plain milk, and the two together did both. No other drink and no other machine has been reported yet |
 | Ground coffee (`ground_coffee`) | a real E8 (INTA, EF538) made a coffee with the ground coffee from the funnel, reported on 2026-12-31. It ran 0.7.0 with a change by its owner that sent the same preselection; the field itself has **not been run on a real machine yet**. The other drinks and the different encoding of the newer protocol (EF1106, ...) are covered by automated tests only |
 | Grinder selection (`grinder_ratio`) | run on a real J8 twin (EF1060) with 0.8.0b8, reported on 2027-01-02: one espresso with `100_0` used the left grinder, one with `0_100` the right one. `50_50` has only been run there using 0.7.0 with a change by the owner, reported on 2026-12-26, and, for an espresso, with a test build on 2026-12-28, which also sent a grind setting; this integration sends none. Several other drinks have been run there as well, but only with that change by the owner. For the GIGA 6 (EF566), the documentation of the library confirms `100_0` and `0_100`. The other mixtures and the other machines are covered by automated tests only |
+| Dashboard card (`custom:jura-card`) | run with the installed 0.8.0b9 on Home Assistant 2026.12.4 with the real E8 (EF1120) on 2027-01-02, with a real alert for the empty water tank. An offline machine and the other alerts were checked with simulated states only, see [Dashboard card](#dashboard-card) |
 | The status `switching_off` | seen on the real E8 three times (2026-11-03, 2026-11-04 and 2026-11-10), each time when the machine was switched off before its switch-off time had run out: the status was `switching_off` for about 16 minutes, then the dongle went away (`offline`). On 2026-11-10 the machine first ran its own rinse (`maintenance` for a few seconds). When it switched itself off after its switch-off time (4 h, on 2026-11-11 and 2026-11-13), it went straight to `offline`, without `switching_off` |
 | Setup step for the area and the options (new in 0.5.0) | covered by the automated tests on all three Home Assistant versions; not yet run in a real setup |
 | Busy machine (menu, brewing, maintenance program) | the machine then pushes progress frames instead of status frames; seen on the real E8 as `brewing` and `programming`, and covered by tests using one frame captured from a real E8 in its menu |
@@ -366,6 +367,45 @@ hold while the J.O.E. app reads the counters, not like a lasting lock (an
 interpretation of the profile, not verified). 0.5.3 removed the switch, and the
 update removes its entity from Home Assistant. The binary sensors *keys locked* and
 *remote screen active* stay.
+
+## Dashboard card
+
+The compact maintenance card was made by
+[@laurensdehoorne](https://github.com/laurensdehoorne) and comes from
+[PR #10](https://github.com/dominikgysin/HomeAssistant-Jura-WiFi-Integration/pull/10).
+It is part of the integration since 0.8.0, which loads it automatically. **After
+installing or updating the integration and restarting Home Assistant, reload the
+browser or restart the app** to see the card.
+
+Edit a dashboard and search for **JURA** under *Add card*, or add it in YAML:
+
+```yaml
+type: custom:jura-card
+# Set the device ID when using more than one machine.
+# device: 0123456789abcdef0123456789abcdef
+```
+
+- The **header** shows the machine, its connection and its status, and opens the
+  device page.
+- The **tiles** show the milk system, descaling, the filter and cleaning, and open the
+  related entity. If the machine reports nothing about descaling, the filter or
+  cleaning, that tile is left out. The milk system has no percentage, and its tile
+  shows a dash while its state is not known.
+- The sensor **filter wear** is disabled by default. Without it, the filter tile shows
+  only *OK*, *Recommended* or *Due now*; enable the sensor to see the percentage.
+- **Active alerts**, such as an empty water tank, appear below the tiles and open the
+  related entity.
+- The card follows the language of the user and the theme; Swiss German uses the
+  German texts.
+
+The card was tested with the installed v0.8.0b9 on Home Assistant 2026.12.4 with a real
+E8 (EF1120) on 2027-01-02. The integration was installed through HACS (Marketplace), and
+after a restart it loaded the card, which was in the card picker with a preview. The
+card was checked in the light and the dark theme, at phone, tablet and desktop width.
+With the live values of this machine, status, milk system, descaling and cleaning were
+right, and there was no filter tile, because the machine reports no value for it. A real
+alert for the empty water tank appeared on the card. An offline machine and the other
+alerts were checked with **simulated states only**.
 
 ## Examples
 

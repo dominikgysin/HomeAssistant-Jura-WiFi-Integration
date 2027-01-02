@@ -7,8 +7,21 @@ version may change behaviour.
 
 ## [Unreleased]
 
+## [0.8.0] - 2027-01-02
+
 ### Added
 
+- **Dashboard card** (`custom:jura-card`) by
+  [@laurensdehoorne](https://github.com/laurensdehoorne), from
+  [PR #10](https://github.com/dominikgysin/HomeAssistant-Jura-WiFi-Integration/pull/10).
+  It shows the status of the machine, the milk system, descaling, the filter,
+  cleaning and the active alerts. The integration loads the card itself. After
+  installing this version and restarting Home Assistant, reload the browser or restart
+  the app to see it. The other features of PR #10 are not included.
+- The card was tested with the installed v0.8.0b9 on Home Assistant 2026.12.4 with a
+  real E8 (EF1120), in the light and the dark theme and at phone, tablet and desktop
+  width. A real alert for the empty water tank appeared on it. An offline machine and
+  the other alerts were checked with simulated states only.
 - **Extra Shot** for the action *Brew with options* (`jura_wifi.brew`): the new
   field `extra_shot` brews the drink with the Extra Shot preselection of the J.O.E.
   app, for the drinks whose profile declares it; other drinks refuse it.
@@ -395,7 +408,8 @@ The behaviour of the integration is unchanged.
   status, problem and maintenance sensors and brew counters; opt-in brew buttons
   with the factory recipes; diagnostics; English and German translations.
 
-[Unreleased]: https://github.com/dominikgysin/HomeAssistant-Jura-WiFi-Integration/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/dominikgysin/HomeAssistant-Jura-WiFi-Integration/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/dominikgysin/HomeAssistant-Jura-WiFi-Integration/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/dominikgysin/HomeAssistant-Jura-WiFi-Integration/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/dominikgysin/HomeAssistant-Jura-WiFi-Integration/compare/v0.5.3...v0.6.0
 [0.5.3]: https://github.com/dominikgysin/HomeAssistant-Jura-WiFi-Integration/compare/v0.5.2...v0.5.3
