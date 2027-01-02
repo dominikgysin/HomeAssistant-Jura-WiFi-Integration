@@ -63,6 +63,11 @@ custom repository is needed.
   Connect** in HACS, press **Download**, restart Home Assistant and continue
   with [Setup](#setup).
 
+The [dashboard card](#dashboard-card) is available in the opt-in prerelease
+**v0.8.0b9**; the stable release remains v0.7.0. Open the entry of the integration in
+HACS (Marketplace), choose **Redownload**, enable **Show beta versions** and select
+that version. Restart Home Assistant, then reload the browser or restart the app.
+
 ### Manual
 
 Copy `custom_components/jura_wifi` into the `custom_components` folder of your
@@ -366,6 +371,42 @@ hold while the J.O.E. app reads the counters, not like a lasting lock (an
 interpretation of the profile, not verified). 0.5.3 removed the switch, and the
 update removes its entity from Home Assistant. The binary sensors *keys locked* and
 *remote screen active* stay.
+
+## Dashboard card
+
+The compact maintenance card was made by
+[@laurensdehoorne](https://github.com/laurensdehoorne) and comes from
+[PR #10](https://github.com/dominikgysin/HomeAssistant-Jura-WiFi-Integration/pull/10).
+It is part of the prerelease v0.8.0b9. Edit a dashboard and search for **JURA** under
+*Add card*, or add it in YAML:
+
+```yaml
+type: custom:jura-card
+# Set the device ID when using more than one machine.
+# device: 0123456789abcdef0123456789abcdef
+```
+
+The integration loads the card automatically.
+
+- The **header** shows the machine, its connection and its status, and opens the
+  device page.
+- The **tiles** show the milk system, descaling, the filter and cleaning, and open the
+  related entity. If the machine reports nothing about descaling, the filter or
+  cleaning, that tile is left out. The milk system has no percentage, and its tile
+  shows a dash while its state is not known.
+- The sensor **filter wear** is disabled by default. Without it, the filter tile shows
+  only *OK*, *Recommended* or *Due now*; enable the sensor to see the percentage.
+- **Active alerts**, such as an empty water tank, appear below the tiles and open the
+  related entity.
+- The card follows the language of the user and the theme; Swiss German uses the
+  German texts.
+
+The card was rendered on Home Assistant 2026.12.4 with the live values of a real E8
+(EF1120) on 2027-01-02, at phone, tablet and desktop width in the light theme. Status,
+milk system, descaling and cleaning were right, and there was no filter tile, because
+that machine reports no value for it. Alerts and an offline machine were checked with
+simulated states only. The dark theme has not been checked, and loading the card from
+the installed v0.8.0b9 has **not been tried on a real system yet**.
 
 ## Examples
 

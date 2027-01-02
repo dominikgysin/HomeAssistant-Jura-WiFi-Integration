@@ -2,8 +2,12 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import voluptuous as vol
 
+from homeassistant.components.frontend import add_extra_js_url
+from homeassistant.components.http import StaticPathConfig
 from homeassistant.const import CONF_HOST, CONF_PORT, Platform
 from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import ServiceValidationError
@@ -11,6 +15,7 @@ from homeassistant.helpers import config_validation as cv, device_registry as dr
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.service import async_register_platform_entity_service
 from homeassistant.helpers.typing import ConfigType
+from homeassistant.loader import async_get_integration
 
 from .api import (
     BREW_EXTRACTION,
@@ -32,6 +37,8 @@ from .const import (
 )
 from .coordinator import JuraWifiConfigEntry, JuraWifiCoordinator, cache_store
 from .identity import machine_device
+
+FRONTEND_PATH = Path(__file__).parent / "frontend" / "jura-card.js"
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
@@ -73,7 +80,13 @@ async def _async_brew(entity: Entity, call: ServiceCall) -> None:
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Register the actions of the integration."""
+    """Register the action and the dashboard card."""
+    if "frontend" in hass.config.components:
+        await hass.http.async_register_static_paths(
+            [StaticPathConfig(f"/{DOMAIN}/jura-card.js", str(FRONTEND_PATH), False)]
+        )
+        integration = await async_get_integration(hass, DOMAIN)
+        add_extra_js_url(hass, f"/{DOMAIN}/jura-card.js?v={integration.version}")
     async_register_platform_entity_service(
         hass,
         DOMAIN,
